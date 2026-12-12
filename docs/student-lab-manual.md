@@ -736,7 +736,7 @@ Expected ending:
 ...: digest: sha256:... size: ...
 ```
 
-Refresh the Docker Hub page. You should see the tag `1.0.0` and the compressed size (about 60–90 MB).
+Refresh the Docker Hub page. You should see the tag `1.0.0` and the compressed size (usually under 120 MB).
 
 ### 4. Prove it can be pulled back
 

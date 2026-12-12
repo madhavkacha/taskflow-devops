@@ -1131,7 +1131,7 @@ docker image ls | grep taskflow
 <p>Expected ending:</p>
 <pre><code class="language-text">...: digest: sha256:... size: ...
 </code></pre>
-<p>Refresh the Docker Hub page. You should see the tag <code>1.0.0</code> and the compressed size (about 60–90 MB).</p>
+<p>Refresh the Docker Hub page. You should see the tag <code>1.0.0</code> and the compressed size (usually under 120 MB).</p>
 <h3 id="4-prove-it-can-be-pulled-back">4. Prove it can be pulled back</h3>
 <p>Remove the local copy, then pull it again:</p>
 <pre><code class="language-bash">docker rmi YOUR_DOCKERHUB_USER/taskflow:1.0.0
