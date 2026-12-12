@@ -1,0 +1,2053 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow · Student Lab Manual (Practicals 12–21)</title>
+<meta name="description" content="A beginner-friendly, 8-hour DevOps capstone: Terraform, Ansible, Docker, Compose, GitHub Actions, DevSecOps, Kubernetes and AWS EC2.">
+<style>
+:root {
+  --ink: #0f172a;
+  --muted: #5b6b85;
+  --line: #dbe3ef;
+  --bg: #f6f8fc;
+  --card: #ffffff;
+  --brand: #0b5fff;
+  --brand-dark: #073fb0;
+  --teal: #0f766e;
+  --amber: #b45309;
+  --red: #b91c1c;
+  --green: #15803d;
+  --code-bg: #0e1726;
+  --code-ink: #dbeafe;
+  --radius: 14px;
+  --sidebar: 300px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+a { color: var(--brand-dark); }
+a:hover { text-decoration: none; }
+
+.layout { display: flex; min-height: 100vh; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: var(--sidebar);
+  flex: 0 0 var(--sidebar);
+  background: #0b1220;
+  color: #cbd5e1;
+  padding: 24px 20px 40px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.brand { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, #38bdf8, #0b5fff);
+  display: grid; place-items: center; color: #fff; font-weight: 800;
+}
+.brand-title { color: #f8fafc; font-weight: 700; line-height: 1.2; }
+.brand-sub { color: #7f8ea8; font-size: .76rem; }
+
+.side-search {
+  width: 100%; margin: 18px 0 10px; padding: 9px 12px;
+  border-radius: 9px; border: 1px solid #24314a; background: #0f1a2e;
+  color: #e2e8f0; font-size: .86rem; outline: none;
+}
+.side-search:focus { border-color: #38bdf8; }
+
+.sidebar nav { font-size: .875rem; }
+.sidebar nav ul { list-style: none; padding-left: 0; margin: 0; }
+.sidebar nav ul ul { padding-left: 14px; border-left: 1px solid #1e2b42; margin: 2px 0 8px; }
+.sidebar nav li { margin: 2px 0; }
+.sidebar nav a {
+  display: block; color: #aebdd4; text-decoration: none;
+  padding: 5px 8px; border-radius: 6px; line-height: 1.35;
+}
+.sidebar nav a:hover { background: #15223a; color: #fff; }
+.sidebar nav a.active { background: #12305c; color: #fff; }
+
+.sidebar .side-links { margin-top: 20px; padding-top: 16px; border-top: 1px solid #1e2b42; }
+.sidebar .side-links a { color: #7dd3fc; font-size: .84rem; display: block; padding: 4px 0; }
+
+/* ---------- Main ---------- */
+.main { flex: 1; min-width: 0; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 32px; background: rgba(255,255,255,.92);
+  border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5;
+  backdrop-filter: blur(8px);
+}
+.topbar .crumb { color: var(--muted); font-size: .82rem; }
+.topbar .actions { display: flex; gap: 8px; }
+.btn {
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+  padding: 7px 12px; border-radius: 8px; font-size: .82rem; cursor: pointer;
+  text-decoration: none; display: inline-flex; gap: 6px; align-items: center;
+}
+.btn:hover { border-color: #a9b9d0; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+.content { max-width: 1040px; margin: 0 auto; padding: 32px 36px 90px; }
+
+/* ---------- Hero ---------- */
+.hero {
+  background: radial-gradient(1100px 380px at 15% -20%, #1d4ed8 0%, #0b1220 55%, #07101f 100%);
+  color: #e2e8f0; border-radius: 20px; padding: 38px 40px; margin-bottom: 34px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, .18);
+}
+.hero .kicker { color: #7dd3fc; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+.hero h1 { color: #fff; font-size: 2.15rem; line-height: 1.15; margin: 10px 0 12px; letter-spacing: -.02em; }
+.hero p { color: #b9c7dc; max-width: 760px; margin: 0 0 18px; }
+.hero .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.hero .badge {
+  background: rgba(125, 211, 252, .1); border: 1px solid rgba(125, 211, 252, .28);
+  color: #bae6fd; padding: 5px 10px; border-radius: 999px; font-size: .78rem;
+}
+
+/* ---------- Headings ---------- */
+h1, h2, h3, h4 { line-height: 1.25; color: #0b1220; }
+h2 {
+  font-size: 1.65rem; margin: 54px 0 16px; padding-top: 10px;
+  border-top: 2px solid var(--line); letter-spacing: -.015em;
+}
+h2:first-of-type { border-top: 0; margin-top: 10px; }
+h3 { font-size: 1.2rem; margin: 32px 0 10px; color: #12305c; }
+h4 { font-size: 1rem; margin: 22px 0 8px; color: #334155; }
+h2 .num, h3 .num {
+  display: inline-grid; place-items: center; min-width: 30px; height: 30px;
+  padding: 0 8px; margin-right: 8px; border-radius: 9px;
+  background: #e8efff; color: var(--brand-dark); font-size: .9rem; font-weight: 800;
+}
+
+/* ---------- Text + tables ---------- */
+p { margin: 10px 0; }
+ul, ol { padding-left: 24px; }
+li { margin: 5px 0; }
+strong { color: #0b1220; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 34px 0; }
+
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .9rem; background: #fff; border-radius: 10px; overflow: hidden; }
+th, td { padding: 9px 12px; border: 1px solid var(--line); vertical-align: top; text-align: left; }
+th { background: #eef3fb; color: #1e3a5f; font-weight: 700; }
+tr:nth-child(even) td { background: #fafcff; }
+
+/* ---------- Code ---------- */
+pre {
+  position: relative; background: var(--code-bg); color: var(--code-ink);
+  padding: 16px 18px; border-radius: 12px; overflow-x: auto;
+  font-size: .855rem; line-height: 1.55; margin: 14px 0;
+  border: 1px solid #1e2b42;
+}
+pre code { font-family: "Cascadia Code", "Fira Code", Consolas, monospace; background: none; padding: 0; color: inherit; }
+code {
+  font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+  background: #e8eef8; color: #0f3b7a; padding: 2px 5px; border-radius: 4px; font-size: .88em;
+}
+.copy {
+  position: absolute; top: 8px; right: 8px; border: 1px solid #334155;
+  background: #152238; color: #cbd5e1; border-radius: 6px; padding: 3px 8px;
+  font-size: .72rem; cursor: pointer; opacity: .75;
+}
+.copy:hover { opacity: 1; background: #1e2f4a; }
+
+/* ---------- Callouts ---------- */
+.callout {
+  border-left: 4px solid var(--brand); background: #eef4ff;
+  padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 16px 0;
+}
+.callout p:first-child { margin-top: 0; }
+.callout p:last-child { margin-bottom: 0; }
+.callout .label { font-weight: 800; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+.callout.tip { border-color: var(--green); background: #ecfdf3; }
+.callout.tip .label { color: var(--green); }
+.callout.warn { border-color: var(--amber); background: #fff8e6; }
+.callout.warn .label { color: var(--amber); }
+.callout.danger { border-color: var(--red); background: #fef2f2; }
+.callout.danger .label { color: var(--red); }
+.callout.note { border-color: #64748b; background: #f1f5f9; }
+.callout.note .label { color: #475569; }
+
+/* ---------- Practical cards ---------- */
+.meta {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px;
+}
+.meta span {
+  background: #eef3fb; border: 1px solid #d6e1f2; color: #334155;
+  border-radius: 999px; padding: 3px 9px; font-size: .78rem;
+}
+.checkpoint {
+  background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px;
+  padding: 14px 18px; margin: 18px 0;
+}
+.checkpoint h4 { margin: 0 0 6px; color: #166534; }
+.checkpoint ul { margin: 0; }
+.filetree {
+  background: #0b1220; color: #cbd5e1; border-radius: 12px;
+  padding: 18px 20px; font-family: "Cascadia Code", Consolas, monospace;
+  font-size: .82rem; line-height: 1.55; overflow-x: auto; white-space: pre;
+}
+
+/* ---------- Misc ---------- */
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.pill.green { background: #dcfce7; color: #166534; }
+.pill.amber { background: #fef3c7; color: #92400e; }
+.pill.red { background: #fee2e2; color: #991b1b; }
+.pill.blue { background: #dbeafe; color: #1e40af; }
+
+.lead { font-size: 1.06rem; color: #334155; }
+.small { font-size: .86rem; color: var(--muted); }
+.center { text-align: center; }
+
+.steps > li { margin: 9px 0; }
+.steps > li::marker { font-weight: 800; color: var(--brand); }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 18px 0; }
+.kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.kpi b { display: block; font-size: 1.35rem; color: var(--brand-dark); }
+.kpi span { color: var(--muted); font-size: .84rem; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 980px) {
+  .layout { display: block; }
+  .sidebar { position: static; width: auto; height: auto; padding: 18px; }
+  .sidebar nav { display: none; }
+  .content { padding: 24px 18px 70px; }
+  .topbar { padding: 10px 18px; }
+  .hero { padding: 26px 22px; }
+  .hero h1 { font-size: 1.65rem; }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .sidebar, .topbar, .copy { display: none !important; }
+  .content { max-width: none; padding: 0; }
+  .hero { background: #0b1220 !important; color: #fff; box-shadow: none; border-radius: 0; }
+  h2 { page-break-after: avoid; border-top-color: #999; }
+  h3 { page-break-after: avoid; }
+  pre { background: #f3f4f6 !important; color: #111 !important; border: 1px solid #ccc; page-break-inside: avoid; }
+  pre code { color: #111 !important; }
+  table, .callout, .checkpoint { page-break-inside: avoid; }
+  a { color: #111; text-decoration: none; }
+  .main { display: block; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">TF</div>
+      <div>
+        <div class="brand-title">TaskFlow</div>
+        <div class="brand-sub">DevOps with Cloud Technologies</div>
+      </div>
+    </div>
+    <input class="side-search" type="search" placeholder="Filter sections..." aria-label="Filter sections">
+    <nav aria-label="Table of contents">
+      <div class="toc">
+<ul>
+<li><a href="#before-you-start-read-this-page">Before you start: read this page</a></li>
+<li><a href="#prerequisites-and-accounts-do-this-before-the-session">Prerequisites and accounts (do this before the session)</a></li>
+<li><a href="#the-project-you-are-deploying">The project you are deploying</a></li>
+<li><a href="#session-1-build-and-run-the-mini-project">Session 1 — Build and run the mini-project</a><ul>
+<li><a href="#12-read-terraform-like-a-devops-engineer">12 Read Terraform like a DevOps engineer</a></li>
+<li><a href="#13-terraform-on-aws-apply-and-destroy">13 Terraform on AWS: apply and destroy</a></li>
+<li><a href="#14-ansible-configure-nginx-and-prove-idempotency">14 Ansible: configure nginx and prove idempotency</a></li>
+<li><a href="#15-docker-build-and-run-the-taskflow-image">15 Docker: build and run the TaskFlow image</a></li>
+<li><a href="#16-tag-push-and-pull-from-docker-hub">16 Tag, push and pull from Docker Hub</a></li>
+<li><a href="#17-docker-compose-web-postgresql-milestone">17 Docker Compose: web + PostgreSQL (milestone)</a></li>
+</ul>
+</li>
+<li><a href="#session-2-automate-secure-and-deploy">Session 2 — Automate, secure and deploy</a><ul>
+<li><a href="#18-github-actions-first-pipeline-break-it-fix-it">18 GitHub Actions: first pipeline, break it, fix it</a></li>
+<li><a href="#19-devsecops-trivy-image-scan-gitleaks-secret-scan">19 DevSecOps: Trivy image scan + Gitleaks secret scan</a></li>
+<li><a href="#20-kubernetes-on-minikube">20 Kubernetes on minikube</a></li>
+<li><a href="#21-deploy-the-container-on-aws-ec2-and-delete-it">21 Deploy the container on AWS EC2 (and delete it)</a></li>
+</ul>
+</li>
+<li><a href="#finish-line">Finish line</a><ul>
+<li><a href="#final-demo-checklist-what-you-show-in-the-last-20-minutes">Final demo checklist (what you show in the last 20 minutes)</a></li>
+<li><a href="#what-to-submit">What to submit</a></li>
+<li><a href="#troubleshooting-the-errors-everyone-hits">Troubleshooting: the errors everyone hits</a></li>
+<li><a href="#command-cheat-sheet">Command cheat sheet</a></li>
+<li><a href="#glossary-say-these-in-the-viva">Glossary (say these in the viva)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </nav>
+    <div class="side-links">
+      <a href="index.html">Start here</a><a href="student-lab-manual.html">Student lab manual</a><a href="lecturer-guide.html">Lecturer guide</a><a href="../README.md">Project README</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="crumb">Student lab manual · Practicals 12–21</div>
+      <div class="actions">
+        <button class="btn" type="button" data-print>Print / PDF</button>
+        <a class="btn primary" href="lecturer-guide.html">Lecturer guide</a>
+      </div>
+    </div>
+    <main class="content">
+      <div class="hero">
+  <div class="kicker">BCA (Hons) · Semester VIII · DevOps with Cloud Technologies · 2320103481</div>
+  <h1>TaskFlow: ship one real app through the whole DevOps pipeline</h1>
+  <p>Ten practicals (12–21), one small application, and one clear outcome: a task manager that is described in Terraform, configured by Ansible, packaged with Docker, tested by GitHub Actions, scanned by Trivy and Gitleaks, deployed to Kubernetes, and opened in a browser from an AWS EC2 instance.</p>
+  <div class="badges">
+    <span class="badge">8 hours total</span>
+    <span class="badge">4 h live + 4 h guided lab</span>
+    <span class="badge">Beginner friendly</span>
+    <span class="badge">Every command included</span>
+    <span class="badge">Windows + WSL2 first</span>
+  </div>
+</div>
+
+<h2 id="before-you-start-read-this-page">Before you start: read this page</h2>
+<p>This manual assumes <strong>you have never used Linux, Docker, Terraform or Kubernetes</strong>. You do <strong>not</strong> need to memorise commands. You need to run them, read the output, and be able to explain what happened.</p>
+<p>You will work with a ready-made project called <strong>TaskFlow</strong>. It is deliberately small: a web page, a REST API, and a database. The point is not the application code — the point is everything around it.</p>
+<div class="callout tip">
+<span class="label">The one-sentence outcome</span>
+By the end you can open a browser, see TaskFlow running, add a task, restart the server, and still see the task — because the data is in PostgreSQL, not in the container.
+</div>
+
+<h3 id="what-you-will-be-able-to-demonstrate">What you will be able to demonstrate</h3>
+<div class="kpi-grid">
+  <div class="kpi"><b>12–13</b><span>Terraform plan, apply and destroy real AWS resources</span></div>
+  <div class="kpi"><b>14</b><span>Ansible configures nginx and proves idempotency (changed=0)</span></div>
+  <div class="kpi"><b>15–17</b><span>Docker image + Compose stack running locally with PostgreSQL</span></div>
+  <div class="kpi"><b>18–19</b><span>Green GitHub Actions pipeline + Trivy/Gitleaks evidence</span></div>
+  <div class="kpi"><b>20</b><span>TaskFlow pods and service running on minikube</span></div>
+  <div class="kpi"><b>21</b><span>Container running on EC2, opened by public IP, then deleted</span></div>
+</div>
+
+<h3 id="the-8-hour-plan-2-4-hour-sessions">The 8-hour plan (2 × 4-hour sessions)</h3>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Session 1 — build and run</th>
+<th>Practical</th>
+<th>You produce</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00–0:15</td>
+<td>Welcome, architecture, safety rules</td>
+<td>—</td>
+<td>Mental map + AWS budget check</td>
+</tr>
+<tr>
+<td>0:15–0:35</td>
+<td>Read Terraform, <code>init</code>, <code>plan</code></td>
+<td>12</td>
+<td>A plan with 6 resources</td>
+</tr>
+<tr>
+<td>0:35–1:15</td>
+<td><code>apply</code> and <code>destroy</code> S3 + security group</td>
+<td>13</td>
+<td>Console screenshot + clean destroy</td>
+</tr>
+<tr>
+<td>1:15–1:30</td>
+<td>Break</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1:30–2:00</td>
+<td>Ansible installs nginx; second run is <code>changed=0</code></td>
+<td>14</td>
+<td>Idempotency proof</td>
+</tr>
+<tr>
+<td>2:00–2:40</td>
+<td>Build and run the Docker image</td>
+<td>15</td>
+<td><code>taskflow:1.0.0</code> container</td>
+</tr>
+<tr>
+<td>2:40–3:05</td>
+<td>Tag and push to Docker Hub</td>
+<td>16</td>
+<td>Public image</td>
+</tr>
+<tr>
+<td>3:05–3:15</td>
+<td>Break</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3:15–3:50</td>
+<td>Compose: web + PostgreSQL</td>
+<td>17</td>
+<td><strong>Runnable mini-project</strong> at <code>localhost:8000</code></td>
+</tr>
+<tr>
+<td>3:50–4:00</td>
+<td>Retro + push code to GitHub</td>
+<td>—</td>
+<td>GitHub repo ready</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Session 2 — automate, secure, deploy</th>
+<th>Practical</th>
+<th>You produce</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00–0:10</td>
+<td>Recap and repo check</td>
+<td>—</td>
+<td>Green local tests</td>
+</tr>
+<tr>
+<td>0:10–1:00</td>
+<td>GitHub Actions: green, break, fix</td>
+<td>18</td>
+<td>CI run history</td>
+</tr>
+<tr>
+<td>1:00–1:30</td>
+<td>Trivy image scan + Gitleaks secret scan</td>
+<td>19</td>
+<td>Scan reports</td>
+</tr>
+<tr>
+<td>1:30–1:40</td>
+<td>Break</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1:40–2:40</td>
+<td>Kubernetes on minikube</td>
+<td>20</td>
+<td>Pods, Deployment, Service</td>
+</tr>
+<tr>
+<td>2:40–3:30</td>
+<td>Deploy container on EC2, open in browser</td>
+<td>21</td>
+<td>Public URL + cleanup</td>
+</tr>
+<tr>
+<td>3:30–3:40</td>
+<td>Cost cleanup and evidence check</td>
+<td>—</td>
+<td>Zero running AWS resources</td>
+</tr>
+<tr>
+<td>3:40–4:00</td>
+<td>Final demo + viva + submission</td>
+<td>—</td>
+<td>Completed checklist</td>
+</tr>
+</tbody>
+</table>
+<div class="callout warn">
+<span class="label">Do the pre-work at home</span>
+The live session is 4 hours. Installing Windows updates, WSL, Docker Desktop, Terraform and Ansible during the session will eat 60–90 minutes. Complete the <strong>accounts</strong> and <strong>software setup</strong> sections before you arrive. Run <code>./scripts/preflight.sh</code> until it is all green.
+</div>
+
+<h2 id="prerequisites-and-accounts-do-this-before-the-session">Prerequisites and accounts (do this before the session)</h2>
+<h3 id="1-accounts-you-need">1. Accounts you need</h3>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Why</th>
+<th>Cost</th>
+<th>Link / note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GitHub</strong></td>
+<td>Host the repo and run GitHub Actions</td>
+<td>Free</td>
+<td><a href="https://github.com/signup">https://github.com/signup</a></td>
+</tr>
+<tr>
+<td><strong>Docker Hub</strong></td>
+<td>Store and pull your image (Practical 16)</td>
+<td>Free</td>
+<td><a href="https://hub.docker.com/signup">https://hub.docker.com/signup</a></td>
+</tr>
+<tr>
+<td><strong>AWS</strong></td>
+<td>S3, security group, EC2 (Practicals 13 and 21)</td>
+<td>Free tier; card required</td>
+<td><a href="https://aws.amazon.com/free/">https://aws.amazon.com/free/</a></td>
+</tr>
+<tr>
+<td><strong>Email</strong></td>
+<td>Verification for the three accounts</td>
+<td>Free</td>
+<td>Use a personal email you can open</td>
+</tr>
+<tr>
+<td><strong>GitHub Student Pack</strong> (optional)</td>
+<td>Extra free credits and tools</td>
+<td>Free</td>
+<td><a href="https://education.github.com/pack">https://education.github.com/pack</a></td>
+</tr>
+</tbody>
+</table>
+<div class="callout danger">
+<span class="label">AWS cost safety — non-negotiable</span>
+You are creating real cloud resources. A forgotten EC2 instance or NAT Gateway can cost money. Set a <strong>$5 budget alert</strong> before Practical 13, use <strong>us-east-1</strong>, choose <strong>t3.micro</strong>, and run the cleanup steps at the end of Practicals 13 and 21. If the college gives you a shared AWS account, use only the resources named in this manual and never create a NAT Gateway.
+</div>
+
+<h3 id="2-aws-account-setup-practical-8-revision">2. AWS account setup (Practical 8 revision)</h3>
+<p>Do this once, in the AWS Console:</p>
+<ol>
+<li>Sign in as the <strong>root</strong> user. Open <strong>IAM → Security credentials</strong> and turn on <strong>MFA</strong>.</li>
+<li>Open <strong>IAM → Users → Create user</strong>. Name it <code>devops-student</code>. Do <strong>not</strong> tick "Provide user access to the AWS Management Console" unless your lecturer asks.</li>
+<li>Attach the policy <strong>AmazonS3FullAccess</strong>, <strong>AmazonEC2FullAccess</strong> and <strong>IAMReadOnlyAccess</strong> (a student account can use a tighter custom policy later).</li>
+<li>Open the user → <strong>Security credentials → Create access key</strong> → choose <strong>Command Line Interface (CLI)</strong> → download the CSV.</li>
+<li>In <strong>Billing → Budgets</strong>, create a <strong>monthly cost budget</strong> of <strong>$5</strong> with an email alert at 80%. Add a second alert at 100%.</li>
+<li>In the top-right region menu, select <strong>US East (N. Virginia) — us-east-1</strong>.</li>
+</ol>
+<div class="callout warn">
+<span class="label">Never use the root access key</span>
+The root user can delete the whole account. Create the IAM user above and use that user's access key for the CLI and Terraform. Never commit the CSV, `.env`, or `~/.aws/credentials` to Git.
+</div>
+
+<h3 id="3-software-you-need">3. Software you need</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Minimum version</th>
+<th>Why you need it</th>
+<th>Where it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows 11/10 + WSL2</td>
+<td>WSL 2</td>
+<td>Linux terminal for everything</td>
+<td>Windows</td>
+</tr>
+<tr>
+<td>Ubuntu</td>
+<td>22.04 or 24.04</td>
+<td>The Linux environment</td>
+<td>WSL</td>
+</tr>
+<tr>
+<td>Docker Desktop</td>
+<td>4.x</td>
+<td>Build and run containers</td>
+<td>Windows + WSL integration</td>
+</tr>
+<tr>
+<td>Git</td>
+<td>2.30+</td>
+<td>Version control</td>
+<td>Ubuntu</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.10+</td>
+<td>Run tests, build docs</td>
+<td>Ubuntu</td>
+</tr>
+<tr>
+<td>Terraform</td>
+<td>1.5+</td>
+<td>Infrastructure as Code</td>
+<td>Ubuntu</td>
+</tr>
+<tr>
+<td>AWS CLI v2</td>
+<td>2.x</td>
+<td>Check credentials, inspect resources</td>
+<td>Ubuntu</td>
+</tr>
+<tr>
+<td>Ansible</td>
+<td>2.10+</td>
+<td>Configuration management</td>
+<td>Ubuntu</td>
+</tr>
+<tr>
+<td>kubectl</td>
+<td>1.28+</td>
+<td>Talk to Kubernetes</td>
+<td>Ubuntu</td>
+</tr>
+<tr>
+<td>minikube</td>
+<td>1.32+</td>
+<td>Local Kubernetes cluster</td>
+<td>Ubuntu</td>
+</tr>
+<tr>
+<td>Trivy</td>
+<td>0.50+</td>
+<td>Scan images for vulnerabilities</td>
+<td>Ubuntu (or Docker)</td>
+</tr>
+<tr>
+<td>Gitleaks</td>
+<td>8.18+</td>
+<td>Detect secrets in Git</td>
+<td>Ubuntu (or Docker)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Hardware:</strong> 8 GB RAM minimum (16 GB comfortable), 25 GB free disk, virtualization enabled in BIOS. Docker Desktop + minikube together need about 4 GB RAM.</p>
+<h3 id="4-install-wsl2-and-ubuntu-windows-powershell-as-administrator">4. Install WSL2 and Ubuntu (Windows PowerShell as Administrator)</h3>
+<pre><code class="language-powershell">wsl --install -d Ubuntu-22.04
+</code></pre>
+<p>Restart Windows if asked. Open <strong>Ubuntu</strong> from the Start menu, create a Linux username and password, then run:</p>
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt upgrade -y
+sudo apt install -y git curl unzip jq python3 python3-pip python3-venv ansible
+</code></pre>
+<h3 id="5-install-docker-desktop">5. Install Docker Desktop</h3>
+<ol>
+<li>Download and install <strong>Docker Desktop</strong> from <a href="https://www.docker.com/products/docker-desktop/">https://www.docker.com/products/docker-desktop/</a>.</li>
+<li>Open Docker Desktop → <strong>Settings → General</strong> → enable <strong>Use the WSL 2 based engine</strong>.</li>
+<li><strong>Settings → Resources → WSL Integration</strong> → enable your Ubuntu distribution.</li>
+<li>Click <strong>Apply &amp; restart</strong>. In Ubuntu, verify:</li>
+</ol>
+<pre><code class="language-bash">docker run --rm hello-world
+docker compose version
+</code></pre>
+<p>You should see the Docker whale message and a Compose version such as <code>v2.30+</code>.</p>
+<h3 id="6-install-terraform-aws-cli-kubectl-minikube-trivy-and-gitleaks-ubuntu">6. Install Terraform, AWS CLI, kubectl, minikube, Trivy and Gitleaks (Ubuntu)</h3>
+<p>Copy this whole block into Ubuntu. It uses the official package repositories and binaries.</p>
+<pre><code class="language-bash"># --- Terraform (HashiCorp apt repository) ---
+sudo apt-get install -y gnupg software-properties-common
+wget -O- https://apt.releases.hashicorp.com/gpg | \
+  sudo gpg --dearmor --yes -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+echo &quot;deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main&quot; | \
+  sudo tee /etc/apt/sources.list.d/hashicorp.list
+sudo apt-get update &amp;&amp; sudo apt-get install -y terraform
+
+# --- AWS CLI v2 ---
+curl -s &quot;https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip&quot; -o /tmp/awscliv2.zip
+unzip -q -o /tmp/awscliv2.zip -d /tmp
+sudo /tmp/aws/install --update
+
+# --- kubectl ---
+curl -LO &quot;https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl&quot;
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+rm -f kubectl
+
+# --- minikube ---
+curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+sudo install minikube-linux-amd64 /usr/local/bin/minikube
+rm -f minikube-linux-amd64
+
+# --- Trivy (official apt repository) ---
+sudo apt-get install -y wget apt-transport-https gnupg lsb-release
+wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | \
+  sudo gpg --dearmor --yes -o /usr/share/keyrings/trivy.gpg
+echo &quot;deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main&quot; | \
+  sudo tee /etc/apt/sources.list.d/trivy.list
+sudo apt-get update &amp;&amp; sudo apt-get install -y trivy
+
+# --- Gitleaks (pinned binary; change the version if the URL 404s) ---
+curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+  | tar -xz -C /tmp gitleaks
+sudo install /tmp/gitleaks /usr/local/bin/gitleaks
+rm -f /tmp/gitleaks
+</code></pre>
+<p>Verify every tool:</p>
+<pre><code class="language-bash">terraform version
+aws --version
+kubectl version --client
+minikube version
+ansible-playbook --version
+trivy --version
+gitleaks version
+</code></pre>
+<div class="callout note">
+<span class="label">No admin rights on your laptop?</span>
+Use the college Linux server (ask for an account) or a lab PC. Docker Desktop needs administrator rights once. If you cannot install anything, pair with a classmate for Practicals 15–21 and still complete the reading/planning tasks.
+</div>
+
+<h3 id="7-configure-aws-cli-with-the-iam-user-not-root">7. Configure AWS CLI with the IAM user (not root)</h3>
+<pre><code class="language-bash">aws configure
+</code></pre>
+<p>Enter the access key and secret key from the CSV, region <code>us-east-1</code>, output <code>json</code>. Then check:</p>
+<pre><code class="language-bash">aws sts get-caller-identity
+</code></pre>
+<p>Expected shape:</p>
+<pre><code class="language-json">{
+  &quot;UserId&quot;: &quot;AIDA...&quot;,
+  &quot;Account&quot;: &quot;123456789012&quot;,
+  &quot;Arn&quot;: &quot;arn:aws:iam::123456789012:user/devops-student&quot;
+}
+</code></pre>
+<p>If you see <code>root</code>, stop and configure the IAM user instead.</p>
+<h3 id="8-get-the-project-and-run-the-pre-flight-check">8. Get the project and run the pre-flight check</h3>
+<p>Your lecturer will share a GitHub URL or a ZIP. Clone it:</p>
+<pre><code class="language-bash">cd ~
+git clone https://github.com/YOUR-LECTURER/taskflow-devops.git
+cd taskflow-devops
+chmod +x scripts/*.sh
+./scripts/preflight.sh
+</code></pre>
+<p>Expected ending:</p>
+<pre><code class="language-text">All required tools are installed. You are ready.
+</code></pre>
+<p>If a line says <code>[MISS]</code>, fix that tool using the install section, then run the script again. Do not continue until it is green.</p>
+<h2 id="the-project-you-are-deploying">The project you are deploying</h2>
+<h3 id="file-map-what-each-folder-is-for">File map (what each folder is for)</h3>
+<pre><code class="language-text">taskflow-devops/
+├── app/                     Flask app, tests, Dockerfile
+│   ├── app.py               API + web page
+│   ├── tests/test_app.py    7 automated tests
+│   └── Dockerfile           multi-stage, non-root image
+├── compose.yaml             web + PostgreSQL + optional Adminer
+├── terraform/               S3, security group, optional EC2
+├── ansible/                 nginx playbook + idempotency demo
+├── k8s/                     Namespace, ConfigMap, Secret, Postgres, Deployment, Service
+├── .github/workflows/       ci.yml + security.yml
+├── scripts/                 preflight, smoke test, EC2 deploy
+└── docs/                    this manual + lecturer guide
+</code></pre>
+<h3 id="architecture-the-picture-to-draw-in-your-journal">Architecture (the picture to draw in your journal)</h3>
+<pre><code class="language-text">                 git push
+                    │
+                    ▼
+        ┌───────────────────────┐
+        │   GitHub Actions      │
+        │  lint → test → build  │
+        │  Trivy + Gitleaks     │
+        └───────────┬───────────┘
+                    │ image
+                    ▼
+   ┌────────────────────────────────────┐
+   │ Docker image: taskflow:1.0.0       │
+   │ Flask + Gunicorn, non-root user    │
+   └───────┬───────────────────┬────────┘
+           │                   │
+           ▼                   ▼
+   Docker Compose        Kubernetes (minikube)        AWS EC2
+   web + PostgreSQL      Deployment + Service         Docker + SQLite volume
+           │                   │                         │
+           └───────────────────┴─────────────────────────┘
+                          Browser :8000 / :80
+</code></pre>
+<h3 id="the-application-endpoints-you-will-test">The application endpoints you will test</h3>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>What it proves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /health</code></td>
+<td>The process is alive (liveness)</td>
+</tr>
+<tr>
+<td><code>GET /ready</code></td>
+<td>The database connection works (readiness)</td>
+</tr>
+<tr>
+<td><code>GET /api/tasks</code></td>
+<td>The API returns JSON</td>
+</tr>
+<tr>
+<td><code>POST /api/tasks</code></td>
+<td>You can write data</td>
+</tr>
+<tr>
+<td><code>GET /metrics</code></td>
+<td>Prometheus-style counters (links to Practical 11)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="session-1-build-and-run-the-mini-project">Session 1 — Build and run the mini-project</h1>
+<h2 id="12-read-terraform-like-a-devops-engineer"><span class="num">12</span> Read Terraform like a DevOps engineer</h2>
+<div class="meta"><span>20 minutes</span><span>CO4</span><span>Terraform</span><span>No AWS cost</span></div>
+
+<p><strong>Goal:</strong> open a Terraform project you did not write, identify its provider, resources, variables and outputs, then run <code>terraform init</code> and <code>terraform plan</code> without creating anything.</p>
+<p><strong>New idea — Infrastructure as Code (IaC):</strong> instead of clicking buttons in the AWS console, you write a text file that describes the infrastructure you want. Terraform reads the file, compares it with the real world, and shows you a plan. The file is the source of truth and can be reviewed like code.</p>
+<h3 id="1-walk-through-the-files">1. Walk through the files</h3>
+<pre><code class="language-bash">cd ~/taskflow-devops/terraform
+ls -1
+</code></pre>
+<p>Expected:</p>
+<pre><code class="language-text">main.tf
+outputs.tf
+terraform.tfvars.example
+variables.tf
+versions.tf
+</code></pre>
+<p>Open each file in VS Code (<code>code .</code>) or with <code>less</code>. Answer these questions in your journal:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Where to look</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which cloud provider?</td>
+<td><code>versions.tf</code></td>
+<td><code>hashicorp/aws</code> (plus <code>random</code>)</td>
+</tr>
+<tr>
+<td>Which region?</td>
+<td><code>variables.tf</code></td>
+<td><code>var.aws_region</code>, default <code>us-east-1</code></td>
+</tr>
+<tr>
+<td>How many resources?</td>
+<td><code>main.tf</code></td>
+<td>6 (S3 bucket, versioning, encryption, public-access block, random ID, security group)</td>
+</tr>
+<tr>
+<td>Which resource costs money?</td>
+<td><code>main.tf</code></td>
+<td>S3 storage and optional EC2 (off by default)</td>
+</tr>
+<tr>
+<td>What are the outputs?</td>
+<td><code>outputs.tf</code></td>
+<td>bucket name, bucket ARN, security group ID, optional EC2 values</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-create-your-variable-file">2. Create your variable file</h3>
+<p>Terraform needs your public IP for SSH. Find it:</p>
+<pre><code class="language-bash">curl -s https://checkip.amazonaws.com
+</code></pre>
+<p>Create <code>terraform.tfvars</code> (this file is git-ignored):</p>
+<pre><code class="language-bash">cd ~/taskflow-devops/terraform
+cp terraform.tfvars.example terraform.tfvars
+nano terraform.tfvars
+</code></pre>
+<p>Change one line — put <strong>your</strong> IP with <code>/32</code>:</p>
+<pre><code class="language-hcl">allowed_ssh_cidr = &quot;49.36.10.20/32&quot;   # example only — use your own IP
+</code></pre>
+<p>Save with <code>Ctrl+O</code>, <code>Enter</code>, then exit with <code>Ctrl+X</code>.</p>
+<h3 id="3-initialise-and-plan">3. Initialise and plan</h3>
+<pre><code class="language-bash">terraform init
+terraform validate
+terraform plan
+</code></pre>
+<p>Expected (trimmed):</p>
+<pre><code class="language-text">Terraform has been successfully initialized!
+Success! The configuration is valid.
+
+Plan: 6 to add, 0 to change, 0 to destroy.
+</code></pre>
+<div class="callout tip">
+<span class="label">Why plan works without AWS keys</span>
+The provider block sets `skip_credentials_validation`, `skip_metadata_api_check` and `skip_requesting_account_id` to `true`. That lets you practise `plan` offline. `apply` still needs real credentials.
+</div>
+
+<h3 id="checkpoint-12">Checkpoint 12</h3>
+<ul>
+<li>[ ] You can point at the provider, the 6 resources, 4 outputs and the <code>allowed_ssh_cidr</code> variable.</li>
+<li>[ ] <code>terraform validate</code> says <strong>Success</strong>.</li>
+<li>[ ] <code>terraform plan</code> says <strong>6 to add</strong>.</li>
+<li>[ ] No AWS resource has been created yet.</li>
+</ul>
+<p><strong>Practice task:</strong> add an output called <code>bucket_domain_name</code> that returns <code>aws_s3_bucket.artifacts.bucket_domain_name</code>. Run <code>terraform plan</code> and confirm the new output appears. (Solution in the lecturer guide.)</p>
+<p><strong>Viva:</strong> What is the difference between <code>terraform plan</code> and <code>terraform apply</code>? Why should the plan be reviewed before applying?</p>
+<h2 id="13-terraform-on-aws-apply-and-destroy"><span class="num">13</span> Terraform on AWS: apply and destroy</h2>
+<div class="meta"><span>40 minutes</span><span>CO4</span><span>AWS cost: cents</span><span>Destroy at the end</span></div>
+
+<p><strong>Goal:</strong> create a versioned, encrypted, private S3 bucket and a security group with real AWS credentials, inspect them, then destroy everything and prove the cleanup.</p>
+<div class="callout danger">
+<span class="label">Before you type apply</span>
+Confirm `aws sts get-caller-identity` shows the IAM user, and your $5 budget alert exists. Keep `enable_ec2 = false` in `terraform.tfvars` for this practical.
+</div>
+
+<h3 id="1-apply">1. Apply</h3>
+<pre><code class="language-bash">cd ~/taskflow-devops/terraform
+terraform apply
+</code></pre>
+<p>Type <code>yes</code> when prompted. Expected ending:</p>
+<pre><code class="language-text">Apply complete! Resources: 6 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+bucket_arn        = &quot;arn:aws:s3:::taskflow-dev-artifacts-xxxxxxxx&quot;
+bucket_name       = &quot;taskflow-dev-artifacts-xxxxxxxx&quot;
+security_group_id = &quot;sg-0123456789abcdef0&quot;
+</code></pre>
+<h3 id="2-prove-the-bucket-is-safe">2. Prove the bucket is safe</h3>
+<pre><code class="language-bash">BUCKET=$(terraform output -raw bucket_name)
+aws s3api get-bucket-versioning --bucket &quot;$BUCKET&quot;
+aws s3api get-bucket-encryption --bucket &quot;$BUCKET&quot;
+aws s3api get-public-access-block --bucket &quot;$BUCKET&quot;
+</code></pre>
+<p>Expected highlights:</p>
+<pre><code class="language-json">{ &quot;Status&quot;: &quot;Enabled&quot; }
+&quot;SSEAlgorithm&quot;: &quot;AES256&quot;
+&quot;BlockPublicAcls&quot;: true, &quot;BlockPublicPolicy&quot;: true, ...
+</code></pre>
+<p>In the AWS Console, open <strong>S3 → your bucket → Properties</strong> and take a screenshot showing <strong>Bucket Versioning: Enabled</strong> and <strong>Default encryption: SSE-S3</strong>.</p>
+<h3 id="3-prove-the-security-group-is-restricted">3. Prove the security group is restricted</h3>
+<pre><code class="language-bash">SG=$(terraform output -raw security_group_id)
+aws ec2 describe-security-groups --group-ids &quot;$SG&quot; \
+  --query &quot;SecurityGroups[0].IpPermissions[].{Port:FromPort,CIDR:IpRanges[0].CidrIp}&quot; \
+  --output table
+</code></pre>
+<p>Expected: port 22 only from your <code>/32</code>, ports 80 and 8000 from <code>0.0.0.0/0</code>.</p>
+<h3 id="4-destroy-and-verify">4. Destroy and verify</h3>
+<pre><code class="language-bash">terraform destroy
+</code></pre>
+<p>Type <code>yes</code>. Expected:</p>
+<pre><code class="language-text">Destroy complete! Resources: 6 destroyed.
+</code></pre>
+<p>Verify the bucket is gone:</p>
+<pre><code class="language-bash">aws s3 ls | grep taskflow || echo &quot;Clean: no taskflow bucket&quot;
+</code></pre>
+<div class="callout warn">
+<span class="label">If destroy fails</span>
+The S3 bucket must be empty. Terraform created it empty, but if you uploaded a file, delete the objects first (or set `force_destroy = true` on the bucket for the demo). Never leave a bucket or security group behind "for later".
+</div>
+
+<h3 id="checkpoint-13">Checkpoint 13</h3>
+<ul>
+<li>[ ] Console screenshot of versioning + encryption.</li>
+<li>[ ] <code>terraform output</code> values recorded.</li>
+<li>[ ] <code>terraform destroy</code> says <strong>6 destroyed</strong>.</li>
+<li>[ ] <code>aws s3 ls</code> shows no <code>taskflow</code> bucket.</li>
+</ul>
+<p><strong>Practice task:</strong> add a lifecycle rule that expires objects after 30 days, and set <code>force_destroy = true</code> on the bucket so <code>destroy</code> works even if someone uploads a file. Plan the change, then destroy.</p>
+<p><strong>Viva:</strong> Why is <code>terraform destroy</code> part of the workflow, not an afterthought? What happens to the <code>.tfstate</code> file after destroy?</p>
+<h2 id="14-ansible-configure-nginx-and-prove-idempotency"><span class="num">14</span> Ansible: configure nginx and prove idempotency</h2>
+<div class="meta"><span>30 minutes</span><span>CO4</span><span>No cloud required</span><span>Runs in WSL</span></div>
+
+<p><strong>Goal:</strong> run a ready-made playbook that installs nginx and deploys a page, then run it again and show that Ansible changes nothing.</p>
+<p><strong>New idea — configuration management:</strong> Terraform creates the server; Ansible configures what is <em>inside</em> the server. A good playbook is <strong>idempotent</strong>: running it once or ten times leaves the machine in the same state.</p>
+<h3 id="1-read-the-playbook">1. Read the playbook</h3>
+<pre><code class="language-bash">cd ~/taskflow-devops/ansible
+cat playbook-webserver.yml
+</code></pre>
+<p>Notice the parts:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hosts: webservers</code></td>
+<td>Which machines to configure</td>
+</tr>
+<tr>
+<td><code>become: true</code></td>
+<td>Use <code>sudo</code></td>
+</tr>
+<tr>
+<td><code>apt</code>, <code>template</code>, <code>service</code>, <code>wait_for</code></td>
+<td>Tasks (modules)</td>
+</tr>
+<tr>
+<td><code>notify: Reload nginx</code></td>
+<td>Only reload if the page changed</td>
+</tr>
+<tr>
+<td><code>handlers:</code></td>
+<td>Deferred action at the end</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-run-it-against-your-own-wsl-machine">2. Run it against your own WSL machine</h3>
+<p>The <code>inventory.local.ini</code> file tells Ansible to configure <code>localhost</code> directly:</p>
+<pre><code class="language-bash">cat inventory.local.ini
+ansible-playbook -i inventory.local.ini playbook-webserver.yml --ask-become-pass
+</code></pre>
+<p>Enter your Ubuntu password when prompted. Expected first run (trimmed):</p>
+<pre><code class="language-text">TASK [Install nginx] *************************** changed: [localhost]
+TASK [Deploy the landing page] ***************** changed: [localhost]
+TASK [Ensure nginx is enabled and running] ***** changed: [localhost]
+RUNNING HANDLER [Reload nginx] ***************** changed: [localhost]
+
+PLAY RECAP
+localhost : ok=7 changed=4 unreachable=0 failed=0
+</code></pre>
+<h3 id="3-prove-idempotency">3. Prove idempotency</h3>
+<p>Run the <strong>exact same command</strong> again:</p>
+<pre><code class="language-bash">ansible-playbook -i inventory.local.ini playbook-webserver.yml --ask-become-pass
+</code></pre>
+<p>Expected:</p>
+<pre><code class="language-text">PLAY RECAP
+localhost : ok=6 changed=0 unreachable=0 failed=0
+</code></pre>
+<p><code>changed=0</code> is the evidence. Ansible checked nginx, the template and the service, found them already correct, and did nothing.</p>
+<h3 id="4-see-the-page">4. See the page</h3>
+<p>Open a second terminal:</p>
+<pre><code class="language-bash">curl -s http://localhost | head -20
+</code></pre>
+<p>You should see <code>TaskFlow · Ansible demo</code>, the hostname, Ubuntu version and app version.</p>
+<div class="callout note">
+<span class="label">Using a real EC2 server instead</span>
+Replace the host in `inventory.ini` with your EC2 public IP and key path, then run `ansible-playbook -i inventory.ini playbook-webserver.yml`. The result is the same, but you need an EC2 instance (Practical 21).
+</div>
+
+<h3 id="checkpoint-14">Checkpoint 14</h3>
+<ul>
+<li>[ ] First run shows <code>changed=4</code> (or a similar non-zero number).</li>
+<li>[ ] Second run shows <code>changed=0</code>.</li>
+<li>[ ] <code>curl http://localhost</code> shows the Ansible-generated page.</li>
+<li>[ ] You can explain why a handler only runs when notified.</li>
+</ul>
+<p><strong>Practice task:</strong> add a task that installs <code>curl</code> and a handler that reloads nginx only when the template changes. Run the playbook twice and capture both <code>PLAY RECAP</code> lines.</p>
+<p><strong>Viva:</strong> What does idempotency mean? Give an example of a task that is <em>not</em> idempotent and how to fix it.</p>
+<h2 id="15-docker-build-and-run-the-taskflow-image"><span class="num">15</span> Docker: build and run the TaskFlow image</h2>
+<div class="meta"><span>40 minutes</span><span>CO5</span><span>Local</span><span>Port 8000</span></div>
+
+<p><strong>Goal:</strong> read a multi-stage Dockerfile, build <code>taskflow:1.0.0</code>, run it, and prove it is healthy and non-root.</p>
+<p><strong>New idea — containers:</strong> a container packages the application, its libraries and its runtime into one image. The same image runs on your laptop, in CI, on Kubernetes and on EC2.</p>
+<h3 id="1-stop-anything-using-port-8000">1. Stop anything using port 8000</h3>
+<p>If Compose is running from an earlier attempt:</p>
+<pre><code class="language-bash">cd ~/taskflow-devops
+docker compose down
+docker rm -f taskflow 2&gt;/dev/null || true
+</code></pre>
+<h3 id="2-read-the-dockerfile">2. Read the Dockerfile</h3>
+<pre><code class="language-bash">cat app/Dockerfile
+</code></pre>
+<p>The important lines:</p>
+<pre><code class="language-dockerfile">FROM python:3.12-slim AS builder
+COPY app/requirements.txt .
+RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
+
+FROM python:3.12-slim AS runtime
+RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; rm -rf /var/lib/apt/lists/*
+RUN groupadd --system taskflow &amp;&amp; useradd --system --gid taskflow --create-home taskflow
+COPY --from=builder /wheels /wheels
+RUN pip install --no-index --find-links=/wheels /wheels/*.whl
+COPY app/ .
+USER taskflow
+HEALTHCHECK ... CMD python -c &quot;...urlopen('http://127.0.0.1:8000/health')...&quot;
+CMD [&quot;gunicorn&quot;, &quot;--bind&quot;, &quot;0.0.0.0:8000&quot;, &quot;--workers&quot;, &quot;2&quot;, &quot;app:create_app()&quot;]
+</code></pre>
+<p>Explain in one line each: <strong>multi-stage build</strong> keeps compilers out of the final image; <strong>non-root user</strong> limits damage if the app is exploited; <strong>HEALTHCHECK</strong> lets Docker and Kubernetes know whether the process is usable.</p>
+<h3 id="3-build">3. Build</h3>
+<pre><code class="language-bash">docker build -f app/Dockerfile -t taskflow:1.0.0 .
+</code></pre>
+<p>Expected ending:</p>
+<pre><code class="language-text">naming to docker.io/library/taskflow:1.0.0 done
+</code></pre>
+<p>Check the size:</p>
+<pre><code class="language-bash">docker image ls taskflow
+</code></pre>
+<h3 id="4-run">4. Run</h3>
+<pre><code class="language-bash">docker run -d --name taskflow -p 8000:8000 taskflow:1.0.0
+docker ps --filter name=taskflow
+</code></pre>
+<p>Expected status starts with <code>Up ... (health: starting)</code>, then becomes <code>(healthy)</code> after a few seconds.</p>
+<p>Test the endpoints:</p>
+<pre><code class="language-bash">curl http://localhost:8000/health
+curl http://localhost:8000/ready
+curl -X POST http://localhost:8000/api/tasks \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;title&quot;:&quot;Learn Docker&quot;}'
+curl http://localhost:8000/api/tasks
+</code></pre>
+<p>Expected:</p>
+<pre><code class="language-json">{&quot;status&quot;:&quot;ok&quot;,&quot;version&quot;:&quot;1.0.0&quot;}
+{&quot;database&quot;:&quot;ok&quot;,&quot;status&quot;:&quot;ready&quot;}
+{&quot;created_at&quot;:&quot;...&quot;,&quot;done&quot;:false,&quot;id&quot;:1,&quot;title&quot;:&quot;Learn Docker&quot;}
+</code></pre>
+<h3 id="5-prove-it-is-not-running-as-root">5. Prove it is not running as root</h3>
+<pre><code class="language-bash">docker exec taskflow whoami
+docker inspect --format '{{.Config.User}}' taskflow:1.0.0
+</code></pre>
+<p>Expected: <code>taskflow</code> for the first command and <code>taskflow</code> for the second.</p>
+<h3 id="6-look-at-the-logs-and-stop-it">6. Look at the logs and stop it</h3>
+<pre><code class="language-bash">docker logs taskflow
+docker stop taskflow
+docker rm taskflow
+</code></pre>
+<div class="callout warn">
+<span class="label">Port 8000 is already in use</span>
+Run `docker ps` and stop the container using it, or use `-p 8001:8000` and open `localhost:8001`. Do not change the container port (8000); only the host side changes.
+</div>
+
+<h3 id="checkpoint-15">Checkpoint 15</h3>
+<ul>
+<li>[ ] Image <code>taskflow:1.0.0</code> exists.</li>
+<li>[ ] Container becomes <code>healthy</code>.</li>
+<li>[ ] <code>/health</code>, <code>/ready</code> and <code>POST /api/tasks</code> work.</li>
+<li>[ ] <code>whoami</code> inside the container is <code>taskflow</code>, not <code>root</code>.</li>
+</ul>
+<p><strong>Practice task:</strong> add a <code>GET /api/info</code> endpoint that returns <code>{"name":"TaskFlow","version":...}</code> and one pytest test for it. Rebuild the image and prove the endpoint works inside the container.</p>
+<p><strong>Viva:</strong> Why is a multi-stage build better than a single-stage build? Why should the container not run as root?</p>
+<h2 id="16-tag-push-and-pull-from-docker-hub"><span class="num">16</span> Tag, push and pull from Docker Hub</h2>
+<div class="meta"><span>25 minutes</span><span>CO5</span><span>Docker Hub account required</span></div>
+
+<p><strong>Goal:</strong> publish the image so EC2, Kubernetes or a teammate can pull it without your laptop.</p>
+<h3 id="1-create-the-repository">1. Create the repository</h3>
+<p>In <a href="https://hub.docker.com">https://hub.docker.com</a>, click <strong>Create repository</strong>. Name it <code>taskflow</code>, visibility <strong>Public</strong>. Remember your username.</p>
+<h3 id="2-log-in-and-tag">2. Log in and tag</h3>
+<pre><code class="language-bash">docker login
+docker tag taskflow:1.0.0 YOUR_DOCKERHUB_USER/taskflow:1.0.0
+docker image ls | grep taskflow
+</code></pre>
+<p>Expected: two tags pointing at the same image ID.</p>
+<h3 id="3-push">3. Push</h3>
+<pre><code class="language-bash">docker push YOUR_DOCKERHUB_USER/taskflow:1.0.0
+</code></pre>
+<p>Expected ending:</p>
+<pre><code class="language-text">...: digest: sha256:... size: ...
+</code></pre>
+<p>Refresh the Docker Hub page. You should see the tag <code>1.0.0</code> and the compressed size (about 60–90 MB).</p>
+<h3 id="4-prove-it-can-be-pulled-back">4. Prove it can be pulled back</h3>
+<p>Remove the local copy, then pull it again:</p>
+<pre><code class="language-bash">docker rmi YOUR_DOCKERHUB_USER/taskflow:1.0.0
+docker pull YOUR_DOCKERHUB_USER/taskflow:1.0.0
+docker run -d --name taskflow-hub -p 8000:8000 YOUR_DOCKERHUB_USER/taskflow:1.0.0
+curl http://localhost:8000/health
+docker rm -f taskflow-hub
+</code></pre>
+<div class="callout note">
+<span class="label">Rate limits</span>
+Docker Hub free accounts have pull limits. If you see `toomanyrequests`, wait a few minutes or use the image you built locally for the rest of the lab.
+</div>
+
+<h3 id="checkpoint-16">Checkpoint 16</h3>
+<ul>
+<li>[ ] Docker Hub shows <code>YOUR_USER/taskflow:1.0.0</code>.</li>
+<li>[ ] <code>docker pull</code> works after deleting the local tag.</li>
+<li>[ ] You can explain the difference between an image and a container.</li>
+</ul>
+<p><strong>Practice task:</strong> add a <code>latest</code> tag <strong>and</strong> a version tag, push both, then explain why production deployments should use the version tag instead of <code>latest</code>.</p>
+<p><strong>Viva:</strong> What is a registry? Why is <code>latest</code> a risky tag in production?</p>
+<h2 id="17-docker-compose-web-postgresql-milestone"><span class="num">17</span> Docker Compose: web + PostgreSQL (milestone)</h2>
+<div class="meta"><span>35 minutes</span><span>CO5</span><span>Milestone: runnable project</span></div>
+
+<p><strong>Goal:</strong> run the complete mini-project — web application plus a real PostgreSQL database — with one command, and prove the data survives a container restart.</p>
+<p><strong>New idea — Compose:</strong> a YAML file describes multiple containers, their network, volumes and startup order. <code>docker compose up</code> creates all of them together.</p>
+<h3 id="1-read-the-compose-file">1. Read the Compose file</h3>
+<pre><code class="language-bash">cd ~/taskflow-devops
+cat compose.yaml
+</code></pre>
+<p>Identify:</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Image</th>
+<th>Port</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web</code></td>
+<td>built from <code>app/Dockerfile</code></td>
+<td>8000</td>
+<td>The Flask app</td>
+</tr>
+<tr>
+<td><code>db</code></td>
+<td><code>postgres:16-alpine</code></td>
+<td>internal 5432</td>
+<td>Stores tasks</td>
+</tr>
+<tr>
+<td><code>adminer</code> (optional profile)</td>
+<td><code>adminer:4</code></td>
+<td>8080</td>
+<td>Database UI</td>
+</tr>
+</tbody>
+</table>
+<p>Also find <code>depends_on: condition: service_healthy</code>, the named volume <code>taskflow-db</code>, and the healthchecks.</p>
+<h3 id="2-create-your-local-env">2. Create your local <code>.env</code></h3>
+<pre><code class="language-bash">cp .env.example .env
+</code></pre>
+<p>The defaults are fine for a local lab. <strong>Never commit <code>.env</code></strong> — it is already in <code>.gitignore</code>.</p>
+<h3 id="3-start-the-stack">3. Start the stack</h3>
+<pre><code class="language-bash">docker compose up -d --build
+docker compose ps
+</code></pre>
+<p>Expected:</p>
+<pre><code class="language-text">NAME             STATUS
+taskflow-db-1    Up ... (healthy)
+taskflow-web-1   Up ... (healthy)
+</code></pre>
+<h3 id="4-run-the-end-to-end-smoke-test">4. Run the end-to-end smoke test</h3>
+<pre><code class="language-bash">./scripts/smoke-test.sh http://localhost:8000
+</code></pre>
+<p>Expected:</p>
+<pre><code class="language-text">PASS  GET /health ...
+PASS  GET /ready ...
+PASS  POST /api/tasks ...
+PASS  GET /api/tasks contains the new task
+PASS  GET /metrics exposes counters
+All checks passed
+</code></pre>
+<h3 id="5-prove-postgresql-is-really-storing-the-data">5. Prove PostgreSQL is really storing the data</h3>
+<pre><code class="language-bash">docker compose exec db psql -U taskflow -d taskflow -c &quot;SELECT id, title, done FROM tasks;&quot;
+</code></pre>
+<p>Expected: the <code>smoke test task</code> row.</p>
+<p>Now restart the web container and check again:</p>
+<pre><code class="language-bash">docker compose restart web
+sleep 5
+curl -s http://localhost:8000/api/tasks
+</code></pre>
+<p>The task is still there. That is the milestone: <strong>the app is stateless; the database owns the data.</strong></p>
+<h3 id="6-optional-open-adminer">6. Optional: open Adminer</h3>
+<pre><code class="language-bash">docker compose --profile tools up -d adminer
+</code></pre>
+<p>Open <a href="http://localhost:8080">http://localhost:8080</a>. System: <code>PostgreSQL</code>, Server: <code>db</code>, Username: <code>taskflow</code>, Password: <code>taskflow_dev_password</code>, Database: <code>taskflow</code>. You should see the <code>tasks</code> table.</p>
+<h3 id="7-stop-keep-data-or-wipe">7. Stop (keep data) or wipe</h3>
+<pre><code class="language-bash">docker compose down          # stop, keep the named volume
+docker compose down -v       # stop and DELETE the database
+</code></pre>
+<div class="callout tip">
+<span class="label">This is your runnable mini-project</span>
+Take a screenshot of the TaskFlow page with at least one task, plus `docker compose ps` showing both containers healthy. This is the main outcome of Session 1.
+</div>
+
+<h3 id="checkpoint-17">Checkpoint 17</h3>
+<ul>
+<li>[ ] <code>docker compose ps</code> shows <code>db</code> and <code>web</code> healthy.</li>
+<li>[ ] Smoke test passes all five checks.</li>
+<li>[ ] <code>psql</code> shows the task created through the API.</li>
+<li>[ ] Restarting <code>web</code> does not lose data.</li>
+<li>[ ] You can explain the named volume and <code>depends_on: service_healthy</code>.</li>
+</ul>
+<p><strong>Practice task:</strong> add an Adminer service under the <code>tools</code> profile (if it is not already in your file) and explain why it is not started by default. Then add a <code>restart: unless-stopped</code> policy to <code>web</code> and prove it comes back after <code>docker stop</code>.</p>
+<p><strong>Viva:</strong> Why does the web container not store data itself? What would happen if you used <code>docker compose down -v</code> in production?</p>
+<h1 id="session-2-automate-secure-and-deploy">Session 2 — Automate, secure and deploy</h1>
+<h2 id="18-github-actions-first-pipeline-break-it-fix-it"><span class="num">18</span> GitHub Actions: first pipeline, break it, fix it</h2>
+<div class="meta"><span>50 minutes</span><span>CO5</span><span>GitHub account required</span></div>
+
+<p><strong>Goal:</strong> push the project to GitHub, watch CI run lint + tests + Docker build, break a test on purpose, see the red X, then fix it and get green.</p>
+<p><strong>New idea — CI:</strong> every push triggers a fresh machine that installs dependencies, runs tests and builds the image. If it passes there, you have evidence the code works outside your laptop.</p>
+<h3 id="1-create-the-github-repository">1. Create the GitHub repository</h3>
+<ol>
+<li>Open <a href="https://github.com/new">https://github.com/new</a>.</li>
+<li>Name: <code>taskflow-devops</code>. Visibility: Public or Private.</li>
+<li>Do <strong>not</strong> initialise with a README, <code>.gitignore</code> or licence (the project already has them).</li>
+<li>Click <strong>Create repository</strong>.</li>
+</ol>
+<h3 id="2-push-your-local-repo">2. Push your local repo</h3>
+<p>The project is already a Git repository with one commit. Connect it to GitHub:</p>
+<pre><code class="language-bash">cd ~/taskflow-devops
+git remote add origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
+git branch -M main
+git push -u origin main
+</code></pre>
+<p>When Git asks for a password, GitHub no longer accepts your account password. Create a <strong>Personal Access Token</strong>:</p>
+<ol>
+<li>GitHub → <strong>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</strong>.</li>
+<li>Note: <code>taskflow-lab</code>, expiry 7 days, scope: <strong>repo</strong>.</li>
+<li>Copy the token and paste it as the password. <strong>Never put the token in a file or in the repo.</strong></li>
+</ol>
+<h3 id="3-watch-the-pipeline">3. Watch the pipeline</h3>
+<p>Open your repository → <strong>Actions</strong> tab → click the latest <strong>CI</strong> run.</p>
+<p>The workflow has two jobs:</p>
+<pre><code class="language-text">lint-and-test (Python 3.11)   ✓
+lint-and-test (Python 3.12)   ✓
+docker-build                  ✓
+</code></pre>
+<p>Read the log of the <code>docker-build</code> job. Find the line where it curls <code>/health</code> and posts a task. That is a real container being tested, not a mock.</p>
+<h3 id="4-break-the-build-on-purpose">4. Break the build on purpose</h3>
+<p>Open <code>app/tests/test_app.py</code> and change one assertion:</p>
+<pre><code class="language-python">assert response.get_json() == {&quot;status&quot;: &quot;ok&quot;, &quot;version&quot;: &quot;test&quot;}
+</code></pre>
+<p>to:</p>
+<pre><code class="language-python">assert response.get_json() == {&quot;status&quot;: &quot;ok&quot;, &quot;version&quot;: &quot;BROKEN&quot;}
+</code></pre>
+<p>Commit and push:</p>
+<pre><code class="language-bash">git add app/tests/test_app.py
+git commit -m &quot;test: deliberately break the health assertion&quot;
+git push
+</code></pre>
+<p>Open Actions. After about a minute, the <code>lint-and-test</code> job turns <strong>red</strong>. Read the failure: pytest shows the expected and actual dictionaries. This is exactly how a real team catches a regression.</p>
+<h3 id="5-fix-it">5. Fix it</h3>
+<p>Restore the original line, commit and push:</p>
+<pre><code class="language-bash">git add app/tests/test_app.py
+git commit -m &quot;test: restore the health assertion&quot;
+git push
+</code></pre>
+<p>The next run is green. Take a screenshot of the <strong>red</strong> run and the <strong>green</strong> run.</p>
+<div class="callout note">
+<span class="label">The workflow is already written</span>
+Open `.github/workflows/ci.yml`. You do not need to write it from scratch in the live session. Read the triggers (`on:`), the matrix, the cache, and the Docker build. Practical 18 asks you to understand and modify it, not to memorise YAML.
+</div>
+
+<h3 id="checkpoint-18">Checkpoint 18</h3>
+<ul>
+<li>[ ] Repository exists and contains <code>.github/workflows/ci.yml</code>.</li>
+<li>[ ] A green CI run with both Python versions and the Docker build.</li>
+<li>[ ] A red run caused by your deliberate test change.</li>
+<li>[ ] A final green run after the fix.</li>
+<li>[ ] You can explain what a runner, job, step and trigger are.</li>
+</ul>
+<p><strong>Practice task:</strong> add a step that uploads the pytest output as an artifact, and add <code>pip</code> caching if it is missing. Push and download the artifact from the Actions run.</p>
+<p><strong>Viva:</strong> What is the difference between continuous integration, continuous delivery and continuous deployment? Why do we run tests in CI if they already pass locally?</p>
+<h2 id="19-devsecops-trivy-image-scan-gitleaks-secret-scan"><span class="num">19</span> DevSecOps: Trivy image scan + Gitleaks secret scan</h2>
+<div class="meta"><span>30 minutes</span><span>CO6</span><span>Local + GitHub Actions</span></div>
+
+<p><strong>Goal:</strong> find vulnerabilities in the image, find a leaked secret in a scratch file, fix both, and read the security workflow that runs on every push.</p>
+<p><strong>New idea — shift left:</strong> security checks run early, automatically, on every change — not in a yearly audit.</p>
+<h3 id="1-scan-the-image-with-trivy">1. Scan the image with Trivy</h3>
+<pre><code class="language-bash">cd ~/taskflow-devops
+trivy image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0
+</code></pre>
+<p>If Trivy is not installed, use Docker:</p>
+<pre><code class="language-bash">docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+  -v trivy-cache:/root/.cache/trivy aquasec/trivy:latest \
+  image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0
+</code></pre>
+<p>Read the table. Each row is a CVE in a package inside the image. The project Dockerfile already runs <code>apt-get upgrade -y</code>, so the expected result is <strong>no HIGH/CRITICAL findings</strong>. If you see findings, check whether a fixed version exists; rebuild after <code>docker pull python:3.12-slim</code>.</p>
+<p>Record in your journal:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Library</td>
+<td>The OS or Python package</td>
+</tr>
+<tr>
+<td>CVE</td>
+<td>The public vulnerability ID</td>
+</tr>
+<tr>
+<td>Severity</td>
+<td>HIGH or CRITICAL</td>
+</tr>
+<tr>
+<td>Installed / Fixed</td>
+<td>Your version vs the patched version</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-find-a-leaked-secret-with-gitleaks">2. Find a leaked secret with Gitleaks</h3>
+<p>Create a scratch folder <strong>outside the repo</strong> and plant a fake key. The key is fake, but it is high-entropy so the scanner treats it like a real one:</p>
+<pre><code class="language-bash">mkdir -p /tmp/leak-demo &amp;&amp; cd /tmp/leak-demo
+cat &gt; app.env &lt;&lt;'EOF'
+AWS_ACCESS_KEY_ID = 'AKIAZ7Q2W5X8B3N6M4P1R'
+AWS_SECRET_ACCESS_KEY = 'kR8vN2xQ5wT9yL3mB7cF1jH6pD4sG0aE2uI5oK8'
+EOF
+
+gitleaks detect --source . --no-git -v
+</code></pre>
+<p>If Gitleaks is not installed:</p>
+<pre><code class="language-bash">docker run --rm -v &quot;$PWD:/scan&quot; zricethezav/gitleaks:latest \
+  detect --source /scan --no-git -v
+</code></pre>
+<p>Expected: <code>leaks found: 1</code>, rule <code>generic-api-key</code>, file <code>app.env</code>. <strong>Exit code 1 is correct</strong> — the scanner found something.</p>
+<p>Delete the file and scan the real repository:</p>
+<pre><code class="language-bash">cd /tmp &amp;&amp; rm -rf leak-demo
+cd ~/taskflow-devops
+gitleaks detect --source . --no-git -v
+</code></pre>
+<p>Expected: <code>no leaks found</code>.</p>
+<div class="callout warn">
+<span class="label">If you ever find a real secret</span>
+Deleting the file is not enough — it stays in Git history. Revoke the key immediately, then rewrite history or rotate the credential. The lab uses fake values only.
+</div>
+
+<h3 id="3-read-the-security-workflow">3. Read the security workflow</h3>
+<pre><code class="language-bash">cat .github/workflows/security.yml
+</code></pre>
+<p>It has three jobs: <code>secret-scan</code> (Gitleaks), <code>filesystem-scan</code> (Trivy) and <code>image-scan</code> (Trivy). Open the <strong>Actions → DevSecOps</strong> run on GitHub and read the tables. The workflow starts with <code>exit-code: "0"</code> so students see the report without a red build. In production you would set <code>exit-code: "1"</code> for CRITICAL findings.</p>
+<h3 id="checkpoint-19">Checkpoint 19</h3>
+<ul>
+<li>[ ] Trivy report recorded (library, CVE, severity).</li>
+<li>[ ] Gitleaks found the fake secret and you can name the rule.</li>
+<li>[ ] Gitleaks finds nothing in the real repo.</li>
+<li>[ ] You can explain why deleting a leaked file is not enough.</li>
+</ul>
+<p><strong>Practice task:</strong> change the Trivy step to fail the build on CRITICAL findings (<code>exit-code: "1"</code>), and add a Gitleaks pre-commit hook so the scan runs before every commit. Test the hook with the fake key, then remove it.</p>
+<p><strong>Viva:</strong> What is the difference between a vulnerability scan and a secret scan? Why is <code>--ignore-unfixed</code> useful in a student project, and when would you not use it?</p>
+<h2 id="20-kubernetes-on-minikube"><span class="num">20</span> Kubernetes on minikube</h2>
+<div class="meta"><span>60 minutes</span><span>CO5</span><span>Docker Desktop + minikube</span><span>4 GB RAM</span></div>
+
+<p><strong>Goal:</strong> run TaskFlow with a Pod, a Deployment (2 replicas), a Service, a ConfigMap, a Secret and a PostgreSQL database, then inspect each object with <code>kubectl</code>.</p>
+<p><strong>New idea — Kubernetes:</strong> you declare the desired state (<code>replicas: 2</code>), and the cluster continuously works to make reality match. A Deployment replaces dead Pods; a Service gives them a stable address.</p>
+<h3 id="1-start-the-cluster">1. Start the cluster</h3>
+<pre><code class="language-bash">minikube start --driver=docker --cpus=2 --memory=3500
+kubectl get nodes
+</code></pre>
+<p>Expected: one node named <code>minikube</code> with status <code>Ready</code>.</p>
+<h3 id="2-load-the-local-image">2. Load the local image</h3>
+<p>minikube has its own image store. Load the image you built in Practical 15:</p>
+<pre><code class="language-bash">minikube image load taskflow:1.0.0
+minikube image ls | grep taskflow
+</code></pre>
+<p>If the image was deleted, rebuild it first: <code>docker build -f app/Dockerfile -t taskflow:1.0.0 .</code></p>
+<h3 id="3-apply-the-manifests">3. Apply the manifests</h3>
+<pre><code class="language-bash">cd ~/taskflow-devops
+kubectl apply -k k8s/
+</code></pre>
+<p>Expected:</p>
+<pre><code class="language-text">namespace/taskflow created
+configmap/taskflow-config created
+secret/taskflow-secret created
+persistentvolumeclaim/taskflow-db-data created
+deployment.apps/taskflow-db created
+service/taskflow-db created
+deployment.apps/taskflow-web created
+service/taskflow-web created
+pod/taskflow-pod created
+</code></pre>
+<h3 id="4-inspect-each-object">4. Inspect each object</h3>
+<pre><code class="language-bash">kubectl get all -n taskflow
+kubectl get configmap,secret -n taskflow
+kubectl get pods -n taskflow -o wide
+</code></pre>
+<p>Wait for the web pods and the database:</p>
+<pre><code class="language-bash">kubectl rollout status deployment/taskflow-web -n taskflow --timeout=180s
+kubectl wait --for=condition=ready pod -l app.kubernetes.io/name=taskflow-db -n taskflow --timeout=180s
+</code></pre>
+<p>Expected: <code>deployment "taskflow-web" successfully rolled out</code>, then <code>pod/... condition met</code>.</p>
+<h3 id="5-look-inside-the-objects">5. Look inside the objects</h3>
+<pre><code class="language-bash">kubectl describe deployment taskflow-web -n taskflow
+kubectl describe pod taskflow-pod -n taskflow
+kubectl logs -n taskflow deployment/taskflow-web --tail=20
+</code></pre>
+<p>Find in the output:</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>What to point at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deployment</td>
+<td><code>Replicas: 2 desired | 2 updated | 2 total | 2 available</code></td>
+</tr>
+<tr>
+<td>ConfigMap</td>
+<td><code>DB_HOST=taskflow-db</code>, <code>APP_VERSION=1.0.0</code></td>
+</tr>
+<tr>
+<td>Secret</td>
+<td><code>DB_PASSWORD</code>, <code>SECRET_KEY</code> (values hidden)</td>
+</tr>
+<tr>
+<td>Service</td>
+<td><code>Type: NodePort</code>, <code>Port: 80/TCP</code>, <code>NodePort: 30080</code></td>
+</tr>
+<tr>
+<td>Pod</td>
+<td>labels, image, readiness probe</td>
+</tr>
+</tbody>
+</table>
+<h3 id="6-open-taskflow">6. Open TaskFlow</h3>
+<pre><code class="language-bash">kubectl port-forward -n taskflow svc/taskflow-web 8081:80
+</code></pre>
+<p>Leave that terminal running. Open <a href="http://localhost:8081">http://localhost:8081</a> in your browser. Add a task.</p>
+<p>In a second terminal, prove the data is in PostgreSQL:</p>
+<pre><code class="language-bash">kubectl exec -n taskflow deploy/taskflow-db -- \
+  psql -U taskflow -d taskflow -c &quot;SELECT id, title FROM tasks;&quot;
+</code></pre>
+<h3 id="7-prove-self-healing-optional-but-impressive">7. Prove self-healing (optional but impressive)</h3>
+<pre><code class="language-bash">kubectl delete pod -n taskflow -l app.kubernetes.io/name=taskflow
+kubectl get pods -n taskflow -w
+</code></pre>
+<p>The Deployment creates new Pods automatically. Press <code>Ctrl+C</code> to stop watching.</p>
+<h3 id="8-clean-up">8. Clean up</h3>
+<pre><code class="language-bash">kubectl delete -k k8s/
+minikube stop
+</code></pre>
+<p>If you need the RAM back: <code>minikube delete</code>.</p>
+<div class="callout warn">
+<span class="label">Pods are not starting?</span>
+Run `kubectl describe pod -n taskflow <pod-name>` and read the **Events** at the bottom. The usual causes are the image not loaded (`ErrImagePull`), not enough memory (`Pending`), or PostgreSQL not ready yet (CrashLoopBackOff).
+</div>
+
+<h3 id="checkpoint-20">Checkpoint 20</h3>
+<ul>
+<li>[ ] <code>kubectl get nodes</code> shows <code>Ready</code>.</li>
+<li>[ ] 2 web replicas and 1 database pod are Running.</li>
+<li>[ ] ConfigMap and Secret exist and are used by the pods.</li>
+<li>[ ] The NodePort Service is reachable through <code>port-forward</code>.</li>
+<li>[ ] Deleting a web Pod creates a replacement.</li>
+<li>[ ] You can explain Pod vs Deployment vs Service.</li>
+</ul>
+<p><strong>Practice task:</strong> add CPU/memory requests and limits to the web container (if missing), add a HorizontalPodAutoscaler with <code>minReplicas: 2</code>, <code>maxReplicas: 5</code>, target CPU 70%, and validate it with <code>kubectl apply --dry-run=client -f</code>. Explain why HPA needs metrics-server.</p>
+<p><strong>Viva:</strong> What is the difference between a Pod and a Deployment? Why does the Service exist if the Pods have IP addresses?</p>
+<h2 id="21-deploy-the-container-on-aws-ec2-and-delete-it"><span class="num">21</span> Deploy the container on AWS EC2 (and delete it)</h2>
+<div class="meta"><span>50 minutes</span><span>CO5</span><span>AWS cost: cents</span><span>Destroy afterwards</span></div>
+
+<p><strong>Goal:</strong> launch an Ubuntu EC2 instance by hand, install Docker, run your Docker Hub image, open TaskFlow from the public IP, then terminate everything.</p>
+<div class="callout danger">
+<span class="label">This practical creates a billable resource</span>
+Use **t3.micro**, **8 GB** storage, the security group created by Terraform, and **terminate** the instance at the end. Do not create a NAT Gateway. Take a screenshot of the browser before you delete it.
+</div>
+
+<h3 id="1-re-create-the-security-group">1. Re-create the security group</h3>
+<p>Practical 13 destroyed it. Apply the Terraform again (still <code>enable_ec2 = false</code>):</p>
+<pre><code class="language-bash">cd ~/taskflow-devops/terraform
+terraform apply
+terraform output security_group_id
+</code></pre>
+<p>Note the security group ID.</p>
+<h3 id="2-create-a-key-pair">2. Create a key pair</h3>
+<p>AWS Console → <strong>EC2 → Key Pairs → Create key pair</strong>:</p>
+<ul>
+<li>Name: <code>taskflow-key</code></li>
+<li>Type: RSA</li>
+<li>Format: <code>.pem</code></li>
+</ul>
+<p>The file downloads automatically. Move it somewhere safe:</p>
+<pre><code class="language-bash">mkdir -p ~/.ssh
+mv ~/Downloads/taskflow-key.pem ~/.ssh/taskflow-key.pem
+chmod 400 ~/.ssh/taskflow-key.pem
+</code></pre>
+<h3 id="3-launch-the-instance-by-hand">3. Launch the instance (by hand)</h3>
+<p>AWS Console → <strong>EC2 → Instances → Launch instance</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>taskflow-app</code></td>
+</tr>
+<tr>
+<td>AMI</td>
+<td>Ubuntu Server 22.04 LTS (64-bit x86)</td>
+</tr>
+<tr>
+<td>Instance type</td>
+<td><code>t3.micro</code> (free tier where available)</td>
+</tr>
+<tr>
+<td>Key pair</td>
+<td><code>taskflow-key</code></td>
+</tr>
+<tr>
+<td>Network settings</td>
+<td>Select the existing security group <code>taskflow-dev-sg</code></td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>8 GiB gp3</td>
+</tr>
+<tr>
+<td>Public IP</td>
+<td>Enabled (default)</td>
+</tr>
+</tbody>
+</table>
+<p>Click <strong>Launch instance</strong>. Wait until <strong>Instance state = Running</strong> and <strong>Status check = 2/2 passed</strong> (about 2 minutes).</p>
+<p>Copy the <strong>Public IPv4 address</strong>.</p>
+<h3 id="4-connect-over-ssh">4. Connect over SSH</h3>
+<pre><code class="language-bash">ssh -i ~/.ssh/taskflow-key.pem ubuntu@YOUR_PUBLIC_IP
+</code></pre>
+<p>Type <code>yes</code> to accept the host fingerprint. You are now on the EC2 server.</p>
+<h3 id="5-install-docker-and-run-taskflow">5. Install Docker and run TaskFlow</h3>
+<p>On the EC2 server:</p>
+<pre><code class="language-bash">sudo apt-get update -y
+sudo apt-get install -y docker.io
+sudo systemctl enable --now docker
+sudo usermod -aG docker ubuntu
+</code></pre>
+<p>Log out and back in so the group change applies:</p>
+<pre><code class="language-bash">exit
+ssh -i ~/.ssh/taskflow-key.pem ubuntu@YOUR_PUBLIC_IP
+</code></pre>
+<p>Then:</p>
+<pre><code class="language-bash">docker pull YOUR_DOCKERHUB_USER/taskflow:1.0.0
+docker run -d \
+  --name taskflow \
+  --restart unless-stopped \
+  -p 80:8000 \
+  -e APP_VERSION=1.0.0 \
+  -e DATABASE_URL=sqlite:////data/taskflow.db \
+  -v taskflow-data:/data \
+  YOUR_DOCKERHUB_USER/taskflow:1.0.0
+
+docker ps
+curl http://localhost/health
+</code></pre>
+<h3 id="6-open-it-in-your-browser">6. Open it in your browser</h3>
+<p>On your laptop, open:</p>
+<pre><code class="language-text">http://YOUR_PUBLIC_IP
+</code></pre>
+<p>You should see the TaskFlow page and be able to add a task. Take a screenshot showing the URL bar and the task.</p>
+<div class="callout note">
+<span class="label">Prefer a script?</span>
+The repo includes <code>scripts/deploy-to-ec2.sh</code>. From your laptop:
+
+<pre><code>./scripts/deploy-to-ec2.sh YOUR_PUBLIC_IP ~/.ssh/taskflow-key.pem YOUR_DOCKERHUB_USER/taskflow:1.0.0</code></pre>
+
+It installs Docker, pulls the image, runs the container and waits for <code>/health</code>. Read it before running it — never run a script you do not understand.
+</div>
+
+<h3 id="7-clean-up-do-this-now-not-later">7. Clean up — do this now, not later</h3>
+<ol>
+<li>In the EC2 Console: select <code>taskflow-app</code> → <strong>Instance state → Terminate instance</strong>.</li>
+<li>Wait for <strong>Terminated</strong>.</li>
+<li>Delete the key pair: <strong>EC2 → Key Pairs → taskflow-key → Delete</strong>.</li>
+<li>Delete the Terraform resources:</li>
+</ol>
+<pre><code class="language-bash">cd ~/taskflow-devops/terraform
+terraform destroy
+</code></pre>
+<p>Type <code>yes</code>.</p>
+<ol start="5">
+<li>Verify:</li>
+</ol>
+<pre><code class="language-bash">aws ec2 describe-instances \
+  --filters &quot;Name=instance-state-name,Values=running&quot; \
+  --query &quot;Reservations[].Instances[].InstanceId&quot; \
+  --output text
+
+aws s3 ls | grep taskflow || echo &quot;No taskflow bucket&quot;
+</code></pre>
+<p>Both should be empty/clean.</p>
+<h3 id="checkpoint-21">Checkpoint 21</h3>
+<ul>
+<li>[ ] TaskFlow opened from the EC2 public IP (screenshot).</li>
+<li>[ ] <code>docker ps</code> on EC2 shows the container.</li>
+<li>[ ] Instance is <strong>Terminated</strong>, not stopped.</li>
+<li>[ ] Key pair deleted.</li>
+<li>[ ] <code>terraform destroy</code> completed; no running instances or buckets.</li>
+</ul>
+<p><strong>Practice task:</strong> automate the manual steps with <code>scripts/ec2-user-data.sh</code> and the Terraform <code>enable_ec2 = true</code> option. Set <code>ami_id</code>, <code>key_name</code> and <code>app_image</code>, apply, wait for the health check, then destroy. Explain what user-data does on first boot.</p>
+<p><strong>Viva:</strong> Why is the container's data on a Docker volume on EC2 instead of inside the container? What is the difference between stopping and terminating an EC2 instance?</p>
+<h1 id="finish-line">Finish line</h1>
+<h2 id="final-demo-checklist-what-you-show-in-the-last-20-minutes">Final demo checklist (what you show in the last 20 minutes)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Evidence</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>TaskFlow page with a task, running locally</td>
+<td><code>http://localhost:8000</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>docker compose ps</code> shows db + web healthy</td>
+<td>Terminal</td>
+</tr>
+<tr>
+<td>3</td>
+<td>GitHub Actions CI green (and one red run from the break/fix)</td>
+<td>GitHub → Actions</td>
+</tr>
+<tr>
+<td>4</td>
+<td>DevSecOps workflow results (Trivy + Gitleaks)</td>
+<td>GitHub → Actions</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Trivy scan output with severity counts</td>
+<td>Terminal/journal</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Gitleaks finding for the fake key + clean repo scan</td>
+<td>Terminal/journal</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>kubectl get all -n taskflow</code> with 2 web replicas</td>
+<td>Terminal</td>
+</tr>
+<tr>
+<td>8</td>
+<td>TaskFlow opened from the EC2 public IP</td>
+<td>Browser screenshot</td>
+</tr>
+<tr>
+<td>9</td>
+<td>AWS cleanup proof (no running instances, no bucket)</td>
+<td>Terminal/console</td>
+</tr>
+<tr>
+<td>10</td>
+<td>One-paragraph reflection: what broke, how you fixed it</td>
+<td>Submission</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-to-submit">What to submit</h2>
+<ol>
+<li><strong>GitHub repository URL</strong> with at least 4 meaningful commits (init, Docker, CI, security/K8s).</li>
+<li><strong>PDF or document</strong> containing:
+   - Screenshots from the table above (label each one).
+   - <code>terraform plan</code> and <code>terraform destroy</code> output.
+   - Ansible <code>PLAY RECAP</code> showing <code>changed=4</code> then <code>changed=0</code>.
+   - Trivy and Gitleaks outputs.
+   - Answers to the viva questions for each practical (2–3 sentences each).</li>
+<li><strong>Reflection (300–400 words):</strong> Which practical was hardest? What error did you hit? How did you diagnose it? What would you change in the pipeline for a real production app?</li>
+</ol>
+<h2 id="troubleshooting-the-errors-everyone-hits">Troubleshooting: the errors everyone hits</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker: command not found</code> in Ubuntu</td>
+<td>Docker Desktop WSL integration is off</td>
+<td>Docker Desktop → Settings → Resources → WSL Integration → enable Ubuntu → Apply &amp; restart</td>
+</tr>
+<tr>
+<td><code>Cannot connect to the Docker daemon</code></td>
+<td>Docker Desktop is not running</td>
+<td>Start Docker Desktop; wait for the whale icon to stop animating</td>
+</tr>
+<tr>
+<td><code>port is already allocated</code> on 8000</td>
+<td>Another container or app uses 8000</td>
+<td><code>docker ps</code>, <code>docker stop &lt;name&gt;</code>, or use <code>-p 8001:8000</code></td>
+</tr>
+<tr>
+<td><code>permission denied while trying to connect to /var/run/docker.sock</code></td>
+<td>User not in <code>docker</code> group (Linux/EC2)</td>
+<td><code>sudo usermod -aG docker $USER</code>, log out and back in</td>
+</tr>
+<tr>
+<td><code>terraform: command not found</code></td>
+<td>HashiCorp repo step failed</td>
+<td>Re-run the Terraform install block; check <code>lsb_release -cs</code></td>
+</tr>
+<tr>
+<td><code>No valid credential sources found</code></td>
+<td>AWS CLI not configured</td>
+<td><code>aws configure</code> with the IAM user's keys; <code>aws sts get-caller-identity</code></td>
+</tr>
+<tr>
+<td><code>BucketAlreadyExists</code></td>
+<td>Bucket name is globally unique</td>
+<td>Change <code>project_name</code> in <code>terraform.tfvars</code>; re-plan</td>
+</tr>
+<tr>
+<td><code>terraform destroy</code> fails on bucket</td>
+<td>Bucket is not empty</td>
+<td>Empty the bucket or add <code>force_destroy = true</code></td>
+</tr>
+<tr>
+<td>Ansible asks for a password repeatedly</td>
+<td><code>--ask-become-pass</code> not supplied</td>
+<td>Add <code>-K</code> or <code>--ask-become-pass</code></td>
+</tr>
+<tr>
+<td>Ansible <code>changed=1</code> on the second run</td>
+<td>A task is not idempotent (e.g. <code>shell</code>)</td>
+<td>Use a module (<code>copy</code>, <code>template</code>, <code>service</code>) or add <code>changed_when</code>/<code>creates</code></td>
+</tr>
+<tr>
+<td><code>minikube start</code> fails with memory</td>
+<td>Docker Desktop has too little RAM</td>
+<td>Docker Desktop → Settings → Resources → 4 GB; <code>minikube delete</code> then start</td>
+</tr>
+<tr>
+<td>Pods <code>ErrImagePull</code> / <code>ImagePullBackOff</code></td>
+<td>Image not loaded into minikube</td>
+<td><code>minikube image load taskflow:1.0.0</code>; set <code>imagePullPolicy: IfNotPresent</code></td>
+</tr>
+<tr>
+<td>Pods <code>Pending</code></td>
+<td>Not enough CPU/memory</td>
+<td><code>kubectl describe pod</code>; reduce replicas or free RAM</td>
+</tr>
+<tr>
+<td><code>kubectl apply -f k8s/</code> complains about Kustomization</td>
+<td>The folder uses Kustomize</td>
+<td>Use <code>kubectl apply -k k8s/</code></td>
+</tr>
+<tr>
+<td><code>git push</code> asks for a password and rejects it</td>
+<td>GitHub removed password auth</td>
+<td>Create a Personal Access Token (scope <code>repo</code>) and paste it as the password</td>
+</tr>
+<tr>
+<td>GitHub Actions fails on <code>pip install</code></td>
+<td>Requirements changed or network hiccup</td>
+<td>Re-run the job; check the log line number</td>
+</tr>
+<tr>
+<td>Trivy DB download timeout</td>
+<td>Slow network</td>
+<td>Re-run; the DB is cached in <code>trivy-cache</code> volume</td>
+</tr>
+<tr>
+<td>Gitleaks finds nothing in the fake file</td>
+<td>Low-entropy fake key is allowlisted</td>
+<td>Use the exact high-entropy fake key from Practical 19</td>
+</tr>
+<tr>
+<td>EC2 browser does not open</td>
+<td>Security group missing port 80, or app not running</td>
+<td>Check <code>docker ps</code>, <code>curl localhost/health</code> on EC2, and the security group ingress</td>
+</tr>
+<tr>
+<td>SSH <code>Permission denied (publickey)</code></td>
+<td>Wrong key or wrong user</td>
+<td>Ubuntu user is <code>ubuntu</code>; key permissions must be <code>400</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="command-cheat-sheet">Command cheat sheet</h2>
+<pre><code class="language-bash"># Project
+cd ~/taskflow-devops
+./scripts/preflight.sh
+./scripts/smoke-test.sh http://localhost:8000
+
+# Tests
+cd app &amp;&amp; python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+pytest -q &amp;&amp; ruff check .
+
+# Docker
+docker build -f app/Dockerfile -t taskflow:1.0.0 .
+docker run -d --name taskflow -p 8000:8000 taskflow:1.0.0
+docker logs -f taskflow
+docker exec -it taskflow whoami
+
+# Compose
+docker compose up -d --build
+docker compose ps
+docker compose logs -f web
+docker compose down
+docker compose down -v
+
+# Terraform
+cd terraform
+terraform init
+terraform validate
+terraform plan
+terraform apply
+terraform destroy
+
+# Ansible
+cd ansible
+ansible-playbook -i inventory.local.ini playbook-webserver.yml --ask-become-pass
+
+# Kubernetes
+minikube start --driver=docker --cpus=2 --memory=3500
+minikube image load taskflow:1.0.0
+kubectl apply -k k8s/
+kubectl get all -n taskflow
+kubectl port-forward -n taskflow svc/taskflow-web 8081:80
+kubectl delete -k k8s/
+minikube stop
+
+# Security
+trivy image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0
+gitleaks detect --source . --no-git -v
+
+# AWS checks
+aws sts get-caller-identity
+aws s3 ls
+aws ec2 describe-instances --filters &quot;Name=instance-state-name,Values=running&quot; \
+  --query &quot;Reservations[].Instances[].InstanceId&quot; --output text
+</code></pre>
+<h2 id="glossary-say-these-in-the-viva">Glossary (say these in the viva)</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Plain-English meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DevOps</strong></td>
+<td>A culture and set of practices that bring development and operations together so software ships safely and often.</td>
+</tr>
+<tr>
+<td><strong>IaC</strong></td>
+<td>Infrastructure as Code — servers, buckets and networks described in files, reviewed like code.</td>
+</tr>
+<tr>
+<td><strong>Provider</strong></td>
+<td>A Terraform plugin that knows how to talk to a platform (AWS, Azure, Docker).</td>
+</tr>
+<tr>
+<td><strong>State</strong></td>
+<td>Terraform's record of what it created, stored in <code>terraform.tfstate</code>.</td>
+</tr>
+<tr>
+<td><strong>Idempotent</strong></td>
+<td>Running it again produces the same result and changes nothing.</td>
+</tr>
+<tr>
+<td><strong>Image</strong></td>
+<td>A read-only template containing the app and its dependencies.</td>
+</tr>
+<tr>
+<td><strong>Container</strong></td>
+<td>A running instance of an image.</td>
+</tr>
+<tr>
+<td><strong>Registry</strong></td>
+<td>A server that stores images (Docker Hub, GHCR, ECR).</td>
+</tr>
+<tr>
+<td><strong>Volume</strong></td>
+<td>Persistent storage that survives a container being deleted.</td>
+</tr>
+<tr>
+<td><strong>CI</strong></td>
+<td>Continuous Integration — automatically build and test every change.</td>
+</tr>
+<tr>
+<td><strong>CD</strong></td>
+<td>Continuous Delivery/Deployment — automatically release a tested change.</td>
+</tr>
+<tr>
+<td><strong>Runner</strong></td>
+<td>The fresh machine that executes a GitHub Actions job.</td>
+</tr>
+<tr>
+<td><strong>CVE</strong></td>
+<td>A public identifier for a known security vulnerability.</td>
+</tr>
+<tr>
+<td><strong>Secret scanning</strong></td>
+<td>Looking for passwords, tokens and keys committed to a repo.</td>
+</tr>
+<tr>
+<td><strong>Pod</strong></td>
+<td>The smallest Kubernetes unit; one or more containers with shared networking.</td>
+</tr>
+<tr>
+<td><strong>Deployment</strong></td>
+<td>A Kubernetes object that keeps N identical Pods running and rolls out changes.</td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>A stable network address in front of a changing set of Pods.</td>
+</tr>
+<tr>
+<td><strong>ConfigMap / Secret</strong></td>
+<td>Kubernetes objects for non-sensitive / sensitive configuration.</td>
+</tr>
+<tr>
+<td><strong>NodePort</strong></td>
+<td>A Service type that exposes a port on every cluster node.</td>
+</tr>
+<tr>
+<td><strong>Liveness / readiness</strong></td>
+<td>Is the process alive? / Is it ready to receive traffic?</td>
+</tr>
+<tr>
+<td><strong>Shared Responsibility Model</strong></td>
+<td>AWS secures the cloud; you secure what you put in it.</td>
+</tr>
+</tbody>
+</table>
+    </main>
+  </div>
+</div>
+<script>
+// Copy buttons
+document.querySelectorAll('pre').forEach((pre) => {
+  const button = document.createElement('button');
+  button.className = 'copy';
+  button.type = 'button';
+  button.textContent = 'Copy';
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(pre.innerText.replace(/^Copy\s*/, ''));
+      button.textContent = 'Copied';
+      setTimeout(() => { button.textContent = 'Copy'; }, 1400);
+    } catch {
+      button.textContent = 'Select';
+    }
+  });
+  pre.appendChild(button);
+});
+
+// Highlight the current section in the sidebar
+const links = [...document.querySelectorAll('.sidebar nav a[href^="#"]')];
+const targets = links
+  .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+  .filter(Boolean);
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      links.forEach((link) => link.classList.remove('active'));
+      const link = links.find((l) => decodeURIComponent(l.hash.slice(1)) === entry.target.id);
+      if (link) link.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  targets.forEach((target) => observer.observe(target));
+}
+
+// Sidebar filter
+const search = document.querySelector('.side-search');
+if (search) {
+  search.addEventListener('input', () => {
+    const query = search.value.toLowerCase();
+    document.querySelectorAll('.sidebar nav li').forEach((item) => {
+      item.style.display = item.textContent.toLowerCase().includes(query) ? '' : 'none';
+    });
+  });
+}
+
+// Print
+document.querySelectorAll('[data-print]').forEach((button) => {
+  button.addEventListener('click', () => window.print());
+});
+</script>
+</body>
+</html>
