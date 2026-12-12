@@ -1,0 +1,18 @@
+# Apply everything with:
+#   kubectl apply -k k8s/
+# or override the image while applying:
+#   kubectl apply -k k8s/   (after editing newName below)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 00-namespace.yaml
+  - 01-configmap.yaml
+  - 02-secret.yaml
+  - 03-postgres.yaml
+  - 04-deployment.yaml
+  - 05-service.yaml
+  - 06-pod-demo.yaml
+images:
+  - name: taskflow
+    newName: YOUR_DOCKERHUB_USER/taskflow
+    newTag: "1.0.0"

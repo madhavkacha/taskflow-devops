@@ -1,0 +1,53 @@
+---
+# Optional helper for Practical 21: install Docker and run TaskFlow on a server.
+# Usage:
+#   ansible-playbook -i inventory.ini playbook-docker.yml \
+#     -e app_image=YOUR_DOCKERHUB_USER/taskflow:1.0.0
+- name: Install Docker and run TaskFlow
+  hosts: webservers
+  become: true
+
+  vars:
+    app_image: "YOUR_DOCKERHUB_USER/taskflow:1.0.0"
+    app_port: 8000
+
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install Docker and curl
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - curl
+        state: present
+
+    - name: Ensure Docker is enabled and running
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Check whether the TaskFlow container already exists
+      ansible.builtin.command: docker inspect taskflow
+      register: taskflow_container
+      failed_when: false
+      changed_when: false
+
+    - name: Run the TaskFlow container (only when it does not exist)
+      ansible.builtin.command: >-
+        docker run -d --name taskflow --restart unless-stopped
+        -p {{ app_port }}:8000
+        -e APP_VERSION={{ app_version | default('1.0.0') }}
+        -e DATABASE_URL=sqlite:////data/taskflow.db
+        -v taskflow-data:/data
+        {{ app_image }}
+      when: taskflow_container.rc != 0
+
+    - name: Wait until TaskFlow answers on the host port
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: "{{ app_port }}"
+        timeout: 60

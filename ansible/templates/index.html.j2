@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} - configured by Ansible</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+           background: #0b1220; color: #e8eefc; font-family: system-ui, sans-serif; }
+    main { max-width: 640px; padding: 32px; border: 1px solid #24314a;
+           border-radius: 16px; background: #111b2e; }
+    h1 { color: #38bdf8; margin-top: 0; }
+    code { color: #34d399; }
+    li { margin: 6px 0; color: #93a4c3; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>{{ page_title }} · Ansible demo</h1>
+    <p>This page was generated from <code>templates/index.html.j2</code>.</p>
+    <ul>
+      <li>Host: <code>{{ ansible_hostname }}</code></li>
+      <li>OS: <code>{{ ansible_distribution }} {{ ansible_distribution_version }}</code></li>
+      <li>App version: <code>{{ app_version }}</code></li>
+      <li>Configured by: <code>playbook-webserver.yml</code></li>
+    </ul>
+    <p>Run the playbook again: Ansible should report <code>changed=0</code>.</p>
+  </main>
+</body>
+</html>

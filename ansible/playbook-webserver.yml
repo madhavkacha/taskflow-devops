@@ -1,0 +1,47 @@
+---
+# Practical 14: install and configure nginx, then run it twice to prove idempotency.
+- name: Configure the TaskFlow web server
+  hosts: webservers
+  become: true
+
+  vars:
+    app_version: "1.0.0"
+    page_title: "TaskFlow"
+
+  tasks:
+    - name: Update apt cache (at most once per hour)
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Deploy the landing page from a Jinja2 template
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Ensure nginx is enabled and running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Wait until port 80 answers
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 80
+        timeout: 30
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

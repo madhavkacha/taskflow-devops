@@ -1,0 +1,38 @@
+# --- Secrets and local configuration ---
+.env
+*.pem
+*.key
+terraform.tfvars
+!terraform.tfvars.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+instance/
+*.db
+*.sqlite3
+
+# --- Terraform ---
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# --- Ansible ---
+*.retry
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Scan reports ---
+trivy-report.*
+gitleaks-report.*

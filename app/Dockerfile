@@ -1,0 +1,40 @@
+# syntax=docker/dockerfile:1
+
+# ---------- Stage 1: build wheels (keeps compilers out of the final image) ----------
+FROM python:3.12-slim AS builder
+
+WORKDIR /build
+COPY app/requirements.txt .
+RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
+
+# ---------- Stage 2: runtime image ----------
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    APP_VERSION=1.0.0
+
+# Create an unprivileged user; never run application code as root.
+RUN groupadd --system taskflow \
+ && useradd --system --gid taskflow --create-home taskflow
+
+WORKDIR /app
+
+COPY --from=builder /wheels /wheels
+RUN pip install --no-index --find-links=/wheels /wheels/*.whl && rm -rf /wheels
+
+COPY app/ .
+
+# SQLite fallback needs a writable place; Postgres deployments ignore it.
+RUN mkdir -p /app/instance /data && chown -R taskflow:taskflow /app/instance /data
+
+USER taskflow
+EXPOSE 8000
+
+# Docker itself can now tell whether the container is healthy.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).status == 200 else 1)"
+
+# create_app() is a factory, so gunicorn creates one app per worker.
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "-", "app:create_app()"]

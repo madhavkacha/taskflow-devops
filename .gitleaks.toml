@@ -1,0 +1,13 @@
+# Gitleaks configuration.
+# Extends the built-in rule set, then allowlists places where fake credentials
+# are deliberate (teaching material) so the classroom pipeline stays green.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documentation and practice files intentionally contain fake secrets"
+paths = [
+  '''docs/.*''',
+  '''practice/.*''',
+  '''README\.md''',
+]

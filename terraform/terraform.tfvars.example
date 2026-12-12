@@ -1,0 +1,20 @@
+# Copy this file to terraform.tfvars and edit the first two values.
+aws_region       = "us-east-1"
+allowed_ssh_cidr = "49.36.10.20/32" # replace with YOUR public IP + /32
+
+project_name = "taskflow"
+environment  = "dev"
+app_port     = 8000
+
+# Practical 13: leave this false - only the S3 bucket and security group are created.
+enable_ec2 = false
+
+# Practical 21 / stretch goal: set enable_ec2 = true and fill these in.
+# Find an Ubuntu AMI ID in EC2 > AMIs, or run:
+#   aws ec2 describe-images --owners 099720109477 \
+#     --filters "Name=name,Values=ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*" \
+#     --query "sort_by(Images,&CreationDate)[-1].ImageId" --output text
+ami_id        = ""
+instance_type = "t3.micro"
+key_name      = ""
+app_image     = "YOUR_DOCKERHUB_USER/taskflow:1.0.0"
