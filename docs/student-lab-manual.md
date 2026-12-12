@@ -55,7 +55,7 @@ By the end you can open a browser, see TaskFlow running, add a task, restart the
 | 1:00–1:30 | Trivy image scan + Gitleaks secret scan | 19 | Scan reports |
 | 1:30–1:40 | Break | — | — |
 | 1:40–2:40 | Kubernetes on minikube | 20 | Pods, Deployment, Service |
-| 2:40–3:30 | Deploy container on EC2, open in browser | 21 | Public URL + cleanup |
+| 2:40-3:30 | Terraform + cloud-init deploy; open the public URL | 21 | Public URL + cleanup |
 | 3:30–3:40 | Cost cleanup and evidence check | — | Zero running AWS resources |
 | 3:40–4:00 | Final demo + viva + submission | — | Completed checklist |
 
@@ -66,35 +66,41 @@ The live session is 4 hours. Installing Windows updates, WSL, Docker Desktop, Te
 
 ## Prerequisites and accounts (do this before the session)
 
-### 1. Accounts you need
+### 1. Accounts you already have (from Practicals 8–11)
 
-| Account | Why | Cost | Link / note |
-|---|---|---|---|
-| **GitHub** | Host the repo and run GitHub Actions | Free | <https://github.com/signup> |
-| **Docker Hub** | Store and pull your image (Practical 16) | Free | <https://hub.docker.com/signup> |
-| **AWS** | S3, security group, EC2 (Practicals 13 and 21) | Free tier; card required | <https://aws.amazon.com/free/> |
-| **Email** | Verification for the three accounts | Free | Use a personal email you can open |
-| **GitHub Student Pack** (optional) | Extra free credits and tools | Free | <https://education.github.com/pack> |
+You created these earlier in the course. **Do not create duplicates** — sign in and verify they still work. If you lost access, recreate only the missing account.
+
+| Account | Why you need it now | Verify before the session |
+|---|---|---|
+| **GitHub** | Host the repo and run GitHub Actions (Practical 18) | You can sign in and create a repository |
+| **Docker Hub** | Push and pull your image (Practical 16, used by Practical 21) | You can sign in at <https://hub.docker.com> |
+| **AWS** | S3 and security group (Practical 13), EC2 instance (Practical 21) | `aws sts get-caller-identity` shows your **IAM user**, not `root` |
 
 <div class="callout danger">
 <span class="label">AWS cost safety — non-negotiable</span>
-You are creating real cloud resources. A forgotten EC2 instance or NAT Gateway can cost money. Set a <strong>$5 budget alert</strong> before Practical 13, use <strong>us-east-1</strong>, choose <strong>t3.micro</strong>, and run the cleanup steps at the end of Practicals 13 and 21. If the college gives you a shared AWS account, use only the resources named in this manual and never create a NAT Gateway.
+These practicals create **real** cloud resources in **your** account: an S3 bucket, a security group, and in Practical 21 one **t3.micro** instance. A forgotten instance or NAT Gateway costs money. Keep the <strong>$5 budget alert</strong> from Practical 8, use one region (for example <strong>us-east-1</strong>), and run the cleanup steps at the end of Practicals 13 and 21. Never create a NAT Gateway for this lab.
 </div>
 
-### 2. AWS account setup (Practical 8 revision)
+### 2. Verify your AWS account (2 minutes)
 
-Do this once, in the AWS Console:
+Run these **before** the session, in the same Ubuntu terminal you will use for the lab:
 
-1. Sign in as the **root** user. Open **IAM → Security credentials** and turn on **MFA**.
-2. Open **IAM → Users → Create user**. Name it `devops-student`. Do **not** tick "Provide user access to the AWS Management Console" unless your lecturer asks.
-3. Attach the policy **AmazonS3FullAccess**, **AmazonEC2FullAccess** and **IAMReadOnlyAccess** (a student account can use a tighter custom policy later).
-4. Open the user → **Security credentials → Create access key** → choose **Command Line Interface (CLI)** → download the CSV.
-5. In **Billing → Budgets**, create a **monthly cost budget** of **$5** with an email alert at 80%. Add a second alert at 100%.
-6. In the top-right region menu, select **US East (N. Virginia) — us-east-1**.
+```bash
+aws sts get-caller-identity
+aws configure get region
+```
+
+Expected: your IAM user ARN (for example `arn:aws:iam::123456789012:user/devops-student`) and a region such as `us-east-1`. If `get region` prints nothing, run `aws configure` and set the region.
+
+Then confirm in the console:
+
+1. **Billing → Budgets** has a monthly budget (for example $5) with an email alert.
+2. The IAM user has **AmazonS3FullAccess** and **AmazonEC2FullAccess**. `IAMReadOnlyAccess` is enough for the optional SSM feature, because `enable_ssm` stays `false`.
+3. The top-right region is the same one printed by `aws configure get region`.
 
 <div class="callout warn">
 <span class="label">Never use the root access key</span>
-The root user can delete the whole account. Create the IAM user above and use that user's access key for the CLI and Terraform. Never commit the CSV, `.env`, or `~/.aws/credentials` to Git.
+The root user can delete the whole account. Use the IAM user's access key for the CLI and Terraform. Never commit the CSV, `.env`, or `~/.aws/credentials` to Git.
 </div>
 
 ### 3. Software you need
@@ -262,7 +268,7 @@ taskflow-devops/
 ├── ansible/                 nginx playbook + idempotency demo
 ├── k8s/                     Namespace, ConfigMap, Secret, Postgres, Deployment, Service
 ├── .github/workflows/       ci.yml + security.yml
-├── scripts/                 preflight, smoke test, EC2 deploy
+├── scripts/                 preflight, smoke test, wait, EC2 deploy
 └── docs/                    this manual + lecturer guide
 ```
 
@@ -1211,34 +1217,156 @@ Run `kubectl describe pod -n taskflow <pod-name>` and read the **Events** at the
 
 <div class="meta"><span>50 minutes</span><span>CO5</span><span>AWS cost: cents</span><span>Destroy afterwards</span></div>
 
-**Goal:** launch an Ubuntu EC2 instance by hand, install Docker, run your Docker Hub image, open TaskFlow from the public IP, then terminate everything.
+**Goal:** run your Docker Hub image on a real EC2 instance and open TaskFlow from the public IP, then destroy everything. You will do it the automated way (Terraform + cloud-init), which is how real teams deploy, and optionally repeat it by hand to see what the automation replaces.
 
 <div class="callout danger">
 <span class="label">This practical creates a billable resource</span>
-Use **t3.micro**, **8 GB** storage, the security group created by Terraform, and **terminate** the instance at the end. Do not create a NAT Gateway. Take a screenshot of the browser before you delete it.
+Use **t3.micro**, the Terraform security group, and **destroy** at the end. Do not create a NAT Gateway. Take a screenshot of the browser before you delete the instance. A t3.micro costs about one cent for this exercise; a forgotten instance costs money every hour.
 </div>
 
-### 1. Re-create the security group
+## Track A — automated (recommended, this is the tested path)
 
-Practical 13 destroyed it. Apply the Terraform again (still `enable_ec2 = false`):
+### 1. Confirm your account and region
+
+```bash
+aws sts get-caller-identity
+aws configure get region
+```
+
+You should see your IAM user (not root) and `us-east-1` (or whichever region you use). If `get region` is empty, run `aws configure` and set it.
+
+### 2. Point Terraform at your image
+
+You pushed `YOUR_DOCKERHUB_USER/taskflow:1.0.0` in Practical 16. Open `terraform/terraform.tfvars` and change three lines:
+
+```hcl
+enable_ec2 = true
+app_image  = "YOUR_DOCKERHUB_USER/taskflow:1.0.0"   # the image from Practical 16
+key_name   = ""                                      # empty = no SSH; the URL still works
+```
+
+Leave `ami_id = ""`. Terraform looks up the latest Ubuntu 22.04 LTS AMI for your region automatically through Canonical's public SSM parameter, so you do not need to hunt for an AMI ID.
+
+<div class="callout note">
+<span class="label">Why key_name can stay empty</span>
+cloud-init installs Docker and starts the container without any login. You only need a key pair if you want to SSH in and look around. Track B shows that. If you later set <code>enable_ssm = true</code>, Terraform also creates an IAM role for a shell without SSH — but that needs IAM write permissions, so keep it <code>false</code> for now.
+</div>
+
+### 3. Apply
 
 ```bash
 cd ~/taskflow-devops/terraform
+terraform plan        # expect: Plan: 7 to add
+terraform apply
+```
+
+Type `yes`. Expected ending (values will differ):
+
+```text
+Apply complete! Resources: 7 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+app_health_url     = "http://13.232.145.189/health"
+app_url            = "http://13.232.145.189"
+bucket_arn         = "arn:aws:s3:::taskflow-dev-artifacts-xxxxxxxx"
+bucket_name        = "taskflow-dev-artifacts-xxxxxxxx"
+instance_public_ip = "13.232.145.189"
+security_group_id  = "sg-0123456789abcdef0"
+ssh_command        = null
+```
+
+`terraform apply` returns as soon as AWS creates the instance. The app is **not ready yet**: cloud-init still has to install Docker, pull your image and start the container. That takes 2–4 minutes on a fresh t3.micro.
+
+<div class="callout warn">
+<span class="label">Do not refresh the browser for five minutes</span>
+An empty page or a timeout right after <code>apply</code> is normal. Use the wait script in the next step. If you open the URL too early you will think the deployment failed when it is still installing.
+</div>
+
+### 4. Wait for the app
+
+```bash
+cd ~/taskflow-devops
+./scripts/wait-for-app.sh "$(cd terraform && terraform output -raw app_url)" 600
+```
+
+Expected:
+
+```text
+Waiting up to 600s for http://13.232.145.189/health
+...........
+PASS: http://13.232.145.189 is live
+{"status":"ok","version":"1.0.0"}
+```
+
+The dots are 5-second polls. A fresh instance usually answers after 8–20 dots.
+
+### 5. Open it and prove it works
+
+Open the `app_url` in your browser. You should see the TaskFlow page, add a task, and see it in the list.
+
+From your laptop, also prove the API:
+
+```bash
+URL=$(cd terraform && terraform output -raw app_url)
+curl -s "$URL/health"
+curl -s "$URL/ready"
+curl -s -X POST "$URL/api/tasks" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Deployed on EC2"}'
+curl -s "$URL/api/tasks"
+```
+
+Take a screenshot showing the URL bar (`http://…`) and the task. That is your Practical 21 evidence.
+
+If you created a key pair and set `key_name`, you can look inside:
+
+```bash
+ssh -i ~/.ssh/taskflow-key.pem ubuntu@$(cd terraform && terraform output -raw instance_public_ip)
+sudo docker ps
+sudo docker exec taskflow whoami        # taskflow, not root
+sudo docker logs taskflow --tail 20
+```
+
+### 6. Destroy — now, not later
+
+```bash
+cd ~/taskflow-devops/terraform
+terraform destroy
+```
+
+Type `yes`. Expected: `Destroy complete! Resources: 7 destroyed.`
+
+Then remove the key pair if you created one: **EC2 → Key Pairs → taskflow-key → Delete**.
+
+Verify nothing is left:
+
+```bash
+aws ec2 describe-instances \
+  --filters "Name=instance-state-name,Values=running,pending,stopped" \
+  --query "Reservations[].Instances[].InstanceId" --output text
+
+aws s3 ls | grep taskflow || echo "No taskflow bucket"
+```
+
+Both should be empty.
+
+## Track B — by hand (optional, 20 minutes)
+
+Do this only after Track A works, or if your lecturer asks. It shows what cloud-init did for you.
+
+### 1. Create the security group
+
+```bash
+cd ~/taskflow-devops/terraform
+# set enable_ec2 = false in terraform.tfvars first
 terraform apply
 terraform output security_group_id
 ```
 
-Note the security group ID.
-
 ### 2. Create a key pair
 
-AWS Console → **EC2 → Key Pairs → Create key pair**:
-
-- Name: `taskflow-key`
-- Type: RSA
-- Format: `.pem`
-
-The file downloads automatically. Move it somewhere safe:
+AWS Console → **EC2 → Key Pairs → Create key pair**: name `taskflow-key`, type RSA, format `.pem`. Then:
 
 ```bash
 mkdir -p ~/.ssh
@@ -1246,7 +1374,7 @@ mv ~/Downloads/taskflow-key.pem ~/.ssh/taskflow-key.pem
 chmod 400 ~/.ssh/taskflow-key.pem
 ```
 
-### 3. Launch the instance (by hand)
+### 3. Launch the instance
 
 AWS Console → **EC2 → Instances → Launch instance**:
 
@@ -1254,116 +1382,77 @@ AWS Console → **EC2 → Instances → Launch instance**:
 |---|---|
 | Name | `taskflow-app` |
 | AMI | Ubuntu Server 22.04 LTS (64-bit x86) |
-| Instance type | `t3.micro` (free tier where available) |
+| Instance type | `t3.micro` |
 | Key pair | `taskflow-key` |
-| Network settings | Select the existing security group `taskflow-dev-sg` |
+| Network settings | Existing security group `taskflow-dev-sg` |
 | Storage | 8 GiB gp3 |
 | Public IP | Enabled (default) |
 
-Click **Launch instance**. Wait until **Instance state = Running** and **Status check = 2/2 passed** (about 2 minutes).
+Wait for **Running** and **Status check = 2/2 passed**, then copy the public IPv4 address.
 
-Copy the **Public IPv4 address**.
-
-### 4. Connect over SSH
+### 4. SSH in and run the container
 
 ```bash
 ssh -i ~/.ssh/taskflow-key.pem ubuntu@YOUR_PUBLIC_IP
 ```
 
-Type `yes` to accept the host fingerprint. You are now on the EC2 server.
-
-### 5. Install Docker and run TaskFlow
-
-On the EC2 server:
+On the instance:
 
 ```bash
 sudo apt-get update -y
 sudo apt-get install -y docker.io
 sudo systemctl enable --now docker
 sudo usermod -aG docker ubuntu
-```
-
-Log out and back in so the group change applies:
-
-```bash
 exit
-ssh -i ~/.ssh/taskflow-key.pem ubuntu@YOUR_PUBLIC_IP
 ```
 
-Then:
+Log in again, then:
 
 ```bash
 docker pull YOUR_DOCKERHUB_USER/taskflow:1.0.0
-docker run -d \
-  --name taskflow \
-  --restart unless-stopped \
-  -p 80:8000 \
+docker run -d --name taskflow --restart unless-stopped -p 80:8000 \
   -e APP_VERSION=1.0.0 \
   -e DATABASE_URL=sqlite:////data/taskflow.db \
   -v taskflow-data:/data \
   YOUR_DOCKERHUB_USER/taskflow:1.0.0
-
-docker ps
 curl http://localhost/health
 ```
 
-### 6. Open it in your browser
+The repository also has `scripts/deploy-to-ec2.sh`, which performs exactly these steps from your laptop:
 
-On your laptop, open:
-
-```text
-http://YOUR_PUBLIC_IP
+```bash
+./scripts/deploy-to-ec2.sh YOUR_PUBLIC_IP ~/.ssh/taskflow-key.pem YOUR_DOCKERHUB_USER/taskflow:1.0.0
 ```
 
-You should see the TaskFlow page and be able to add a task. Take a screenshot showing the URL bar and the task.
+Read a script before you run it — never execute code you do not understand.
 
-<div class="callout note">
-<span class="label">Prefer a script?</span>
-The repo includes <code>scripts/deploy-to-ec2.sh</code>. From your laptop:
+### 5. Clean up
 
-<pre><code>./scripts/deploy-to-ec2.sh YOUR_PUBLIC_IP ~/.ssh/taskflow-key.pem YOUR_DOCKERHUB_USER/taskflow:1.0.0</code></pre>
+Terminate the instance in the console (**Instance state → Terminate**, not Stop), delete the key pair, then run `terraform destroy`.
 
-It installs Docker, pulls the image, runs the container and waits for <code>/health</code>. Read it before running it — never run a script you do not understand.
+<div class="callout warn">
+<span class="label">URL times out even though the instance is 2/2 healthy?</span>
+Work through these in order:
+<ol>
+<li><code>docker ps</code> on the instance — is the container Up? If not, <code>sudo tail -50 /var/log/cloud-init-output.log</code>.</li>
+<li>Security group allows port <strong>80</strong> from <code>0.0.0.0/0</code>.</li>
+<li>In the VPC console, the subnet's route table must send <code>0.0.0.0/0</code> to an internet gateway in state <strong>active</strong>. If it says <code>blackhole</code>, the instance has no internet: use a region whose default VPC is healthy, or create a VPC with a public subnet.</li>
+<li>Docker Hub rate limit — <code>docker logs taskflow</code> shows a pull error. Wait and retry, or use a different registry.</li>
+</ol>
 </div>
 
-### 7. Clean up — do this now, not later
+## Checkpoint 21
 
-1. In the EC2 Console: select `taskflow-app` → **Instance state → Terminate instance**.
-2. Wait for **Terminated**.
-3. Delete the key pair: **EC2 → Key Pairs → taskflow-key → Delete**.
-4. Delete the Terraform resources:
+- [ ] `terraform apply` created **7** resources and printed `app_url`.
+- [ ] `wait-for-app.sh` printed **PASS** with `{"status":"ok"}`.
+- [ ] TaskFlow opened from the public URL and you added a task (screenshot).
+- [ ] `docker exec taskflow whoami` returns `taskflow` (if you used SSH).
+- [ ] `terraform destroy` removed **7** resources.
+- [ ] The key pair is deleted and no instance or bucket remains.
 
-```bash
-cd ~/taskflow-devops/terraform
-terraform destroy
-```
+**Practice task:** deploy once without a key pair (Track A) and once with `key_name` set (SSH in, restart the container with `sudo docker restart taskflow`, and confirm the task is still there). Explain which approach you would use in production and why.
 
-Type `yes`.
-
-5. Verify:
-
-```bash
-aws ec2 describe-instances \
-  --filters "Name=instance-state-name,Values=running" \
-  --query "Reservations[].Instances[].InstanceId" \
-  --output text
-
-aws s3 ls | grep taskflow || echo "No taskflow bucket"
-```
-
-Both should be empty/clean.
-
-### Checkpoint 21
-
-- [ ] TaskFlow opened from the EC2 public IP (screenshot).
-- [ ] `docker ps` on EC2 shows the container.
-- [ ] Instance is **Terminated**, not stopped.
-- [ ] Key pair deleted.
-- [ ] `terraform destroy` completed; no running instances or buckets.
-
-**Practice task:** automate the manual steps with `scripts/ec2-user-data.sh` and the Terraform `enable_ec2 = true` option. Set `ami_id`, `key_name` and `app_image`, apply, wait for the health check, then destroy. Explain what user-data does on first boot.
-
-**Viva:** Why is the container's data on a Docker volume on EC2 instead of inside the container? What is the difference between stopping and terminating an EC2 instance?
+**Viva:** Why is the container's data on a Docker volume on EC2 instead of inside the container? What is the difference between stopping and terminating an EC2 instance? What would you change to run this reliably for real users (load balancer, HTTPS, managed database, autoscaling)?
 
 # Finish line
 
@@ -1417,6 +1506,10 @@ Both should be empty/clean.
 | Gitleaks finds nothing in the fake file | Low-entropy fake key is allowlisted | Use the exact high-entropy fake key from Practical 19 |
 | EC2 browser does not open | Security group missing port 80, or app not running | Check `docker ps`, `curl localhost/health` on EC2, and the security group ingress |
 | SSH `Permission denied (publickey)` | Wrong key or wrong user | Ubuntu user is `ubuntu`; key permissions must be `400` |
+| EC2 URL times out but status is 2/2 | No internet route (IGW `blackhole`) or port 80 blocked | VPC → route table: `0.0.0.0/0` must point to an **active** internet gateway; check the security group allows 80 |
+| EC2 URL is blank for several minutes | cloud-init is still installing Docker | Use `./scripts/wait-for-app.sh "$(terraform output -raw app_url)" 600`; read `/var/log/cloud-init-output.log` over SSH |
+| `docker: command not found` on EC2 | cloud-init failed before installing Docker | `sudo tail -50 /var/log/cloud-init-output.log`; check egress 80/443 and disk space |
+| `terraform apply` fails with `InvalidAMIID` | Pinned an AMI from another region | Leave `ami_id = ""` so Terraform looks it up in your region |
 
 ## Command cheat sheet
 
@@ -1469,10 +1562,17 @@ minikube stop
 trivy image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0
 gitleaks detect --source . --no-git -v
 
+# AWS deployment (Practical 21) - set enable_ec2 = true in terraform.tfvars first
+cd terraform
+terraform plan
+terraform apply
+cd ..
+./scripts/wait-for-app.sh "$(cd terraform && terraform output -raw app_url)" 600
+
 # AWS checks
 aws sts get-caller-identity
 aws s3 ls
-aws ec2 describe-instances --filters "Name=instance-state-name,Values=running" \
+aws ec2 describe-instances --filters "Name=instance-state-name,Values=running,pending,stopped" \
   --query "Reservations[].Instances[].InstanceId" --output text
 ```
 

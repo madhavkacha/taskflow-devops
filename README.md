@@ -32,7 +32,7 @@ taskflow-devops/
 ├── ansible/                  nginx playbook with idempotency proof
 ├── k8s/                      Namespace, ConfigMap, Secret, PVC, Postgres, web, Service
 ├── .github/workflows/        ci.yml (lint/test/build/smoke), security.yml (Gitleaks/Trivy)
-├── scripts/                  preflight.sh, smoke-test.sh, deploy-to-ec2.sh, ec2-user-data.sh
+├── scripts/                  preflight.sh, smoke-test.sh, wait-for-app.sh, deploy-to-ec2.sh, ec2-user-data.sh
 ├── docs/                     HTML lab manual, lecturer guide, source Markdown
 └── practice/                 task sheets, evidence log, reflection template
 ```
@@ -50,6 +50,37 @@ docker compose up -d --build
 
 Open <http://localhost:8000>. To stop and keep data: `docker compose down`. To wipe the database: `docker compose down -v`.
 
+## Deploy to AWS
+
+Practicals 13 and 21 create **real** resources in your own AWS account. Verify your IAM user and region first:
+
+```bash
+aws sts get-caller-identity     # must be your IAM user, not root
+aws configure get region        # us-east-1 unless your lab says otherwise
+```
+
+Practical 13 — bucket + security group:
+
+```bash
+cd terraform
+cp terraform.tfvars.example terraform.tfvars   # set allowed_ssh_cidr to YOUR_IP/32
+terraform init && terraform apply               # 6 resources
+terraform destroy
+```
+
+Practical 21 — after pushing your image in Practical 16:
+
+```bash
+# in terraform.tfvars: enable_ec2 = true, app_image = "YOUR_USER/taskflow:1.0.0"
+terraform apply                                  # 7 resources
+cd ..
+./scripts/wait-for-app.sh "$(cd terraform && terraform output -raw app_url)" 600
+# open the URL, add a task, screenshot
+cd terraform && terraform destroy                 # 7 destroyed
+```
+
+The AMI is looked up automatically (`ami_id = ""`), and `key_name = ""` is enough — the app URL works without SSH. Delete any key pair you created and check the AWS console afterwards. `scripts/wait-for-app.sh` exists because `terraform apply` returns before cloud-init finishes installing Docker.
+
 ## Practical map
 
 | Practical | Tool | What is tested here | Evidence |
@@ -63,7 +94,7 @@ Open <http://localhost:8000>. To stop and keep data: `docker compose down`. To w
 | 18 | GitHub Actions | lint/test matrix, image build, smoke test | green CI + red break/fix run |
 | 19 | DevSecOps | Trivy + Gitleaks | 0 HIGH/CRITICAL after fix; 1 planted secret found, repo clean |
 | 20 | Kubernetes | minikube Deployment/Service/ConfigMap/Secret | 2 web replicas + 1 Postgres pod |
-| 21 | AWS EC2 | Docker on EC2, public URL, cleanup | screenshot + zero running resources |
+| 21 | AWS EC2 | Terraform + cloud-init deploy, public URL, cleanup | screenshot + zero running resources |
 
 ## Tested evidence
 
@@ -79,7 +110,7 @@ Recorded on Windows 11 + WSL2 Ubuntu, Docker 29.10.1, December 2026.
 | Compose | `docker compose up -d --build` + smoke test | **2 containers healthy**, 5/5 checks |
 | Terraform (offline) | `terraform plan` with test env vars | **6 to add** |
 | Terraform (real AWS) | `apply` then `destroy` | **6 added / 6 destroyed**, nothing left |
-| Terraform (EC2 path) | `plan -var enable_ec2=true` | **10 to add** |
+| Terraform (EC2 path) | `apply` with `enable_ec2=true`, `wait-for-app.sh`, `destroy` | **7 added**, TaskFlow live on the public IP, non-root container, **7 destroyed** |
 | Ansible | playbook run twice | **changed=4 → changed=0** |
 | K8s manifests | `kubeconform -strict` | **9 resources valid, 0 invalid** |
 | Workflows | `actionlint` | **no findings** |

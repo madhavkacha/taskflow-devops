@@ -87,13 +87,17 @@ Why production should pin a version tag: _______________________________________
 
 ## Practical 21 — EC2
 
-| Item | Where | Result | Screenshot |
+| Item | Where / command | Result | Screenshot |
 |---|---|---|---|
-| Instance | EC2 console | state `______`, type `______` | `21-instance.png` |
-| Container | `docker ps` on EC2 | `________` | `21-docker-ps.png` |
-| Public URL | browser `http://___.___.___.___` | page loaded? `____` | `21-browser.png` |
-| Terminated | EC2 console | state `terminated` | `21-terminated.png` |
+| Plan | `terraform plan` with `enable_ec2 = true` | `Plan: ___ to add` | `21-plan.png` |
+| Apply | `terraform apply` | `Resources: ___ added` | `21-apply.png` |
+| URL | `terraform output -raw app_url` | `http://___.___.___.___` | `21-output.png` |
+| Wait | `./scripts/wait-for-app.sh ... 600` | `PASS` after `__` dots | `21-wait.png` |
+| Public URL | browser | page loaded? `____` | `21-browser.png` |
+| Non-root | `docker exec taskflow whoami` (over SSH) | `________` | `21-whoami.png` |
+| Destroy | `terraform destroy` | `Resources: ___ destroyed` | `21-destroy.png` |
 | No leftovers | `aws ec2 describe-instances --filters ...` | empty? `____` | `21-clean.png` |
+| Key pair | `aws ec2 describe-key-pairs ...` | empty? `____` | `21-keypair.png` |
 
 ## Final checklist
 
