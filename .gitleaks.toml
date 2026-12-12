@@ -10,4 +10,7 @@ paths = [
   '''docs/.*''',
   '''practice/.*''',
   '''README\.md''',
+  '''(^|/)\.venv/.*''',
+  '''(^|/)node_modules/.*''',
+  '''(^|/)__pycache__/.*''',
 ]
