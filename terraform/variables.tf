@@ -43,15 +43,21 @@ variable "app_port" {
 }
 
 variable "enable_ec2" {
-  description = "Create the optional EC2 instance (costs money). Keep false for Practical 13."
+  description = "Create the EC2 instance that runs TaskFlow (costs a few cents for a lab session)."
   type        = bool
   default     = false
 }
 
 variable "ami_id" {
-  description = "Ubuntu 22.04/24.04 AMI ID for your region. Required when enable_ec2 = true."
+  description = "Ubuntu AMI ID. Leave empty to auto-select the latest Ubuntu 22.04 LTS for your region."
   type        = string
   default     = ""
+}
+
+variable "enable_ssm" {
+  description = "Create an IAM role so AWS Systems Manager can open a shell without SSH. Requires IAM write permissions."
+  type        = bool
+  default     = false
 }
 
 variable "instance_type" {
@@ -67,7 +73,7 @@ variable "key_name" {
 }
 
 variable "app_image" {
-  description = "Container image that EC2 user-data will run (Docker Hub or GHCR)."
+  description = "Container image that EC2 user-data will run (Docker Hub or GHCR). Push it in Practical 16 first."
   type        = string
   default     = "YOUR_DOCKERHUB_USER/taskflow:1.0.0"
 }

@@ -1,20 +1,31 @@
-# Copy this file to terraform.tfvars and edit the first two values.
+# Copy this file to terraform.tfvars and edit every value marked CHANGE ME.
+# terraform.tfvars is git-ignored: it must never be committed.
+
 aws_region       = "us-east-1"
-allowed_ssh_cidr = "49.36.10.20/32" # replace with YOUR public IP + /32
+allowed_ssh_cidr = "49.36.10.20/32" # CHANGE ME: your public IP + /32
 
 project_name = "taskflow"
 environment  = "dev"
 app_port     = 8000
 
-# Practical 13: leave this false - only the S3 bucket and security group are created.
+# Practical 13: leave false - only the S3 bucket and security group are created.
 enable_ec2 = false
 
-# Practical 21 / stretch goal: set enable_ec2 = true and fill these in.
-# Find an Ubuntu AMI ID in EC2 > AMIs, or run:
-#   aws ec2 describe-images --owners 099720109477 \
-#     --filters "Name=name,Values=ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*" \
-#     --query "sort_by(Images,&CreationDate)[-1].ImageId" --output text
+# ---------------------------------------------------------------------------
+# Practical 21: deploy the container to EC2.
+# 1. Push your image in Practical 16.
+# 2. Set enable_ec2 = true and change app_image to YOUR Docker Hub image.
+# 3. terraform apply, then: ./scripts/wait-for-app.sh "$(terraform output -raw app_url)"
+# 4. terraform destroy when you have the screenshot.
+#
+# ami_id is optional: leave it empty and Terraform looks up the latest
+# Ubuntu 22.04 LTS AMI in your region automatically.
+# key_name is optional: leave it empty to skip SSH (the app URL still works).
+# enable_ssm creates an IAM role for shell access without SSH; it needs IAM
+# write permissions, so students usually leave it false.
+# ---------------------------------------------------------------------------
+enable_ssm    = false
 ami_id        = ""
 instance_type = "t3.micro"
 key_name      = ""
-app_image     = "YOUR_DOCKERHUB_USER/taskflow:1.0.0"
+app_image     = "YOUR_DOCKERHUB_USER/taskflow:1.0.0" # CHANGE ME (Practical 16)

@@ -20,7 +20,12 @@ output "instance_public_ip" {
 
 output "app_url" {
   description = "Browser URL for the deployed TaskFlow app (null when enable_ec2 = false)."
-  value       = var.enable_ec2 ? "http://${aws_instance.app[0].public_ip}:${var.app_port}" : null
+  value       = var.enable_ec2 ? "http://${aws_instance.app[0].public_ip}" : null
+}
+
+output "app_health_url" {
+  description = "Health endpoint used while waiting for cloud-init to finish."
+  value       = var.enable_ec2 ? "http://${aws_instance.app[0].public_ip}/health" : null
 }
 
 output "ssh_command" {

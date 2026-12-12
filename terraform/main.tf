@@ -110,10 +110,22 @@ resource "aws_security_group" "taskflow" {
 }
 
 # ---------------------------------------------------------------------------
-# Optional EC2 instance (Practical 21 / stretch goal). Off by default to save cost.
+# EC2 instance (Practical 21): runs the image from Practical 16 via cloud-init.
+# The AMI is looked up automatically, so the only value you must set is
+# app_image. key_name is optional: without it you can still open the app URL,
+# but you cannot SSH in (enable_ssm = true gives you a shell instead).
 # ---------------------------------------------------------------------------
+data "aws_ssm_parameter" "ubuntu_ami" {
+  count = var.enable_ec2 && var.ami_id == "" ? 1 : 0
+
+  # Canonical publishes this public parameter in every commercial region.
+  name = "/aws/service/canonical/ubuntu/server/22.04/stable/current/amd64/hvm/ebs-gp2/ami-id"
+}
+
+# Optional: AWS Systems Manager role, so you can open a shell without port 22.
+# Off by default because creating IAM resources needs extra permissions.
 resource "aws_iam_role" "ec2" {
-  count = var.enable_ec2 ? 1 : 0
+  count = var.enable_ssm ? 1 : 0
 
   name = "${var.project_name}-${var.environment}-ec2-role"
 
@@ -129,16 +141,15 @@ resource "aws_iam_role" "ec2" {
   })
 }
 
-# SSM lets you open a shell without exposing port 22. Good production habit.
 resource "aws_iam_role_policy_attachment" "ssm" {
-  count = var.enable_ec2 ? 1 : 0
+  count = var.enable_ssm ? 1 : 0
 
   role       = aws_iam_role.ec2[0].name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
 resource "aws_iam_instance_profile" "ec2" {
-  count = var.enable_ec2 ? 1 : 0
+  count = var.enable_ssm ? 1 : 0
 
   name = "${var.project_name}-${var.environment}-instance-profile"
   role = aws_iam_role.ec2[0].name
@@ -147,11 +158,11 @@ resource "aws_iam_instance_profile" "ec2" {
 resource "aws_instance" "app" {
   count = var.enable_ec2 ? 1 : 0
 
-  ami                    = var.ami_id
+  ami                    = var.ami_id != "" ? var.ami_id : data.aws_ssm_parameter.ubuntu_ami[0].value
   instance_type          = var.instance_type
   key_name               = var.key_name != "" ? var.key_name : null
   vpc_security_group_ids = [aws_security_group.taskflow.id]
-  iam_instance_profile   = aws_iam_instance_profile.ec2[0].name
+  iam_instance_profile   = var.enable_ssm ? aws_iam_instance_profile.ec2[0].name : null
 
   # __IMAGE__ is replaced with var.app_image at plan time.
   user_data = replace(file("${path.module}/../scripts/ec2-user-data.sh"), "__IMAGE__", var.app_image)
@@ -160,8 +171,8 @@ resource "aws_instance" "app" {
 
   lifecycle {
     precondition {
-      condition     = var.ami_id != ""
-      error_message = "Set ami_id in terraform.tfvars when enable_ec2 = true."
+      condition     = var.app_image != "" && substr(var.app_image, 0, 5) != "YOUR_"
+      error_message = "Push the image first (Practical 16), then set app_image = \"YOUR_USER/taskflow:1.0.0\" in terraform.tfvars."
     }
   }
 
