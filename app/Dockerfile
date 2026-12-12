@@ -15,6 +15,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     APP_VERSION=1.0.0
 
+# Apply Debian security updates that are newer than the base image layer.
+# This is what removes the HIGH CVEs Trivy reports in Practical 19.
+RUN apt-get update \
+ && apt-get upgrade -y \
+ && rm -rf /var/lib/apt/lists/*
+
 # Create an unprivileged user; never run application code as root.
 RUN groupadd --system taskflow \
  && useradd --system --gid taskflow --create-home taskflow
