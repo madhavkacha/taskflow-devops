@@ -11,6 +11,11 @@
   </div>
 </div>
 
+<div class="callout tip">
+<span class="label">Prefer one screen per step?</span>
+Open the <a href="student-step-by-step.html"><strong>step-by-step guide</strong></a>: one command per slide, the exact output to expect, then click <strong>Next</strong>. It follows this manual exactly, so you can use either one.
+</div>
+
 ## Before you start: read this page
 
 This manual assumes **you have never used Linux, Docker, Terraform or Kubernetes**. You do **not** need to memorise commands. You need to run them, read the output, and be able to explain what happened.
@@ -1106,6 +1111,14 @@ minikube image ls | grep taskflow
 
 If the image was deleted, rebuild it first: `docker build -f app/Dockerfile -t taskflow:1.0.0 .`
 
+<div class="callout note">
+<span class="label">Which image name does Kubernetes use?</span>
+<code>k8s/kustomization.yaml</code> rewrites the Deployment image. Its default is
+<code>taskflow:1.0.0</code>, exactly the name you just loaded. If you change
+<code>newName</code> to <code>YOUR_DOCKERHUB_USER/taskflow</code> to pull from Docker Hub,
+load or pull that name instead, or the Pods stop at <code>ErrImagePull</code>.
+</div>
+
 ### 3. Apply the manifests
 
 ```bash
@@ -1197,7 +1210,7 @@ If you need the RAM back: `minikube delete`.
 
 <div class="callout warn">
 <span class="label">Pods are not starting?</span>
-Run `kubectl describe pod -n taskflow <pod-name>` and read the **Events** at the bottom. The usual causes are the image not loaded (`ErrImagePull`), not enough memory (`Pending`), or PostgreSQL not ready yet (CrashLoopBackOff).
+Run `kubectl describe pod -n taskflow &lt;pod-name&gt;` and read the **Events** at the bottom. The usual causes are the image not loaded (`ErrImagePull`), not enough memory (`Pending`), or PostgreSQL not ready yet (CrashLoopBackOff).
 </div>
 
 ### Checkpoint 20

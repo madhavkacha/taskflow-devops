@@ -298,7 +298,7 @@ code {
 
     </nav>
     <div class="side-links">
-      <a href="index.html">Start here</a><a href="student-lab-manual.html">Student lab manual</a><a href="lecturer-guide.html">Lecturer guide</a><a href="../README.md">Project README</a>
+      <a href="index.html">Start here</a><a href="student-step-by-step.html">Step-by-step guide</a><a href="student-lab-manual.html">Student lab manual</a><a href="lecturer-guide.html">Lecturer guide</a><a href="../README.md">Project README</a>
     </div>
   </aside>
 
@@ -322,6 +322,11 @@ code {
     <span class="badge">Every command included</span>
     <span class="badge">Windows + WSL2 first</span>
   </div>
+</div>
+
+<div class="callout tip">
+<span class="label">Prefer one screen per step?</span>
+Open the <a href="student-step-by-step.html"><strong>step-by-step guide</strong></a>: one command per slide, the exact output to expect, then click <strong>Next</strong>. It follows this manual exactly, so you can use either one.
 </div>
 
 <h2 id="before-you-start-read-this-page">Before you start: read this page</h2>
@@ -1407,6 +1412,14 @@ kubectl get nodes
 minikube image ls | grep taskflow
 </code></pre>
 <p>If the image was deleted, rebuild it first: <code>docker build -f app/Dockerfile -t taskflow:1.0.0 .</code></p>
+<div class="callout note">
+<span class="label">Which image name does Kubernetes use?</span>
+<code>k8s/kustomization.yaml</code> rewrites the Deployment image. Its default is
+<code>taskflow:1.0.0</code>, exactly the name you just loaded. If you change
+<code>newName</code> to <code>YOUR_DOCKERHUB_USER/taskflow</code> to pull from Docker Hub,
+load or pull that name instead, or the Pods stop at <code>ErrImagePull</code>.
+</div>
+
 <h3 id="3-apply-the-manifests">3. Apply the manifests</h3>
 <pre><code class="language-bash">cd ~/taskflow-devops
 kubectl apply -k k8s/
@@ -1488,7 +1501,7 @@ minikube stop
 <p>If you need the RAM back: <code>minikube delete</code>.</p>
 <div class="callout warn">
 <span class="label">Pods are not starting?</span>
-Run `kubectl describe pod -n taskflow <pod-name>` and read the **Events** at the bottom. The usual causes are the image not loaded (`ErrImagePull`), not enough memory (`Pending`), or PostgreSQL not ready yet (CrashLoopBackOff).
+Run `kubectl describe pod -n taskflow &lt;pod-name&gt;` and read the **Events** at the bottom. The usual causes are the image not loaded (`ErrImagePull`), not enough memory (`Pending`), or PostgreSQL not ready yet (CrashLoopBackOff).
 </div>
 
 <h3 id="checkpoint-20">Checkpoint 20</h3>

@@ -4,11 +4,12 @@ One small application taken through the whole DevOps lifecycle: **Terraform → 
 
 This repository is the tested reference project for **BCA (Hons) Semester VIII, DevOps with Cloud Technologies (2320103481), Practicals 12–21**.
 
-> **New to DevOps?** Open the HTML lab manual, not this file:
+> **New to DevOps?** Open the HTML guide, not this file:
 >
+> - [`docs/student-step-by-step.html`](docs/student-step-by-step.html) — the click-through guide: one command per slide, the expected output, then Next
 > - [`docs/student-lab-manual.html`](docs/student-lab-manual.html) — every command, expected output, checkpoint and practice task
 > - [`docs/lecturer-guide.html`](docs/lecturer-guide.html) — 4 h + 4 h run sheet, tested solutions, viva answers, rubric
-> - [`docs/index.html`](docs/index.html) — landing page that links both
+> - [`docs/index.html`](docs/index.html) — landing page that links all three
 >
 > The HTML files are standalone: open them in any browser, no server needed.
 
@@ -128,10 +129,14 @@ The guides are generated from Markdown so code and styling stay consistent:
 
 ```bash
 pip install markdown
-python docs/build_docs.py
+python docs/build_docs.py   # manual, lecturer guide, landing page
+python docs/build_steps.py  # click-through step-by-step guide
 ```
 
-This writes `docs/student-lab-manual.html`, `docs/lecturer-guide.html` and `docs/index.html`.
+This writes `docs/student-lab-manual.html`, `docs/lecturer-guide.html`,
+`docs/index.html` and `docs/student-step-by-step.html`. The deck's shell (CSS and
+navigation) lives in `docs/_steps_template.html`; its content is the ordered
+`slide(...)` calls in `docs/build_steps.py`.
 
 ## Licence and reuse
 

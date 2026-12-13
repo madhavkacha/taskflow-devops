@@ -1,6 +1,6 @@
 # Practice tasks — Practicals 12–21
 
-Complete these **after** the guided steps in [`docs/student-lab-manual.html`](../docs/student-lab-manual.html). Each task is small (10–20 minutes), changes the project, and gives you evidence for the practical file.
+Complete these **after** the guided steps in the [step-by-step guide](../docs/student-step-by-step.html) or the [lab manual](../docs/student-lab-manual.html). Each task is small (10–20 minutes), changes the project, and gives you evidence for the practical file.
 
 The lecturer guide contains tested model answers. Try the task first — partial credit is given for a correct attempt plus a clear explanation of what blocked you.
 

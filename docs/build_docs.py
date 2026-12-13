@@ -393,6 +393,7 @@ def build(md_name: str, html_name: str, title: str, description: str, crumb: str
 def main() -> None:
     side_links = (
         '<a href="index.html">Start here</a>'
+        '<a href="student-step-by-step.html">Step-by-step guide</a>'
         '<a href="student-lab-manual.html">Student lab manual</a>'
         '<a href="lecturer-guide.html">Lecturer guide</a>'
         '<a href="../README.md">Project README</a>'
@@ -401,10 +402,11 @@ def main() -> None:
         "index.md",
         "index.html",
         "TaskFlow · Start here",
-        "Choose the student lab manual or the lecturer guide for the TaskFlow DevOps capstone (Practicals 12–21).",
+        "Choose the click-through step-by-step guide, the student lab manual or the lecturer guide for the TaskFlow DevOps capstone (Practicals 12–21).",
         "TaskFlow · Practicals 12–21",
         side_links,
-        '<a class="btn primary" href="student-lab-manual.html">Open the manual</a>',
+        '<a class="btn primary" href="student-step-by-step.html">Start step-by-step</a> '
+        '<a class="btn" href="student-lab-manual.html">Open the manual</a>',
         toc_depth="1-2",
     )
     build(

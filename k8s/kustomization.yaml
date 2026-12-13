@@ -1,7 +1,9 @@
 # Apply everything with:
 #   kubectl apply -k k8s/
-# or override the image while applying:
-#   kubectl apply -k k8s/   (after editing newName below)
+#
+# The Deployment already uses taskflow:1.0.0, the image you load into minikube
+# with `minikube image load taskflow:1.0.0`. To pull from Docker Hub instead,
+# change newName below to YOUR_DOCKERHUB_USER/taskflow.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -14,5 +16,5 @@ resources:
   - 06-pod-demo.yaml
 images:
   - name: taskflow
-    newName: YOUR_DOCKERHUB_USER/taskflow
+    newName: taskflow
     newTag: "1.0.0"

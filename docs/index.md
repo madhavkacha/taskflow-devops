@@ -1,10 +1,10 @@
 <div class="hero">
   <div class="kicker">TaskFlow · Practicals 12–21</div>
   <h1>Start here</h1>
-  <p>Two documents: a student lab manual you can follow command by command, and a lecturer guide with the run sheet and tested solutions. Both are standalone HTML — no internet, server or build step needed.</p>
+  <p>Three documents: a click-through step-by-step guide, a student lab manual you can follow command by command, and a lecturer guide with the run sheet and tested solutions. All standalone HTML &mdash; no internet, server or build step needed.</p>
   <div class="badges">
     <span class="badge">8 hours total</span>
-    <span class="badge">2 × 4-hour sessions</span>
+    <span class="badge">2 &times; 4-hour sessions</span>
     <span class="badge">Beginner friendly</span>
     <span class="badge">Every command tested</span>
   </div>
@@ -14,6 +14,7 @@
 
 | Document | Audience | Contains |
 |---|---|---|
+| **[Step-by-step guide](student-step-by-step.html)** | Students | One command per slide, the exact output to expect, then click Next. Best for the live session |
 | **[Student lab manual](student-lab-manual.html)** | Students | Accounts and software setup, the 8-hour schedule, all ten practicals with commands and expected output, checkpoints, practice tasks, troubleshooting, submission checklist |
 | **[Lecturer guide](lecturer-guide.html)** | Lecturer only | Minute-by-minute run sheet, pre-session email, tested solutions to every practice task, 25-mark rubric, 30 viva questions with answers, cleanup and contingency plans |
 
