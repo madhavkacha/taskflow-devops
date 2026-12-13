@@ -34,6 +34,11 @@ case "$(uname -s)" in
     ;;
 esac
 
+# Ansible needs a UTF-8 locale; bare SSH sessions often do not have one.
+if [ "$(locale charmap 2>/dev/null)" != "UTF-8" ]; then
+  warn "locale" "not UTF-8; Ansible needs it. Run: export LANG=C.UTF-8 LC_ALL=C.UTF-8"
+fi
+
 echo "TaskFlow pre-flight"
 echo "-------------------"
 check "git"        git        "Install git (sudo apt install -y git, or brew install git)"

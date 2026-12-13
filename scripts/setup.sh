@@ -105,6 +105,13 @@ say "System : $DISTRO ($ARCH_RAW)$( [ "$IS_WSL" = 1 ] && echo ' - WSL2')"
 say "Folder : $(pwd)"
 [ "$CHECK_ONLY" = 1 ] && say "Mode   : check only - nothing will be installed"
 
+# Ansible refuses to run without a UTF-8 locale, and a bare SSH session often
+# has none. C.UTF-8 exists on every supported Ubuntu and on macOS.
+if [ "$(locale charmap 2>/dev/null)" != "UTF-8" ]; then
+  export LANG=C.UTF-8
+  export LC_ALL=C.UTF-8
+fi
+
 SUDO=""
 NEED_RELOGIN=0
 if [ "$CHECK_ONLY" = 0 ] && [ "$IS_MAC" = 0 ]; then
@@ -141,11 +148,15 @@ apt_install() {
   }
 }
 
+# Every download retries: lab Wi-Fi drops connections, and a half-downloaded
+# kubectl is worse than a slow one. --speed-limit aborts a stalled transfer.
+CURL="curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 20 --speed-limit 1024 --speed-time 90"
+
 # Download a binary (or an archive) into /usr/local/bin.
 install_from_url() {
   local url="$1" dest="$2" tmp
   tmp="$(mktemp)"
-  if ! curl -fsSL "$url" -o "$tmp"; then
+  if ! $CURL "$url" -o "$tmp"; then
     rm -f "$tmp"
     return 1
   fi
@@ -155,12 +166,18 @@ install_from_url() {
 }
 
 install_from_tar() {
-  local url="$1" member="$2" tmpdir
+  local url="$1" member="$2" tmpdir archive
   tmpdir="$(mktemp -d)"
-  if ! curl -fsSL "$url" | tar -xz -C "$tmpdir" "$member"; then
-    rm -rf "$tmpdir"
+  archive="$(mktemp)"
+  if ! $CURL "$url" -o "$archive"; then
+    rm -rf "$tmpdir" "$archive"
     return 1
   fi
+  if ! tar -xzf "$archive" -C "$tmpdir" "$member"; then
+    rm -rf "$tmpdir" "$archive"
+    return 1
+  fi
+  rm -f "$archive"
   $SUDO install -m 0755 "$tmpdir/$member" "/usr/local/bin/$member" || {
     rm -rf "$tmpdir"
     return 1
@@ -347,7 +364,7 @@ if have ansible-playbook; then
 elif [ "$CHECK_ONLY" = 1 ]; then
   bad "ansible-playbook is not installed"
 else
-  apt_install ansible && ok "ansible-playbook $(version_of ansible-playbook --version)"
+  apt_install ansible && ok "$(version_of ansible-playbook --version)"
 fi
 
 section "[3/8] Terraform"
@@ -359,7 +376,7 @@ else
   if ! apt_install gnupg software-properties-common; then
     bad "could not install the Terraform prerequisites"
   else
-    curl -fsSL https://apt.releases.hashicorp.com/gpg \
+    $CURL https://apt.releases.hashicorp.com/gpg \
       | $SUDO gpg --dearmor --yes -o /usr/share/keyrings/hashicorp-archive-keyring.gpg 2>/dev/null
     echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" \
       | $SUDO tee /etc/apt/sources.list.d/hashicorp.list >/dev/null
@@ -379,7 +396,7 @@ elif [ "$CHECK_ONLY" = 1 ]; then
   bad "aws is not installed"
 else
   tmpdir="$(mktemp -d)"
-  if curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-${ARCH_RAW}.zip" -o "$tmpdir/awscliv2.zip" \
+  if $CURL "https://awscli.amazonaws.com/awscli-exe-linux-${ARCH_RAW}.zip" -o "$tmpdir/awscliv2.zip" \
      && unzip -q -o "$tmpdir/awscliv2.zip" -d "$tmpdir" \
      && $SUDO "$tmpdir/aws/install" --update >/dev/null; then
     ok "$(version_of aws --version)"
@@ -429,7 +446,7 @@ elif [ "$CHECK_ONLY" = 1 ]; then
   bad "trivy is not installed"
 else
   if apt_install wget apt-transport-https gnupg lsb-release; then
-    curl -fsSL https://aquasecurity.github.io/trivy-repo/deb/public.key \
+    $CURL https://aquasecurity.github.io/trivy-repo/deb/public.key \
       | $SUDO gpg --dearmor --yes -o /usr/share/keyrings/trivy.gpg 2>/dev/null
     echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" \
       | $SUDO tee /etc/apt/sources.list.d/trivy.list >/dev/null

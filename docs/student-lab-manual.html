@@ -1867,6 +1867,11 @@ Work through these in order:
 <td>Add <code>-K</code> or <code>--ask-become-pass</code></td>
 </tr>
 <tr>
+<td>Ansible: <code>requires the locale encoding to be UTF-8</code></td>
+<td>A bare SSH session has no locale</td>
+<td><code>export LANG=C.UTF-8 LC_ALL=C.UTF-8</code>, then run the playbook again</td>
+</tr>
+<tr>
 <td>Ansible <code>changed=1</code> on the second run</td>
 <td>A task is not idempotent (e.g. <code>shell</code>)</td>
 <td>Use a module (<code>copy</code>, <code>template</code>, <code>service</code>) or add <code>changed_when</code>/<code>creates</code></td>

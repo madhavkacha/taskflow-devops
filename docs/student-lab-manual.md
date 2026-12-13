@@ -1556,6 +1556,7 @@ Work through these in order:
 | `BucketAlreadyExists` | Bucket name is globally unique | Change `project_name` in `terraform.tfvars`; re-plan |
 | `terraform destroy` fails on bucket | Bucket is not empty | Empty the bucket or add `force_destroy = true` |
 | Ansible asks for a password repeatedly | `--ask-become-pass` not supplied | Add `-K` or `--ask-become-pass` |
+| Ansible: `requires the locale encoding to be UTF-8` | A bare SSH session has no locale | `export LANG=C.UTF-8 LC_ALL=C.UTF-8`, then run the playbook again |
 | Ansible `changed=1` on the second run | A task is not idempotent (e.g. `shell`) | Use a module (`copy`, `template`, `service`) or add `changed_when`/`creates` |
 | `minikube start` fails with memory | Docker has too little RAM | Docker Desktop → Settings → Resources → 4 GB. Colima: `colima stop && colima start --memory 6`. Then `minikube delete` and start again |
 | Pods `ErrImagePull` / `ImagePullBackOff` | Image not loaded into minikube | `minikube image load taskflow:1.0.0`; set `imagePullPolicy: IfNotPresent` |

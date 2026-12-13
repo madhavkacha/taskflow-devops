@@ -360,21 +360,11 @@ td{background:#fffdf8}
 
 <div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 1 of 65</span></div>
 <h2>Pick the terminal you will use</h2>
-<p class="lede">The commands are the same on all three systems. Only the install differs, and the script two steps from here does the install for you.</p><table><thead><tr><th>Your machine</th><th>Open this</th><th>Docker comes from</th><th>One thing to check</th></tr></thead><tbody><tr><td>Windows 11/10 + WSL2</td><td>Ubuntu app</td><td>Docker Engine (setup.sh) or Docker Desktop</td><td>If you use Docker Desktop, turn on WSL integration</td></tr><tr><td>Ubuntu 22.04/24.04</td><td>Terminal</td><td>Docker Engine (setup.sh)</td><td>Log out once after setup adds you to the docker group</td></tr><tr><td>macOS 13+</td><td>Terminal</td><td>Docker Desktop, or Colima (setup.sh)</td><td>Start Docker Desktop, or run <code>colima start</code></td></tr></tbody></table><div class="callout tip"><span class="ico">i</span><p><strong>Windows, but not sure WSL is installed?</strong> Run <code>wsl --list</code> in PowerShell. If Ubuntu appears, open the Ubuntu app and stay in that window for the whole build. If it does not, install it with <code>wsl --install -d Ubuntu-24.04</code>, then come back.</p></div>
-</section>
-<section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Open a terminal and prove Docker is alive">
-
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 2 of 65</span></div>
-<h2>Open a terminal and prove Docker is alive</h2>
-<p class="lede">Open the <strong>Ubuntu</strong> app on Windows, or <strong>Terminal</strong> on Ubuntu and macOS. Every command in this guide runs in that window. The <code>$</code> is not part of the command.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker run --rm hello-world</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Hello from Docker!
-This message shows that your installation appears to be working correctly.
-...
-For more examples and ideas, visit:
- https://docs.docker.com/get-started/</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Cannot connect to the Docker daemon?</strong> Ubuntu or WSL: <code>sudo service docker start</code>. If setup just added you to the docker group, open a new terminal first. Docker Desktop: start it, and on Windows turn on Settings &rarr; Resources &rarr; WSL Integration. macOS with Colima: <code>colima start</code>.</p></div>
+<p class="lede">The commands are the same on all three systems. Only the install differs, and the script a few steps from here does the install for you.</p><table><thead><tr><th>Your machine</th><th>Open this</th><th>Docker comes from</th><th>One thing to check</th></tr></thead><tbody><tr><td>Windows 11/10 + WSL2</td><td>Ubuntu app</td><td>Docker Engine (setup.sh) or Docker Desktop</td><td>If you use Docker Desktop, turn on WSL integration</td></tr><tr><td>Ubuntu 22.04/24.04</td><td>Terminal</td><td>Docker Engine (setup.sh)</td><td>Log out once after setup adds you to the docker group</td></tr><tr><td>macOS 13+</td><td>Terminal</td><td>Docker Desktop, or Colima (setup.sh)</td><td>Start Docker Desktop, or run <code>colima start</code></td></tr></tbody></table><div class="callout tip"><span class="ico">i</span><p><strong>Windows, but not sure WSL is installed?</strong> Run <code>wsl --list</code> in PowerShell. If Ubuntu appears, open the Ubuntu app and stay in that window for the whole build. If it does not, install it with <code>wsl --install -d Ubuntu-24.04</code>, then come back.</p></div>
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Get the project onto your machine">
 
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 3 of 65</span></div>
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 2 of 65</span></div>
 <h2>Get the project onto your machine</h2>
 <p class="lede">The project is public at <code>github.com/madhavkacha/taskflow-devops</code>. Clone it once, then work inside that folder for the rest of the build.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~
 git clone https://github.com/madhavkacha/taskflow-devops.git
@@ -387,18 +377,18 @@ Resolving deltas: 100% (96/96), done.</pre></div><div class="callout tip"><span 
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Install everything with one script">
 
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 4 of 65</span></div>
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 3 of 65</span></div>
 <h2>Install everything with one script</h2>
 <p class="lede">This is the step that saves the hour. The script checks what is already there and installs only what is missing: Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks, Docker on Linux, and the Python packages. It also creates <code>.env</code> from the example.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">./scripts/setup.sh</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">TaskFlow setup
 ==============
-System : Ubuntu 24.04.1 LTS (x86_64) - WSL2
+System : Ubuntu 24.04.1 LTS (x86_64)
 Folder : /home/you/taskflow-devops
 
 [1/8] Base packages
   ok    git, curl, unzip, jq, python3 and friends
 
 [2/8] Ansible
-  ok    ansible-playbook ansible-playbook [core 2.17.14]
+  ok    ansible-playbook [core 2.17.14]
 
 ...
 
@@ -414,9 +404,9 @@ Next:
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Run the pre-flight check">
 
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 5 of 65</span></div>
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 4 of 65</span></div>
 <h2>Run the pre-flight check</h2>
-<p class="lede">Ten seconds, one screen. Every line should say <code>[ OK ]</code> before you start the first part of the build.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">./scripts/preflight.sh</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">TaskFlow pre-flight
+<p class="lede">Ten seconds, one screen. Every line should say <code>[ OK ]</code> before you start the first part of the build. If the installer added you to the <code>docker</code> group, close this terminal, open a new one, and run it again &mdash; group changes only apply to a new login.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">./scripts/preflight.sh</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">TaskFlow pre-flight
 -------------------
 [ OK ]  git                git version 2.43.0
 [ OK ]  python3            Python 3.12.3
@@ -434,6 +424,16 @@ Next:
 [ OK ]  python version     3.12
 
 All required tools are installed. You are ready.</pre></div><div class="callout tip"><span class="ico">i</span><p><strong>If a line says [MISS],</strong> run <code>./scripts/setup.sh</code> again. It is safe to repeat, and it only installs the missing piece. Do not start building with a red line on this screen.</p></div>
+</section>
+<section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Prove Docker is alive">
+
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 5 of 65</span></div>
+<h2>Prove Docker is alive</h2>
+<p class="lede">The script has installed Docker and started it. This command is the proof. If it fails, run <code>./scripts/setup.sh</code> once more and read the two lines it prints about Docker.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker run --rm hello-world</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Hello from Docker!
+This message shows that your installation appears to be working correctly.
+...
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Cannot connect to the Docker daemon?</strong> Ubuntu or WSL: <code>sudo service docker start</code>. If setup just added you to the docker group, open a new terminal first. Docker Desktop: start it, and on Windows turn on Settings &rarr; Resources &rarr; WSL Integration. macOS with Colima: <code>colima start</code>.</p></div>
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Confirm the AWS account and region">
 
@@ -473,7 +473,7 @@ docs/        these guides</pre></div></div><div class="callout tip"><span class=
 
 
 <h2>Checkpoint: you are ready to build</h2>
-<ul class="check"><li>The Ubuntu terminal opens, and <code>docker run --rm hello-world</code> finishes with the whale message.</li><li>You are inside <code>~/taskflow-devops</code>.</li><li><code>./scripts/preflight.sh</code> is green from top to bottom.</li><li><code>aws sts get-caller-identity</code> shows your IAM user, not <code>root</code>.</li><li>You can sign in to GitHub and Docker Hub.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>That is the slow part finished.</strong> From here on, every command changes the project or the cloud, and every part ends with something you can screenshot.</p></div>
+<ul class="check"><li>Your terminal opens, and <code>docker run --rm hello-world</code> finishes with the whale message.</li><li>You are inside <code>~/taskflow-devops</code>.</li><li><code>./scripts/preflight.sh</code> is green from top to bottom.</li><li><code>aws sts get-caller-identity</code> shows your IAM user, not <code>root</code>.</li><li>You can sign in to GitHub and Docker Hub.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>That is the slow part finished.</strong> From here on, every command changes the project or the cloud, and every part ends with something you can screenshot.</p></div>
 </section>
 <section class="slide section" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Plan before you build">
 <div class="stage-no" aria-hidden="true">01</div>

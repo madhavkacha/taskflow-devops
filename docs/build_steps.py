@@ -212,7 +212,7 @@ slide(
     "Pick the terminal you will use",
     note(
         "The commands are the same on all three systems. Only the install differs, and the script "
-        "two steps from here does the install for you."
+        "a few steps from here does the install for you."
     )
     + table(
         ["Your machine", "Open this", "Docker comes from", "One thing to check"],
@@ -243,32 +243,6 @@ slide(
         "Run <code>wsl --list</code> in PowerShell. If Ubuntu appears, open the Ubuntu app and stay "
         "in that window for the whole build. If it does not, install it with "
         "<code>wsl --install -d Ubuntu-24.04</code>, then come back.",
-    ),
-)
-
-slide(
-    "step",
-    "setup",
-    "Open a terminal and prove Docker is alive",
-    note(
-        "Open the <strong>Ubuntu</strong> app on Windows, or <strong>Terminal</strong> on Ubuntu and "
-        "macOS. Every command in this guide runs in that window. The <code>$</code> is not part of "
-        "the command."
-    )
-    + cmd("docker run --rm hello-world")
-    + out(
-        "Hello from Docker!\n"
-        "This message shows that your installation appears to be working correctly.\n"
-        "...\n"
-        "For more examples and ideas, visit:\n"
-        " https://docs.docker.com/get-started/"
-    )
-    + callout(
-        "warn",
-        "Cannot connect to the Docker daemon?",
-        "Ubuntu or WSL: <code>sudo service docker start</code>. If setup just added you to the "
-        "docker group, open a new terminal first. Docker Desktop: start it, and on Windows turn on "
-        "Settings &rarr; Resources &rarr; WSL Integration. macOS with Colima: <code>colima start</code>.",
     ),
 )
 
@@ -314,14 +288,14 @@ slide(
     + out(
         "TaskFlow setup\n"
         "==============\n"
-        "System : Ubuntu 24.04.1 LTS (x86_64) - WSL2\n"
+        "System : Ubuntu 24.04.1 LTS (x86_64)\n"
         "Folder : /home/you/taskflow-devops\n"
         "\n"
         "[1/8] Base packages\n"
         "  ok    git, curl, unzip, jq, python3 and friends\n"
         "\n"
         "[2/8] Ansible\n"
-        "  ok    ansible-playbook ansible-playbook [core 2.17.14]\n"
+        "  ok    ansible-playbook [core 2.17.14]\n"
         "\n"
         "...\n"
         "\n"
@@ -351,7 +325,9 @@ slide(
     "Run the pre-flight check",
     note(
         "Ten seconds, one screen. Every line should say <code>[ OK ]</code> before you start the "
-        "first part of the build."
+        "first part of the build. If the installer added you to the <code>docker</code> group, close "
+        "this terminal, open a new one, and run it again &mdash; group changes only apply to a new "
+        "login."
     )
     + cmd("./scripts/preflight.sh")
     + out(
@@ -379,6 +355,31 @@ slide(
         "If a line says [MISS],",
         "run <code>./scripts/setup.sh</code> again. It is safe to repeat, and it only installs the "
         "missing piece. Do not start building with a red line on this screen.",
+    ),
+)
+
+slide(
+    "step",
+    "setup",
+    "Prove Docker is alive",
+    note(
+        "The script has installed Docker and started it. This command is the proof. If it fails, "
+        "run <code>./scripts/setup.sh</code> once more and read the two lines it prints about Docker."
+    )
+    + cmd("docker run --rm hello-world")
+    + out(
+        "Hello from Docker!\n"
+        "This message shows that your installation appears to be working correctly.\n"
+        "...\n"
+        "For more examples and ideas, visit:\n"
+        " https://docs.docker.com/get-started/"
+    )
+    + callout(
+        "warn",
+        "Cannot connect to the Docker daemon?",
+        "Ubuntu or WSL: <code>sudo service docker start</code>. If setup just added you to the "
+        "docker group, open a new terminal first. Docker Desktop: start it, and on Windows turn on "
+        "Settings &rarr; Resources &rarr; WSL Integration. macOS with Colima: <code>colima start</code>.",
     ),
 )
 
@@ -438,7 +439,7 @@ slide(
     "Checkpoint: you are ready to build",
     checks(
         [
-            "The Ubuntu terminal opens, and <code>docker run --rm hello-world</code> finishes with the whale message.",
+            "Your terminal opens, and <code>docker run --rm hello-world</code> finishes with the whale message.",
             "You are inside <code>~/taskflow-devops</code>.",
             "<code>./scripts/preflight.sh</code> is green from top to bottom.",
             "<code>aws sts get-caller-identity</code> shows your IAM user, not <code>root</code>.",
