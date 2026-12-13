@@ -131,12 +131,12 @@ The guides are generated from Markdown so code and styling stay consistent:
 
 ```bash
 pip install markdown
-python docs/build_docs.py   # manual, lecturer guide, landing page
+python docs/build_docs.py   # manual and landing page
 python docs/build_steps.py  # click-through build log
 ```
 
-or simply `make docs`. That writes `docs/student-lab-manual.html`,
-`docs/lecturer-guide.html`, `docs/index.html` and `docs/student-step-by-step.html`.
+or simply `make docs`. That writes `docs/student-lab-manual.html`, `docs/index.html` and
+`docs/student-step-by-step.html` (the lecturer guide is built only if its source is present).
 The deck's shell (CSS and navigation) lives in `docs/_steps_template.html`; its
 content is the ordered `slide(...)` calls in `docs/build_steps.py`.
 

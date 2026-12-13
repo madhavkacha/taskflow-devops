@@ -425,15 +425,18 @@ def main() -> None:
         '<a class="btn primary" href="student-step-by-step.html">Step-by-step guide</a>',
         toc_depth="2",
     )
-    build(
-        "lecturer-guide.md",
-        "lecturer-guide.html",
-        "TaskFlow · Lecturer Guide (Tested Solutions & Run Sheet)",
-        "Run sheet, tested practice-task solutions, marking rubric, viva answers and troubleshooting for the TaskFlow DevOps capstone.",
-        "Lecturer guide · 8-hour delivery pack",
-        lecturer_links,
-        '<a class="btn primary" href="student-lab-manual.html">Student manual</a>',
-    )
+    # The lecturer guide is teaching material and is not part of the public
+    # repository. Build it when its source is present, skip it otherwise.
+    if (ROOT / "lecturer-guide.md").exists():
+        build(
+            "lecturer-guide.md",
+            "lecturer-guide.html",
+            "TaskFlow · Lecturer Guide (Tested Solutions & Run Sheet)",
+            "Run sheet, tested practice-task solutions, marking rubric, viva answers and troubleshooting for the TaskFlow DevOps capstone.",
+            "Lecturer guide · 8-hour delivery pack",
+            lecturer_links,
+            '<a class="btn primary" href="student-lab-manual.html">Student manual</a>',
+        )
 
 
 if __name__ == "__main__":
