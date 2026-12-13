@@ -235,12 +235,12 @@ slide(
     "setup",
     "Get the project onto your machine",
     note(
-        "Your lecturer will share the repository link. Clone it once, then work inside that folder "
+        "The project is public at <code>github.com/madhavkacha/taskflow-devops</code>. Clone it once, then work inside that folder "
         "for the rest of the build."
     )
     + cmd(
         "cd ~\n"
-        "git clone https://github.com/YOUR-LECTURER/taskflow-devops.git\n"
+        "git clone https://github.com/madhavkacha/taskflow-devops.git\n"
         "cd taskflow-devops\n"
         "chmod +x scripts/*.sh"
     )

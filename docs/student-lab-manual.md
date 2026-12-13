@@ -245,11 +245,11 @@ If you see `root`, stop and configure the IAM user instead.
 
 ### 8. Get the project and run the pre-flight check
 
-Your lecturer will share a GitHub URL or a ZIP. Clone it:
+The project is public at <https://github.com/madhavkacha/taskflow-devops>. Clone it:
 
 ```bash
 cd ~
-git clone https://github.com/YOUR-LECTURER/taskflow-devops.git
+git clone https://github.com/madhavkacha/taskflow-devops.git
 cd taskflow-devops
 chmod +x scripts/*.sh
 ./scripts/setup.sh        # skip this line if you did steps 4-6 by hand

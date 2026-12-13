@@ -40,7 +40,7 @@ taskflow-devops/
 ## Quick start (Docker Desktop running)
 
 ```bash
-git clone <this-repo> taskflow-devops
+git clone https://github.com/madhavkacha/taskflow-devops.git taskflow-devops
 cd taskflow-devops
 chmod +x scripts/*.sh
 ./scripts/setup.sh              # one-shot install: Terraform, AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks, Python deps
