@@ -172,8 +172,8 @@ slide(
     + table(
         ["What", "How you check it", "If it is not ready"],
         [
-            ["<strong>Ubuntu terminal</strong>", "Open <em>Ubuntu</em> from the Start menu", "Install WSL2: <code>wsl --install -d Ubuntu-22.04</code>"],
-            ["<strong>Docker Desktop</strong>", "The whale icon says <em>Engine running</em>", "Start Docker Desktop, enable WSL integration"],
+            ["<strong>Your terminal</strong>", "The <em>Ubuntu</em> app on Windows, <em>Terminal</em> on Ubuntu and macOS", "Windows: install WSL2 with <code>wsl --install -d Ubuntu-24.04</code>"],
+            ["<strong>Docker</strong>", "<code>docker run --rm hello-world</code> succeeds", "Start it, or run <code>./scripts/setup.sh</code> to install and start Docker Engine"],
             ["<strong>AWS account</strong>", "<code>aws sts get-caller-identity</code> shows your IAM user", "Ask the lecturer; do not use the root user"],
             ["<strong>Docker Hub</strong>", "You can sign in at hub.docker.com", "Reset the password now, not halfway through the build"],
             ["<strong>GitHub</strong>", "You can sign in and see your repositories", "Reset the password now"],
@@ -209,10 +209,51 @@ slide(
 slide(
     "step",
     "setup",
+    "Pick the terminal you will use",
+    note(
+        "The commands are the same on all three systems. Only the install differs, and the script "
+        "two steps from here does the install for you."
+    )
+    + table(
+        ["Your machine", "Open this", "Docker comes from", "One thing to check"],
+        [
+            [
+                "Windows 11/10 + WSL2",
+                "Ubuntu app",
+                "Docker Engine (setup.sh) or Docker Desktop",
+                "If you use Docker Desktop, turn on WSL integration",
+            ],
+            [
+                "Ubuntu 22.04/24.04",
+                "Terminal",
+                "Docker Engine (setup.sh)",
+                "Log out once after setup adds you to the docker group",
+            ],
+            [
+                "macOS 13+",
+                "Terminal",
+                "Docker Desktop, or Colima (setup.sh)",
+                "Start Docker Desktop, or run <code>colima start</code>",
+            ],
+        ],
+    )
+    + callout(
+        "tip",
+        "Windows, but not sure WSL is installed?",
+        "Run <code>wsl --list</code> in PowerShell. If Ubuntu appears, open the Ubuntu app and stay "
+        "in that window for the whole build. If it does not, install it with "
+        "<code>wsl --install -d Ubuntu-24.04</code>, then come back.",
+    ),
+)
+
+slide(
+    "step",
+    "setup",
     "Open a terminal and prove Docker is alive",
     note(
-        "Open the <strong>Ubuntu</strong> app (not PowerShell). Every command in this guide runs "
-        "in that window. The <code>$</code> is not part of the command."
+        "Open the <strong>Ubuntu</strong> app on Windows, or <strong>Terminal</strong> on Ubuntu and "
+        "macOS. Every command in this guide runs in that window. The <code>$</code> is not part of "
+        "the command."
     )
     + cmd("docker run --rm hello-world")
     + out(
@@ -225,8 +266,9 @@ slide(
     + callout(
         "warn",
         "Cannot connect to the Docker daemon?",
-        "Docker Desktop is not running, or WSL integration is off. Open Docker Desktop &rarr; "
-        "Settings &rarr; Resources &rarr; WSL Integration &rarr; enable Ubuntu &rarr; Apply &amp; restart.",
+        "Ubuntu or WSL: <code>sudo service docker start</code>. If setup just added you to the "
+        "docker group, open a new terminal first. Docker Desktop: start it, and on Windows turn on "
+        "Settings &rarr; Resources &rarr; WSL Integration. macOS with Colima: <code>colima start</code>.",
     ),
 )
 
@@ -265,8 +307,8 @@ slide(
     "Install everything with one script",
     note(
         "This is the step that saves the hour. The script checks what is already there and installs "
-        "only what is missing: Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks "
-        "and the Python packages. It also creates <code>.env</code> from the example."
+        "only what is missing: Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks, "
+        "Docker on Linux, and the Python packages. It also creates <code>.env</code> from the example."
     )
     + cmd("./scripts/setup.sh")
     + out(
@@ -294,11 +336,12 @@ slide(
         "  3. aws sts get-caller-identity   make sure it is not root"
     )
     + callout(
-        "warn",
-        "Docker Desktop is the one thing the script cannot install inside WSL.",
-        "It is a Windows application. Install it, then open Settings &rarr; Resources &rarr; "
-        "WSL Integration and switch on your Ubuntu distribution. After that the Docker checks "
-        "turn green.",
+        "tip",
+        "Docker is the only piece that differs by system",
+        "On Ubuntu and WSL the script installs Docker Engine and starts it, then asks you to open a "
+        "new terminal so the docker group applies. On macOS it uses Homebrew and Colima, or Docker "
+        "Desktop if you already have it. Everything else is identical. Add "
+        "<code>--skip-docker</code> if you manage Docker yourself.",
     )
 )
 
@@ -845,6 +888,15 @@ slide(
     "First run: Ansible changes the machine",
     cmd("ansible-playbook -i inventory.local.ini \\\n  playbook-webserver.yml --ask-become-pass")
     + note("Enter your Ubuntu password when prompted.")
+    + callout(
+        "warn",
+        "On macOS?",
+        "The playbook uses <code>apt</code> and <code>service</code>, which only exist on Linux. Run it "
+        "against a Linux host instead: the EC2 instance from the deploy part, a Multipass VM "
+        "(<code>brew install multipass</code>, <code>multipass launch --name lab</code>), or an Ubuntu "
+        "container. <code>ansible-playbook --syntax-check playbook-webserver.yml</code> still works "
+        "locally.",
+    )
     + out(
         "PLAY [Configure the TaskFlow web server] ***************************************\n"
         "\n"
@@ -1811,8 +1863,9 @@ slide(
     + callout(
         "warn",
         "minikube start hangs or the node never becomes Ready?",
-        "Docker Desktop needs about 4 GB. Increase memory in Settings &rarr; Resources, restart "
-        "Docker, then <code>minikube delete</code> and start again.",
+        "Docker needs about 4 GB of memory. Docker Desktop: increase it in Settings &rarr; "
+        "Resources. Colima: <code>colima stop</code> then <code>colima start --memory 6</code>. "
+        "Then <code>minikube delete</code> and start again.",
     ),
 )
 

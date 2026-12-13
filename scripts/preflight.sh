@@ -20,19 +20,33 @@ check() {
   fi
 }
 
+# Docker is installed differently on each system, so the hints change too.
+case "$(uname -s)" in
+  Darwin)
+    DOCKER_HINT="Install Docker Desktop, or: brew install colima docker && colima start"
+    DAEMON_HINT="Open Docker Desktop, or run: colima start"
+    COMPOSE_HINT="brew install docker-compose (then link it into ~/.docker/cli-plugins)"
+    ;;
+  *)
+    DOCKER_HINT="Run ./scripts/setup.sh, which installs Docker Engine"
+    DAEMON_HINT="Start it: sudo service docker start (or open Docker Desktop)"
+    COMPOSE_HINT="Install the Compose plugin (setup.sh can add it)"
+    ;;
+esac
+
 echo "TaskFlow pre-flight"
 echo "-------------------"
-check "git"        git        "sudo apt install -y git"
-check "python3"    python3    "sudo apt install -y python3 python3-venv python3-pip"
-check "docker"     docker     "Install Docker Desktop and enable WSL integration"
+check "git"        git        "Install git (sudo apt install -y git, or brew install git)"
+check "python3"    python3    "Install Python 3.10+ (apt or brew)"
+check "docker"     docker     "$DOCKER_HINT"
 check "terraform"  terraform  "See the setup section of the lab manual"
 check "aws"        aws        "Install AWS CLI v2"
-check "ansible"    ansible-playbook "sudo apt install -y ansible"
-check "kubectl"    kubectl    "Install kubectl"
-check "minikube"   minikube   "Install minikube"
-check "trivy"      trivy      "Install Trivy (or use the Docker image)"
-check "gitleaks"   gitleaks   "Install Gitleaks (or use the Docker image)"
-check "curl"       curl       "sudo apt install -y curl"
+check "ansible"    ansible-playbook "Run ./scripts/setup.sh (installs Ansible)"
+check "kubectl"    kubectl    "Run ./scripts/setup.sh (installs kubectl)"
+check "minikube"   minikube   "Run ./scripts/setup.sh (installs minikube)"
+check "trivy"      trivy      "Run ./scripts/setup.sh (installs Trivy)"
+check "gitleaks"   gitleaks   "Run ./scripts/setup.sh (installs Gitleaks)"
+check "curl"       curl       "Install curl (apt or brew)"
 
 echo
 if command -v docker >/dev/null 2>&1; then
@@ -41,10 +55,10 @@ if command -v docker >/dev/null 2>&1; then
     if docker compose version >/dev/null 2>&1; then
       ok "docker compose" "$(docker compose version --short 2>/dev/null)"
     else
-      bad "docker compose" "Install the Compose plugin (bundled with Docker Desktop)"
+      bad "docker compose" "$COMPOSE_HINT"
     fi
   else
-    bad "docker daemon" "Start Docker Desktop and enable WSL integration"
+    bad "docker daemon" "$DAEMON_HINT"
   fi
 fi
 

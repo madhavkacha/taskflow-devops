@@ -37,19 +37,19 @@ taskflow-devops/
 └── practice/                 task sheets, evidence log, reflection template
 ```
 
-## Quick start (Docker Desktop running)
+## Quick start (Ubuntu, WSL2 or macOS)
 
 ```bash
 git clone https://github.com/madhavkacha/taskflow-devops.git taskflow-devops
 cd taskflow-devops
 chmod +x scripts/*.sh
-./scripts/setup.sh              # one-shot install: Terraform, AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks, Python deps
+./scripts/setup.sh              # one-shot install: Docker (Linux/macOS), Terraform, AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks, Python deps
 ./scripts/preflight.sh          # every line must be [ OK ]
 docker compose up -d --build
 ./scripts/smoke-test.sh http://localhost:8000
 ```
 
-`scripts/setup.sh` is idempotent: it reports what is already installed and only fills the gaps. Run it with `--check` to see the state without changing anything, or `--help` for the other flags. Docker Desktop itself is still a Windows install — the script reminds you to switch on WSL integration.
+`scripts/setup.sh` is idempotent: it reports what is already installed and only fills the gaps. Run it with `--check` to see the state without changing anything, or `--help` for the other flags. On Ubuntu and WSL2 it installs Docker Engine and starts it. On macOS it uses Homebrew and Colima, or Docker Desktop if you already have it. If you use Docker Desktop on Windows, switch on *Settings → Resources → WSL Integration* once.
 
 Open <http://localhost:8000>. To stop and keep data: `docker compose down`. To wipe the database: `docker compose down -v`.
 

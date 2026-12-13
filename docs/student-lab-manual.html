@@ -320,7 +320,7 @@ code {
     <span class="badge">4 h live + 4 h guided lab</span>
     <span class="badge">Beginner friendly</span>
     <span class="badge">Every command included</span>
-    <span class="badge">Windows + WSL2 first</span>
+    <span class="badge">Ubuntu, WSL2 or macOS</span>
   </div>
 </div>
 
@@ -482,7 +482,7 @@ By the end you can open a browser, see TaskFlow running, add a task, restart the
 </table>
 <div class="callout warn">
 <span class="label">Do the pre-work at home</span>
-The live session is 4 hours. Installing Windows updates, WSL, Docker Desktop, Terraform and Ansible during the session will eat 60–90 minutes. Complete the <strong>accounts</strong> and <strong>software setup</strong> sections before you arrive. Run <code>./scripts/preflight.sh</code> until it is all green.
+The live session is 4 hours. Installing Windows updates, WSL, Docker, Terraform and Ansible during the session will eat 60–90 minutes. Complete the <strong>accounts</strong> and <strong>software setup</strong> sections before you arrive. Run <code>./scripts/preflight.sh</code> until it is all green.
 </div>
 
 <h2 id="prerequisites-and-accounts-do-this-before-the-session">Prerequisites and accounts (do this before the session)</h2>
@@ -520,7 +520,7 @@ These practicals create **real** cloud resources in **your** account: an S3 buck
 </div>
 
 <h3 id="2-verify-your-aws-account-2-minutes">2. Verify your AWS account (2 minutes)</h3>
-<p>Run these <strong>before</strong> the session, in the same Ubuntu terminal you will use for the lab:</p>
+<p>Run these <strong>before</strong> the session, in the same terminal you will use for the lab (Ubuntu, WSL2 or macOS):</p>
 <pre><code class="language-bash">aws sts get-caller-identity
 aws configure get region
 </code></pre>
@@ -543,110 +543,118 @@ The root user can delete the whole account. Use the IAM user's access key for th
 <th>Tool</th>
 <th>Minimum version</th>
 <th>Why you need it</th>
-<th>Where it runs</th>
+<th>Runs on</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Windows 11/10 + WSL2</td>
-<td>WSL 2</td>
-<td>Linux terminal for everything</td>
-<td>Windows</td>
+<td>Windows 11/10 + WSL2, <strong>or</strong> Ubuntu 22.04+, <strong>or</strong> macOS 13+</td>
+<td>WSL 2 / 22.04 / 13</td>
+<td>The terminal every command runs in</td>
+<td>Your machine</td>
 </tr>
 <tr>
-<td>Ubuntu</td>
-<td>22.04 or 24.04</td>
-<td>The Linux environment</td>
-<td>WSL</td>
-</tr>
-<tr>
-<td>Docker Desktop</td>
-<td>4.x</td>
+<td>Docker Engine (Ubuntu, WSL2) or Docker Desktop / Colima (macOS)</td>
+<td>24.x / 4.x</td>
 <td>Build and run containers</td>
-<td>Windows + WSL integration</td>
+<td>All three</td>
 </tr>
 <tr>
 <td>Git</td>
 <td>2.30+</td>
 <td>Version control</td>
-<td>Ubuntu</td>
+<td>All three</td>
 </tr>
 <tr>
 <td>Python</td>
 <td>3.10+</td>
 <td>Run tests, build docs</td>
-<td>Ubuntu</td>
+<td>All three</td>
 </tr>
 <tr>
 <td>Terraform</td>
 <td>1.5+</td>
 <td>Infrastructure as Code</td>
-<td>Ubuntu</td>
+<td>All three</td>
 </tr>
 <tr>
 <td>AWS CLI v2</td>
 <td>2.x</td>
 <td>Check credentials, inspect resources</td>
-<td>Ubuntu</td>
+<td>All three</td>
 </tr>
 <tr>
 <td>Ansible</td>
 <td>2.10+</td>
 <td>Configuration management</td>
-<td>Ubuntu</td>
+<td>Linux, WSL2, macOS</td>
 </tr>
 <tr>
 <td>kubectl</td>
 <td>1.28+</td>
 <td>Talk to Kubernetes</td>
-<td>Ubuntu</td>
+<td>All three</td>
 </tr>
 <tr>
 <td>minikube</td>
 <td>1.32+</td>
 <td>Local Kubernetes cluster</td>
-<td>Ubuntu</td>
+<td>All three</td>
 </tr>
 <tr>
 <td>Trivy</td>
 <td>0.50+</td>
 <td>Scan images for vulnerabilities</td>
-<td>Ubuntu (or Docker)</td>
+<td>All three</td>
 </tr>
 <tr>
 <td>Gitleaks</td>
 <td>8.18+</td>
 <td>Detect secrets in Git</td>
-<td>Ubuntu (or Docker)</td>
+<td>All three</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Hardware:</strong> 8 GB RAM minimum (16 GB comfortable), 25 GB free disk, virtualization enabled in BIOS. Docker Desktop + minikube together need about 4 GB RAM.</p>
+<p><strong>Hardware:</strong> 8 GB RAM minimum (16 GB comfortable), 25 GB free disk, virtualization enabled in BIOS (Windows and Linux). Docker and minikube together need about 4 GB RAM.</p>
 <div class="callout tip">
 <span class="label">Shortcut: one script does steps 4–6</span>
-If Ubuntu and Docker Desktop are already installed, you can skip the long install blocks below. Clone the repository (step 8), run <code>./scripts/setup.sh</code>, then come back to step 7 to configure AWS. The script installs Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks and the Python packages, creates <code>.env</code>, and prints your public IP. It is safe to run more than once. The manual keeps the long route so you can see what was installed and repair it by hand if something goes wrong.
+If you already have a Linux terminal, skip the long install blocks. Clone the repository (step 8), run <code>./scripts/setup.sh</code>, then come back to step 7 to configure AWS. On Ubuntu and WSL2 the script installs Docker Engine and starts it. On macOS it uses Homebrew and installs Colima when no Docker is running. Either way it also adds Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks and the Python packages, creates <code>.env</code>, and prints your public IP. It is safe to run more than once. The manual keeps the long route so you can see what was installed and repair it by hand.
 </div>
 
-<h3 id="4-install-wsl2-and-ubuntu-windows-powershell-as-administrator">4. Install WSL2 and Ubuntu (Windows PowerShell as Administrator)</h3>
+<h3 id="4-install-wsl2-and-ubuntu-windows-only">4. Install WSL2 and Ubuntu (Windows only)</h3>
 <pre><code class="language-powershell">wsl --install -d Ubuntu-22.04
 </code></pre>
-<p>Restart Windows if asked. Open <strong>Ubuntu</strong> from the Start menu, create a Linux username and password, then run:</p>
+<p>Already on Ubuntu or macOS? Skip this step and go to step 5. On Windows, restart if asked, open <strong>Ubuntu</strong> from the Start menu, create a Linux username and password, then run:</p>
 <pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt upgrade -y
 sudo apt install -y git curl unzip jq python3 python3-pip python3-venv ansible
 </code></pre>
-<h3 id="5-install-docker-desktop">5. Install Docker Desktop</h3>
-<ol>
-<li>Download and install <strong>Docker Desktop</strong> from <a href="https://www.docker.com/products/docker-desktop/">https://www.docker.com/products/docker-desktop/</a>.</li>
-<li>Open Docker Desktop → <strong>Settings → General</strong> → enable <strong>Use the WSL 2 based engine</strong>.</li>
-<li><strong>Settings → Resources → WSL Integration</strong> → enable your Ubuntu distribution.</li>
-<li>Click <strong>Apply &amp; restart</strong>. In Ubuntu, verify:</li>
-</ol>
+<h3 id="5-install-docker">5. Install Docker</h3>
+<p>Docker is the one tool whose install differs by system. Use your block.</p>
+<p><strong>Ubuntu 22.04/24.04 and WSL2</strong> — <code>./scripts/setup.sh</code> (step 8) installs Docker Engine and starts it. To do it by hand:</p>
+<pre><code class="language-bash">sudo apt install -y docker.io docker-compose-v2
+sudo service docker start
+sudo usermod -aG docker &quot;$USER&quot;
+</code></pre>
+<p>Close the terminal and open a new one so the group change applies, then verify:</p>
 <pre><code class="language-bash">docker run --rm hello-world
 docker compose version
 </code></pre>
-<p>You should see the Docker whale message and a Compose version such as <code>v2.30+</code>.</p>
-<h3 id="6-install-terraform-aws-cli-kubectl-minikube-trivy-and-gitleaks-ubuntu">6. Install Terraform, AWS CLI, kubectl, minikube, Trivy and Gitleaks (Ubuntu)</h3>
-<p>Copy this whole block into Ubuntu. It uses the official package repositories and binaries.</p>
+<p><strong>macOS 13+</strong> — install Docker Desktop from <a href="https://www.docker.com/products/docker-desktop/">https://www.docker.com/products/docker-desktop/</a>, or stay on the command line with Colima:</p>
+<pre><code class="language-bash">brew install colima docker docker-compose
+mkdir -p ~/.docker/cli-plugins
+ln -sfn &quot;$(brew --prefix)/opt/docker-compose/bin/docker-compose&quot; ~/.docker/cli-plugins/docker-compose
+colima start --cpu 2 --memory 4
+</code></pre>
+<p>Then run <code>docker run --rm hello-world</code> and <code>docker compose version</code>.</p>
+<p><strong>Windows with Docker Desktop</strong> — install it, then:</p>
+<ol>
+<li><strong>Settings → General</strong> → enable <strong>Use the WSL 2 based engine</strong>.</li>
+<li><strong>Settings → Resources → WSL Integration</strong> → enable your Ubuntu distribution.</li>
+<li><strong>Apply &amp; restart</strong>. In Ubuntu, verify with <code>docker run --rm hello-world</code> and <code>docker compose version</code>.</li>
+</ol>
+<p>In every case you should see the Docker whale message and a Compose version such as <code>v2.30+</code>.</p>
+<h3 id="6-install-terraform-aws-cli-kubectl-minikube-trivy-and-gitleaks">6. Install Terraform, AWS CLI, kubectl, minikube, Trivy and Gitleaks</h3>
+<p><strong>Ubuntu and WSL2:</strong> copy this whole block. It uses the official package repositories and binaries.</p>
 <pre><code class="language-bash"># --- Terraform (HashiCorp apt repository) ---
 sudo apt-get install -y gnupg software-properties-common
 wget -O- https://apt.releases.hashicorp.com/gpg | \
@@ -684,6 +692,13 @@ curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleak
 sudo install /tmp/gitleaks /usr/local/bin/gitleaks
 rm -f /tmp/gitleaks
 </code></pre>
+<p><strong>macOS (Homebrew):</strong> if <code>brew --version</code> fails, install Homebrew once:</p>
+<pre><code class="language-bash">/bin/bash -c &quot;$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)&quot;
+</code></pre>
+<p>Then, in a new terminal:</p>
+<pre><code class="language-bash">brew install terraform awscli ansible kubectl minikube trivy gitleaks jq python
+</code></pre>
+<p><code>./scripts/setup.sh</code> runs exactly this for you on macOS.</p>
 <p>Verify every tool:</p>
 <pre><code class="language-bash">terraform version
 aws --version
@@ -695,7 +710,7 @@ gitleaks version
 </code></pre>
 <div class="callout note">
 <span class="label">No admin rights on your laptop?</span>
-Use the college Linux server (ask for an account) or a lab PC. Docker Desktop needs administrator rights once. If you cannot install anything, pair with a classmate for Practicals 15–21 and still complete the reading/planning tasks.
+Use the college Linux server (ask for an account) or a lab PC. Docker needs administrator rights once on Windows and Linux. If you cannot install anything, pair with a classmate for Practicals 15–21 and still complete the reading/planning tasks.
 </div>
 
 <h3 id="7-configure-aws-cli-with-the-iam-user-not-root">7. Configure AWS CLI with the IAM user (not root)</h3>
@@ -952,7 +967,7 @@ The S3 bucket must be empty. Terraform created it empty, but if you uploaded a f
 <p><strong>Practice task:</strong> add a lifecycle rule that expires objects after 30 days, and set <code>force_destroy = true</code> on the bucket so <code>destroy</code> works even if someone uploads a file. Plan the change, then destroy.</p>
 <p><strong>Viva:</strong> Why is <code>terraform destroy</code> part of the workflow, not an afterthought? What happens to the <code>.tfstate</code> file after destroy?</p>
 <h2 id="14-ansible-configure-nginx-and-prove-idempotency"><span class="num">14</span> Ansible: configure nginx and prove idempotency</h2>
-<div class="meta"><span>30 minutes</span><span>CO4</span><span>No cloud required</span><span>Runs in WSL</span></div>
+<div class="meta"><span>30 minutes</span><span>CO4</span><span>No cloud required</span><span>Linux or WSL2</span></div>
 
 <p><strong>Goal:</strong> run a ready-made playbook that installs nginx and deploys a page, then run it again and show that Ansible changes nothing.</p>
 <p><strong>New idea — configuration management:</strong> Terraform creates the server; Ansible configures what is <em>inside</em> the server. A good playbook is <strong>idempotent</strong>: running it once or ten times leaves the machine in the same state.</p>
@@ -991,11 +1006,16 @@ cat playbook-webserver.yml
 </tr>
 </tbody>
 </table>
-<h3 id="2-run-it-against-your-own-wsl-machine">2. Run it against your own WSL machine</h3>
+<h3 id="2-run-it-against-your-own-machine">2. Run it against your own machine</h3>
 <p>The <code>inventory.local.ini</code> file tells Ansible to configure <code>localhost</code> directly:</p>
 <pre><code class="language-bash">cat inventory.local.ini
 ansible-playbook -i inventory.local.ini playbook-webserver.yml --ask-become-pass
 </code></pre>
+<div class="callout warn">
+<span class="label">On macOS?</span>
+The playbook uses the <code>apt</code> and <code>service</code> modules, which only exist on Linux. On macOS, run Ansible against a Linux target instead: the EC2 instance from Practical 21, a Multipass VM (<code>brew install multipass</code>, then <code>multipass launch --name lab</code>), or a Ubuntu container. Point the inventory at that host and the playbook runs unchanged. <code>ansible-playbook --syntax-check</code> works locally on macOS for reading practice.
+</div>
+
 <p>Enter your Ubuntu password when prompted. Expected first run (trimmed):</p>
 <pre><code class="language-text">TASK [Install nginx] *************************** changed: [localhost]
 TASK [Deploy the landing page] ***************** changed: [localhost]
@@ -1403,7 +1423,7 @@ Deleting the file is not enough — it stays in Git history. Revoke the key imme
 <p><strong>Practice task:</strong> change the Trivy step to fail the build on CRITICAL findings (<code>exit-code: "1"</code>), and add a Gitleaks pre-commit hook so the scan runs before every commit. Test the hook with the fake key, then remove it.</p>
 <p><strong>Viva:</strong> What is the difference between a vulnerability scan and a secret scan? Why is <code>--ignore-unfixed</code> useful in a student project, and when would you not use it?</p>
 <h2 id="20-kubernetes-on-minikube"><span class="num">20</span> Kubernetes on minikube</h2>
-<div class="meta"><span>60 minutes</span><span>CO5</span><span>Docker Desktop + minikube</span><span>4 GB RAM</span></div>
+<div class="meta"><span>60 minutes</span><span>CO5</span><span>Docker + minikube</span><span>4 GB RAM</span></div>
 
 <p><strong>Goal:</strong> run TaskFlow with a Pod, a Deployment (2 replicas), a Service, a ConfigMap, a Secret and a PostgreSQL database, then inspect each object with <code>kubectl</code>.</p>
 <p><strong>New idea — Kubernetes:</strong> you declare the desired state (<code>replicas: 2</code>), and the cluster continuously works to make reality match. A Deployment replaces dead Pods; a Service gives them a stable address.</p>
@@ -1802,14 +1822,14 @@ Work through these in order:
 </thead>
 <tbody>
 <tr>
-<td><code>docker: command not found</code> in Ubuntu</td>
-<td>Docker Desktop WSL integration is off</td>
-<td>Docker Desktop → Settings → Resources → WSL Integration → enable Ubuntu → Apply &amp; restart</td>
+<td><code>docker: command not found</code></td>
+<td>Docker is not installed, or not on PATH</td>
+<td>Run <code>./scripts/setup.sh</code>. With Docker Desktop on Windows, also enable Settings → Resources → WSL Integration → Ubuntu</td>
 </tr>
 <tr>
 <td><code>Cannot connect to the Docker daemon</code></td>
-<td>Docker Desktop is not running</td>
-<td>Start Docker Desktop; wait for the whale icon to stop animating</td>
+<td>The Docker daemon is not running</td>
+<td>Ubuntu/WSL2: <code>sudo service docker start</code>. Docker Desktop: start it and wait for the whale. Colima: <code>colima start</code></td>
 </tr>
 <tr>
 <td><code>port is already allocated</code> on 8000</td>
@@ -1818,8 +1838,8 @@ Work through these in order:
 </tr>
 <tr>
 <td><code>permission denied while trying to connect to /var/run/docker.sock</code></td>
-<td>User not in <code>docker</code> group (Linux/EC2)</td>
-<td><code>sudo usermod -aG docker $USER</code>, log out and back in</td>
+<td>User not in the <code>docker</code> group (Ubuntu/WSL2/EC2)</td>
+<td><code>sudo usermod -aG docker $USER</code>, then close the terminal and open a new one</td>
 </tr>
 <tr>
 <td><code>terraform: command not found</code></td>
@@ -1853,8 +1873,8 @@ Work through these in order:
 </tr>
 <tr>
 <td><code>minikube start</code> fails with memory</td>
-<td>Docker Desktop has too little RAM</td>
-<td>Docker Desktop → Settings → Resources → 4 GB; <code>minikube delete</code> then start</td>
+<td>Docker has too little RAM</td>
+<td>Docker Desktop → Settings → Resources → 4 GB. Colima: <code>colima stop &amp;&amp; colima start --memory 6</code>. Then <code>minikube delete</code> and start again</td>
 </tr>
 <tr>
 <td>Pods <code>ErrImagePull</code> / <code>ImagePullBackOff</code></td>

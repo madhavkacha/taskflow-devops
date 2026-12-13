@@ -19,7 +19,7 @@
 
 <div class="callout tip">
 <span class="label">Before the session</span>
-Read <strong>Prerequisites and accounts</strong> in the student manual, then clone the project and run <code>./scripts/setup.sh</code>. It installs Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks and the Python packages in one go. Finish with <code>./scripts/preflight.sh</code> until every line is <code>[ OK ]</code>. That half hour saves about an hour of live debugging.
+Read <strong>Prerequisites and accounts</strong> in the student manual, then clone the project and run <code>./scripts/setup.sh</code>. It works on Ubuntu, WSL2 and macOS, installs Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks, Docker Engine on Linux, and the Python packages in one go. Finish with <code>./scripts/preflight.sh</code> until every line is <code>[ OK ]</code>. That half hour saves about an hour of live debugging.
 </div>
 
 ## What you will build
