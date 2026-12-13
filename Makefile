@@ -1,7 +1,8 @@
 # Convenience targets for WSL/Linux/macOS. Windows users can run the raw commands.
-.PHONY: help test lint build run up down logs smoke validate plan scan docs
+.PHONY: help setup test lint build run up down logs smoke validate plan scan docs
 
 help:
+	@echo "make setup     - install every tool the lab needs, in one go"
 	@echo "make test      - run pytest + ruff"
 	@echo "make build     - build the Docker image"
 	@echo "make run       - run the container on :8000 (SQLite)"
@@ -10,9 +11,11 @@ help:
 	@echo "make smoke     - smoke test http://localhost:8000"
 	@echo "make validate  - terraform fmt/validate + kubectl dry-run"
 	@echo "make plan      - terraform init + plan"
-
 	@echo "make scan      - trivy + gitleaks"
 	@echo "make docs      - rebuild the HTML guides"
+
+setup:
+	./scripts/setup.sh
 
 test:
 	cd app && pytest -q && ruff check .
@@ -50,3 +53,4 @@ scan:
 
 docs:
 	python docs/build_docs.py
+	python docs/build_steps.py

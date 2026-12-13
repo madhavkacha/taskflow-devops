@@ -3,249 +3,298 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TaskFlow · Step-by-step student guide</title>
-<meta name="description" content="Click-through student guide for the TaskFlow DevOps capstone: one command per slide, with the exact output you should see.">
+<title>TaskFlow · Build log</title>
+<meta name="description" content="A click-through build log for TaskFlow: one command per slide, the output you should expect, and a working application at the end.">
 <style>
+
 :root{
-  --ink:#0f172a; --muted:#55647d; --line:#d9e2ef; --bg:#e9eef7;
-  --card:#ffffff; --brand:#0b5fff; --brand-dark:#073fb0;
-  --teal:#0f766e; --amber:#b45309; --red:#b91c1c; --green:#15803d;
-  --code-bg:#0d1526; --code-ink:#dbeafe; --out-bg:#f3f7fc;
-  --radius:16px;
+  --paper:#f1eee6; --card:#fffdf8; --ink:#1b2433; --muted:#626c7c;
+  --line:#dcd6c8; --brand:#1f3a5f; --brand-dark:#162943; --accent:#b45309;
+  --green:#166534; --red:#9f1239; --amber:#92400e;
+  --code-bg:#1e2836; --code-ink:#f1ece0; --out-bg:#f7f2e6;
+  --radius:6px;
   --mono:"Cascadia Mono","JetBrains Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  --display:Georgia,"Iowan Old Style","Palatino Linotype","Book Antiqua",serif;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
 body{
-  margin:0;background:var(--bg);color:var(--ink);
+  margin:0;background:var(--paper);color:var(--ink);
   font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
-  font-size:16px;line-height:1.6;
+  font-size:16px;line-height:1.62;
   display:flex;flex-direction:column;overflow:hidden;
 }
 button{font:inherit}
-a{color:var(--brand-dark)}
+a{color:var(--brand)}
+a:hover{color:var(--accent)}
+kbd{
+  font-family:var(--mono);font-size:.78em;background:#f3eee2;border:1px solid var(--line);
+  border-bottom-width:2px;border-radius:4px;padding:0 4px;color:#44403a;
+}
 
 /* ---------- top bar ---------- */
 .topbar{
   flex:0 0 auto;display:flex;align-items:center;gap:16px;
-  padding:10px 20px;background:#0b1220;color:#cbd5e1;
-  box-shadow:0 2px 10px rgba(8,18,36,.25);z-index:20;
+  padding:10px 22px;background:var(--card);color:var(--ink);
+  border-bottom:1px solid var(--line);z-index:20;
 }
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
 .brand-mark{
-  width:34px;height:34px;border-radius:10px;flex:0 0 auto;
-  background:linear-gradient(135deg,#38bdf8,#0b5fff);
-  display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;
+  width:36px;height:36px;flex:0 0 auto;border-radius:4px;
+  background:var(--brand);color:#fbf6ea;border:2px solid #fffdf8;
+  box-shadow:0 0 0 1px var(--brand);
+  display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:15px;
 }
-.brand-text{line-height:1.15;min-width:0}
-.brand-title{color:#f8fafc;font-weight:700;font-size:.95rem;white-space:nowrap}
-.brand-sub{color:#8ea0bb;font-size:.72rem;white-space:nowrap}
+.brand-text{line-height:1.18;min-width:0}
+.brand-title{color:var(--brand-dark);font-family:var(--display);font-weight:700;font-size:1rem;white-space:nowrap}
+.brand-sub{color:var(--muted);font-size:.72rem;white-space:nowrap}
 
 .progress-wrap{flex:1 1 auto;display:flex;align-items:center;gap:10px;min-width:80px}
-.progress{flex:1 1 auto;height:7px;border-radius:99px;background:#1e2b42;overflow:hidden}
-.progress-bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#0b5fff);transition:width .25s ease}
-.counter{font-variant-numeric:tabular-nums;font-size:.78rem;color:#a9b8d0;white-space:nowrap}
+.progress{flex:1 1 auto;height:5px;border-radius:99px;background:#e4dfd3;overflow:hidden}
+.progress-bar{height:100%;width:0;border-radius:99px;background:var(--brand);transition:width .25s ease}
+.counter{font-variant-numeric:tabular-nums;font-size:.76rem;color:var(--muted);white-space:nowrap}
 
 .tbtn{
   display:inline-flex;align-items:center;gap:7px;
-  background:#16233a;color:#dbe6f7;border:1px solid #26364f;
-  border-radius:9px;padding:7px 12px;font-size:.82rem;cursor:pointer;
+  background:#fffdf8;color:var(--brand-dark);border:1px solid var(--line);
+  border-radius:5px;padding:7px 12px;font-size:.82rem;cursor:pointer;
 }
-.tbtn:hover{background:#1d2c46;border-color:#3a4f70}
-.tbtn kbd{background:#0d1526;border:1px solid #33445f;border-radius:5px;padding:0 5px;font-size:.7rem;color:#9fb3d1;font-family:var(--mono)}
+.tbtn:hover{background:#f6f1e5;border-color:#bfb7a5}
+.tbtn kbd{background:#f3eee2;border-color:var(--line);color:var(--muted)}
 
 /* ---------- deck / slides ---------- */
-.deck{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:26px 20px 34px;scroll-behavior:smooth}
+.deck{
+  flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:28px 20px 38px;
+  background-color:var(--paper);
+  background-image:radial-gradient(circle at 1px 1px,#d9d3c4 1px,transparent 0);
+  background-size:24px 24px;
+}
 .slide{
-  display:none;max-width:1080px;margin:0 auto;background:var(--card);
-  border:1px solid var(--line);border-radius:var(--radius);
-  padding:30px 34px 34px;box-shadow:0 12px 34px rgba(15,23,42,.08);
-  animation:rise .22s ease;
+  display:none;max-width:1040px;margin:0 auto;background:var(--card);
+  border:1px solid var(--line);border-top:3px solid var(--brand);
+  border-radius:var(--radius);padding:32px 38px 38px;
+  box-shadow:0 8px 22px rgba(50,42,28,.08);
+  animation:rise .2s ease;position:relative;
 }
 .slide.active{display:block}
-@keyframes rise{from{transform:translateY(6px)}to{transform:none}}
+@keyframes rise{from{transform:translateY(5px)}to{transform:none}}
 
-.kicker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.pill{
-  display:inline-block;background:#e8f0ff;color:var(--brand-dark);
-  border:1px solid #c6d9ff;border-radius:99px;padding:2px 10px;
-  font-size:.74rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;
+.kicker{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);
 }
-.pill.setup{background:#eef2f7;color:#3b4a63;border-color:#d7e0ec}
-.stepno{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.chapter{
+  font-size:.7rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);
+}
+.chapter::before{
+  content:"";display:inline-block;width:22px;height:2px;background:var(--accent);
+  vertical-align:middle;margin-right:9px;
+}
+.stepno{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
 
 .slide h2{
-  font-size:clamp(1.35rem,2.4vw,1.9rem);line-height:1.22;margin:2px 0 10px;
-  letter-spacing:-.01em;
+  font-family:var(--display);font-weight:700;
+  font-size:clamp(1.6rem,2.8vw,2.1rem);line-height:1.18;
+  margin:2px 0 14px;letter-spacing:-.01em;color:#141b26;
 }
-.slide h2 .num{color:var(--brand);margin-right:.35rem}
-.lede{color:#334155;margin:0 0 18px;font-size:1.02rem;max-width:76ch}
-.lede strong{color:#0f172a}
+.slide h2 .num{color:var(--accent);margin-right:.35rem}
+.lede{color:#3a4350;margin:0 0 18px;font-size:1.04rem;max-width:74ch}
+.lede strong{color:#141b26}
 .slide p{margin:0 0 14px;max-width:78ch}
 .slide .dim{color:var(--muted);font-size:.9em}
 .slide ul,.slide ol{margin:0 0 16px;padding-left:22px;max-width:78ch}
-.slide li{margin:4px 0}
+.slide li{margin:5px 0}
 .slide li code,.slide p code,.slide td code{
-  background:#eef2f8;border:1px solid #e0e7f2;border-radius:5px;
-  padding:1px 5px;font-family:var(--mono);font-size:.86em;color:#0b3d91;
+  background:#f1ece0;border:1px solid #e0d8c6;border-radius:3px;
+  padding:1px 5px;font-family:var(--mono);font-size:.85em;color:#0f3b6b;
+}
+.slide h3{font-family:var(--display);font-size:1.08rem;margin:0 0 8px;color:#243247}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.chips span{
+  display:inline-block;background:#f6f1e5;border:1px solid #e2dac7;
+  border-radius:99px;padding:4px 11px;font-size:.78rem;color:#5c5343;
 }
 
 /* blocks */
-.block{margin:0 0 16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.block{margin:0 0 16px;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#fffdf8}
 .block-head{
   display:flex;align-items:center;gap:10px;justify-content:space-between;
-  padding:8px 12px;background:#f7f9fd;border-bottom:1px solid var(--line);
+  padding:7px 12px;background:#f6f2e8;border-bottom:1px solid var(--line);
 }
 .tag{
-  display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;
-  letter-spacing:.06em;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:800;
+  letter-spacing:.09em;text-transform:uppercase;
 }
-.tag.run{color:var(--brand-dark)}
+.tag.run{color:var(--brand)}
 .tag.see{color:var(--green)}
-.tag.note{color:var(--muted)}
-.tag::before{content:"";width:9px;height:9px;border-radius:3px;background:currentColor;display:inline-block}
+.tag::before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor;display:inline-block}
 .copy{
-  background:#fff;border:1px solid #cfdaea;color:#334155;border-radius:7px;
-  padding:3px 9px;font-size:.74rem;cursor:pointer;
+  background:#fffdf8;border:1px solid #cfc7b6;color:#4d4a43;border-radius:4px;
+  padding:3px 9px;font-size:.73rem;cursor:pointer;
 }
-.copy:hover{background:#eef4ff;border-color:#9dbcf5;color:var(--brand-dark)}
-.copy.done{background:#e8f7ee;border-color:#9fd5b3;color:var(--green)}
+.copy:hover{background:#f3eee2;border-color:#a99f8c;color:var(--brand)}
+.copy.done{background:#eef6ef;border-color:#a9cdb4;color:var(--green)}
 
 pre{
   margin:0;padding:14px 16px;
-  font-family:var(--mono);font-size:.87rem;line-height:1.62;
-  tab-size:2;
-  white-space:pre-wrap;overflow-wrap:break-word;
+  font-family:var(--mono);font-size:.86rem;line-height:1.6;
+  tab-size:2;white-space:pre-wrap;overflow-wrap:break-word;
 }
-pre.cmd{background:var(--code-bg);color:var(--code-ink)}
-pre.cmd .c{color:#7b93b5}          /* comment */
-pre.out{background:var(--out-bg);color:#16233a;border-left:3px solid #9fd5b3}
+pre.cmd{background:var(--code-bg);color:var(--code-ink);border-left:3px solid var(--accent)}
+pre.out{background:var(--out-bg);color:#26303c;border-left:3px solid #9ec5ab}
 pre.out .ok{color:var(--green);font-weight:700}
 pre.out .bad{color:var(--red);font-weight:700}
-pre.out .dim{color:#61708a}
+pre.out .dim{color:#6f766f}
 
 /* callouts */
 .callout{
-  display:flex;gap:12px;border-radius:11px;padding:12px 15px;margin:0 0 16px;
-  border:1px solid;font-size:.94rem;max-width:80ch;
+  display:flex;gap:11px;border:1px solid;border-left-width:4px;border-radius:3px;
+  padding:12px 15px;margin:0 0 16px;font-size:.94rem;max-width:80ch;
 }
-.callout .ico{font-weight:800;flex:0 0 auto}
+.callout .ico{
+  flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+  display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:.78rem;
+  border:1px solid currentColor;margin-top:2px;
+}
 .callout p{margin:0}
-.callout.tip{background:#eff6ff;border-color:#bfd8ff;color:#123b7a}
-.callout.warn{background:#fff8ec;border-color:#f0d6a8;color:#6b4409}
-.callout.danger{background:#fdf0f0;border-color:#f2c4c4;color:#7f1d1d}
-.callout.good{background:#effaf3;border-color:#b9e3c8;color:#14532d}
+.callout.tip{background:#eef2f7;border-color:#1f3a5f;color:#22364f}
+.callout.warn{background:#fdf3e3;border-color:var(--accent);color:#63390a}
+.callout.danger{background:#fbeef0;border-color:var(--red);color:#761229}
+.callout.good{background:#eef6ef;border-color:var(--green);color:#14532d}
 
 /* two columns */
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 @media (max-width:820px){.cols{grid-template-columns:1fr}}
 
 /* tables */
 table{border-collapse:collapse;width:100%;margin:0 0 16px;font-size:.9rem}
 th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
-th{background:#f4f7fc;font-weight:700;color:#22304a}
-td{background:#fff}
+th{background:#f4efe3;font-weight:700;color:#243247}
+td{background:#fffdf8}
 
 /* check list */
 .check{list-style:none;padding-left:0;margin:0 0 16px}
 .check li{
-  position:relative;padding:7px 0 7px 32px;border-bottom:1px dashed #e4ebf5;
+  position:relative;padding:8px 0 8px 32px;border-bottom:1px dashed #e5dfd0;
   font-size:.95rem;
 }
 .check li:last-child{border-bottom:0}
 .check li::before{
   content:"";position:absolute;left:2px;top:12px;width:15px;height:15px;
-  border:2px solid #9fb0c9;border-radius:4px;background:#fff;
+  border:2px solid #a89f8d;border-radius:3px;background:#fffdf8;
 }
 
-/* cover + section slides */
+/* cover + part openers */
 .slide.cover,.slide.section{
-  background:linear-gradient(150deg,#0b1220,#12213c 60%,#0e2a54);
-  border-color:#1d3355;color:#e6eefb;
+  background:#16233c;border:1px solid #16233c;border-top:1px solid #16233c;
+  color:#ece7da;padding-top:38px;
 }
-.slide.cover h2,.slide.section h2{font-size:clamp(1.8rem,4vw,2.9rem);color:#fff;line-height:1.12}
-.slide.cover .lede,.slide.section .lede{color:#b9c9e4;font-size:1.08rem}
-.slide.cover .lede strong,.slide.section .lede strong{color:#ffffff}
-.slide.cover .pill,.slide.section .pill{background:#17335c;color:#bcd7ff;border-color:#2a4f85}
-.slide.cover .stepno,.slide.section .stepno{color:#8ea6c8}
-.slide.cover a,.slide.section a{color:#8fc0ff}
-.slide.cover .block,.slide.section .block{border-color:#24395c}
-.slide.cover .block-head,.slide.section .block-head{background:#12203a;border-color:#24395c}
-.slide.cover .tag.run,.slide.section .tag.run{color:#7fb3ff}
-.slide.cover .tag.see,.slide.section .tag.see{color:#7fe0a8}
-.slide.cover .callout,.slide.section .callout{background:#12213c;border-color:#2a3f61;color:#c3d3ea}
-.slide.cover .copy,.slide.section .copy{background:#16243d;border-color:#2d4364;color:#b9c9e4}
-.biglist{display:grid;gap:10px;margin:20px 0 0;max-width:560px}
+.slide.cover::after{
+  content:"";position:absolute;inset:12px;border:1px solid rgba(236,231,218,.3);
+  border-radius:2px;pointer-events:none;
+}
+.slide.cover h2,.slide.section h2{
+  color:#fffdf6;font-size:clamp(1.9rem,3.7vw,2.55rem);line-height:1.08;letter-spacing:-.015em;
+}
+.slide.section h2{font-size:clamp(1.8rem,3.6vw,2.5rem);padding-right:74px}
+.slide.cover .lede,.slide.section .lede{color:#b9c3d1;font-size:1.1rem;max-width:70ch}
+.slide.cover .lede strong,.slide.section .lede strong{color:#fffdf6}
+.slide.cover .kicker,.slide.section .kicker{border-bottom-color:rgba(236,231,218,.22)}
+.slide.cover .chapter,.slide.section .chapter{color:#e6b172}
+.slide.cover .chapter::before,.slide.section .chapter::before{background:#e6b172}
+.slide.cover .stepno,.slide.section .stepno{color:#94a3b8}
+.slide.cover a,.slide.section a{color:#c7d8ee}
+.slide.cover a:hover,.slide.section a:hover{color:#f0c894}
+.slide.cover .block,.slide.section .block{border-color:#2c3b53}
+.slide.cover .block-head,.slide.section .block-head{background:#1c2a42;border-color:#2c3b53}
+.slide.cover .copy,.slide.section .copy{background:#1c2a42;border-color:#3a4a63;color:#d6dce6}
+.slide.cover .callout,.slide.section .callout{background:#1c2a42;border-color:#3a4a63;color:#c9d2de}
+.slide.cover .check li,.slide.section .check li{border-bottom-color:#2c3b53}
+.slide.cover .check li::before,.slide.section .check li::before{background:#16233c;border-color:#6b7a90}
+.slide.cover .chips span,.slide.section .chips span{background:#1e2d46;border-color:#3a4a63;color:#d3c9b5}
+.slide.cover p code,.slide.cover li code,.slide.section p code,.slide.section li code{background:#23334d;border-color:#3a4a63;color:#e3ecf7}
+.slide.section{min-height:420px}
+@media (max-width:700px){.slide.section{min-height:0}}
+.slide.cover table th,.slide.section table th{background:#22314a;color:#fffdf6;border-color:#3a4a63}
+.slide.cover table td,.slide.section table td{background:#1a2840;color:#d7dce4;border-color:#3a4a63}
+.slide.cover table code,.slide.section table code{background:#24344f;border-color:#3a4a63;color:#e0e9f4}
+.biglist{display:grid;gap:8px;margin:18px 0 0;max-width:590px}
 .biglist div{
-  border:1px solid #274064;background:#101e36;border-radius:10px;
-  padding:10px 14px;color:#c9d8ef;font-size:.95rem;
+  border:1px solid rgba(236,231,218,.18);background:rgba(255,253,246,.04);
+  border-radius:4px;padding:9px 13px;color:#cfd3d2;font-size:.92rem;
 }
-.biglist b{color:#fff}
-.cover-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;color:#93a8c8;font-size:.84rem}
+.biglist b{color:#fffdf6}
+.cover-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;color:#9aa8ba;font-size:.83rem}
+.stage-no{
+  position:absolute;top:18px;right:28px;font-family:var(--display);
+  font-size:4.6rem;line-height:1;font-weight:700;color:rgba(236,231,218,.13);
+  pointer-events:none;
+}
 
 /* ---------- bottom nav ---------- */
 .nav{
   flex:0 0 auto;display:flex;align-items:center;gap:12px;
-  padding:10px 18px;background:#fff;border-top:1px solid var(--line);
-  box-shadow:0 -6px 18px rgba(15,23,42,.05);z-index:15;
+  padding:10px 20px;background:var(--card);border-top:1px solid var(--line);z-index:15;
 }
 .nav-btn{
   display:inline-flex;align-items:center;gap:8px;cursor:pointer;
-  border-radius:10px;padding:9px 16px;font-size:.9rem;font-weight:600;
-  border:1px solid #cfdaea;background:#fff;color:#22304a;
+  border-radius:5px;padding:9px 16px;font-size:.9rem;font-weight:600;
+  border:1px solid #cfc7b6;background:#fffdf8;color:#243247;
 }
-.nav-btn:hover:not(:disabled){background:#f2f7ff;border-color:#9dbcf5}
-.nav-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.nav-btn:hover:not(:disabled){background:#f5f0e4;border-color:#a99f8c}
+.nav-btn.primary{background:var(--brand);border-color:var(--brand);color:#fffdf6}
 .nav-btn.primary:hover:not(:disabled){background:var(--brand-dark);border-color:var(--brand-dark)}
 .nav-btn:disabled{opacity:.4;cursor:not-allowed}
 .nav-spacer{flex:1 1 auto}
 .jump{
-  border:1px solid #cfdaea;border-radius:9px;padding:8px 10px;background:#fff;
-  color:#22304a;font-size:.84rem;max-width:280px;
+  border:1px solid #cfc7b6;border-radius:5px;padding:8px 10px;background:#fffdf8;
+  color:#243247;font-size:.83rem;max-width:320px;
 }
 
 /* ---------- overview ---------- */
 .overlay{
-  position:fixed;inset:0;background:rgba(8,15,28,.6);backdrop-filter:blur(2px);
+  position:fixed;inset:0;background:rgba(22,25,31,.55);
   display:none;z-index:40;padding:26px;
 }
 .overlay.show{display:block}
 .panel{
-  background:#fff;max-width:1000px;margin:0 auto;border-radius:16px;
+  background:var(--card);max-width:1000px;margin:0 auto;border-radius:8px;
   height:100%;display:flex;flex-direction:column;overflow:hidden;
-  box-shadow:0 30px 80px rgba(2,8,23,.45);
+  box-shadow:0 30px 80px rgba(10,14,20,.4);
 }
 .panel-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.panel-head h3{margin:0;font-size:1.05rem}
+.panel-head h3{margin:0;font-size:1.05rem;font-family:var(--display);color:var(--brand-dark)}
 .panel-head input{
-  flex:1 1 auto;max-width:360px;margin-left:auto;padding:8px 12px;border-radius:9px;
-  border:1px solid #cfdaea;font-size:.88rem;outline:none;
+  flex:1 1 auto;max-width:360px;margin-left:auto;padding:8px 12px;border-radius:5px;
+  border:1px solid #cfc7b6;font-size:.88rem;outline:none;background:#fffdf8;
 }
-.panel-head input:focus{border-color:var(--brand);box-shadow:0 0 0 3px #dbe8ff}
+.panel-head input:focus{border-color:var(--brand);box-shadow:0 0 0 3px #e5ebf3}
 .panel-body{overflow-y:auto;padding:16px 18px 24px}
-.ov-group{margin:0 0 18px}
+.ov-group{margin:0 0 20px}
 .ov-group h4{
-  margin:0 0 8px;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin:0 0 8px;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);
 }
-.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:7px}
 .ov-item{
-  text-align:left;background:#f8fafd;border:1px solid #e2e9f4;border-radius:9px;
-  padding:9px 11px;font-size:.86rem;color:#24324c;cursor:pointer;display:flex;gap:9px;
+  text-align:left;background:#faf6ec;border:1px solid #e5dfd0;border-radius:4px;
+  padding:9px 11px;font-size:.86rem;color:#2c3446;cursor:pointer;display:flex;gap:9px;
 }
-.ov-item:hover{background:#eef4ff;border-color:#a9c6f8}
-.ov-item.current{background:#e8f0ff;border-color:var(--brand);color:var(--brand-dark);font-weight:600}
-.ov-item .n{color:#8a9ab3;font-variant-numeric:tabular-nums;flex:0 0 26px}
+.ov-item:hover{background:#f3ede0;border-color:#c9bfa9}
+.ov-item.current{background:#eef2f7;border-color:var(--brand);color:var(--brand-dark);font-weight:600}
+.ov-item .n{color:#9a9384;font-variant-numeric:tabular-nums;flex:0 0 26px}
 .ov-empty{color:var(--muted);padding:18px 4px}
 
 /* ---------- print ---------- */
 @media print{
   body{overflow:visible;background:#fff}
   .topbar,.nav,.overlay{display:none!important}
-  .deck{overflow:visible;padding:0}
+  .deck{overflow:visible;padding:0;background:#fff}
   .slide{display:block!important;box-shadow:none;border:0;max-width:none;page-break-after:always;padding:0 0 24px}
   .slide.cover,.slide.section{background:#fff;color:#000;border:0}
   .slide.cover h2,.slide.section h2{color:#000}
   .slide.cover .lede,.slide.section .lede{color:#333}
+  .slide.cover::after,.stage-no{display:none}
   pre{white-space:pre-wrap;word-break:break-word}
 }
 
@@ -253,10 +302,12 @@ td{background:#fff}
 @media (max-width:700px){
   .brand-sub{display:none}
   .slide{padding:20px 18px 24px}
+  .slide.section h2{padding-right:0}
+  .stage-no{font-size:3rem;right:18px;top:12px}
   .progress-wrap{display:none}
   .nav{padding:8px 10px;gap:8px}
   .nav-btn{padding:8px 11px;font-size:.84rem}
-  .jump{max-width:140px}
+  .jump{max-width:150px}
 }
 </style>
 </head>
@@ -268,8 +319,8 @@ td{background:#fff}
   <div class="brand">
     <div class="brand-mark">TF</div>
     <div class="brand-text">
-      <div class="brand-title">TaskFlow &middot; Step-by-step lab</div>
-      <div class="brand-sub">BCA VIII &middot; Practicals 12&ndash;21</div>
+      <div class="brand-title">TaskFlow &middot; Build log</div>
+      <div class="brand-sub">One application, from first command to live URL</div>
     </div>
   </div>
   <div class="progress-wrap">
@@ -280,24 +331,34 @@ td{background:#fff}
 </header>
 
 <main class="deck" id="deck">
-  <section class="slide cover" data-p="Start" data-title="TaskFlow: your ten practicals, one click at a time">
+  <section class="slide cover" data-stage="start" data-stage-label="Start here" data-title="TaskFlow: one app, built the way a team would build it">
 
-<h2>TaskFlow: your ten practicals, one click at a time</h2>
-<p class="lede">This is the guided version of the lab manual. Every slide gives you <strong>one command to type</strong> and <strong>the output you should see</strong>. Check your screen, then press <strong>Next</strong>.</p><div class="biglist"><div><b>You will use:</b> Terraform, Ansible, Docker, Compose, GitHub Actions, Trivy, Gitleaks, Kubernetes, AWS EC2</div><div><b>You will end with:</b> a live URL on AWS and a clean account, because you destroy everything</div><div><b>Time:</b> two sessions of four hours. Practicals 12&ndash;17 in session 1, 18&ndash;21 in session 2</div></div><div class="cover-meta"><span>BCA (Hons) &middot; Semester VIII &middot; 2320103481</span><span>DevOps with Cloud Technologies</span><span><a href="student-lab-manual.html">Full manual</a> &middot; <a href="lecturer-guide.html">Lecturer guide</a></span></div>
+<div class="kicker"><span class="chapter">A build log</span></div>
+<h2>TaskFlow: one app, built the way a team would build it</h2>
+<p class="lede">This is the working notebook for the capstone. You will go from an empty terminal to a live URL on AWS, one command at a time, and stop to check the output after every step.</p><div class="biglist"><div><b>What you build:</b> a small task manager with a REST API, a PostgreSQL database and a health check</div><div><b>What you practise:</b> Terraform, Ansible, Docker, Compose, GitHub Actions, Trivy, Gitleaks, Kubernetes and EC2</div><div><b>What you keep:</b> a public URL, a clean AWS account and screenshots you can explain</div></div><div class="cover-meta"><span>BCA (Hons) &middot; Semester VIII &middot; 2320103481</span><span>DevOps with Cloud Technologies</span><span>About eight hours, in two sittings</span><span><a href="student-lab-manual.html">Companion lab manual</a></span></div>
 </section>
-<section class="slide section" data-p="Start" data-title="How this guide works">
-<div class="kicker"><span class="pill setup">Guide</span></div>
-<h2>How this guide works</h2>
-<div class="cols"><div><h3 style="margin-top:0">Read one slide at a time</h3><ul><li>Click <strong>Next</strong>, or press <kbd>&rarr;</kbd> / <kbd>Space</kbd>.</li><li>Press <kbd>&larr;</kbd> to go back one step.</li><li>Click <strong>Copy</strong> on a dark block to copy the command.</li><li>Press <kbd>O</kbd> to open the list of all steps and jump anywhere.</li><li>Your place is saved, so you can close the browser and come back.</li></ul></div><div><h3 style="margin-top:0">Two kinds of block</h3><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker ps</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">CONTAINER ID   IMAGE            STATUS
-9f2c1a7b4e10   taskflow:1.0.0   Up 2 minutes (healthy)</pre></div></div></div><div class="callout tip"><span class="ico">i</span><p><strong>Outputs are examples, not exact copies.</strong> Your container ID, IP address, bucket name and timings will differ. What matters is the <em>shape</em> of the output: the same words, the same status, the same numbers.</p></div>
+<section class="slide section" data-stage="start" data-stage-label="Start here" data-title="How to use this notebook">
+
+<div class="kicker"><span class="chapter">Start here</span></div>
+<h2>How to use this notebook</h2>
+<div class="cols"><div><h3>Move at your own pace</h3><ul><li>Click <strong>Next</strong>, or press <kbd>&rarr;</kbd> / <kbd>Space</kbd>.</li><li>Press <kbd>&larr;</kbd> to go back one step.</li><li>Click <strong>Copy</strong> on a dark block to copy the command.</li><li>Press <kbd>O</kbd> to see every step and jump anywhere.</li><li>Your place is saved, so you can close the browser and come back.</li></ul></div><div><h3>Two kinds of block</h3><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker ps</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">CONTAINER ID   IMAGE            STATUS
+9f2c1a7b4e10   taskflow:1.0.0   Up 2 minutes (healthy)</pre></div></div></div><div class="callout tip"><span class="ico">i</span><p><strong>Your output will not match word for word.</strong> Container IDs, IP addresses, bucket names and timings are different on every machine. Read the shape of the output: the same words, the same status, the same kind of number.</p></div>
 </section>
-<section class="slide section" data-p="Start" data-title="Before slide 1: the 60-second check">
-<div class="kicker"><span class="pill setup">Guide</span></div>
-<h2>Before slide 1: the 60-second check</h2>
-<p>You already created these accounts earlier in the course. You do not create new ones today &mdash; you just confirm you can still sign in.</p><table><thead><tr><th>What</th><th>How you check it</th><th>If it is not ready</th></tr></thead><tbody><tr><td><strong>Ubuntu terminal</strong></td><td>Open <em>Ubuntu</em> from the Start menu</td><td>Install WSL2: <code>wsl --install -d Ubuntu-22.04</code></td></tr><tr><td><strong>Docker Desktop</strong></td><td>The whale icon says <em>Engine running</em></td><td>Start Docker Desktop, enable WSL integration</td></tr><tr><td><strong>AWS account</strong></td><td><code>aws sts get-caller-identity</code> shows your IAM user</td><td>Ask the lecturer; do not use the root user</td></tr><tr><td><strong>Docker Hub</strong></td><td>You can sign in at hub.docker.com</td><td>Reset the password now, not in Practical 16</td></tr><tr><td><strong>GitHub</strong></td><td>You can sign in and see your repositories</td><td>Reset the password now</td></tr><tr><td><strong>Tools</strong></td><td><code>./scripts/preflight.sh</code> is all green</td><td>Use the setup section of the full manual</td></tr></tbody></table><div class="callout warn"><span class="ico">!</span><p><strong>Do not skip this.</strong> A missing Terraform or Docker install costs 60&ndash;90 minutes of the live session. The pre-flight script exists to catch it in ten seconds.</p></div>
+<section class="slide section" data-stage="start" data-stage-label="Start here" data-title="Before you begin: a 60-second check">
+
+<div class="kicker"><span class="chapter">Start here</span></div>
+<h2>Before you begin: a 60-second check</h2>
+<p>You made these accounts earlier in the course. There is nothing new to create here. Just make sure you can still get into each one.</p><table><thead><tr><th>What</th><th>How you check it</th><th>If it is not ready</th></tr></thead><tbody><tr><td><strong>Ubuntu terminal</strong></td><td>Open <em>Ubuntu</em> from the Start menu</td><td>Install WSL2: <code>wsl --install -d Ubuntu-22.04</code></td></tr><tr><td><strong>Docker Desktop</strong></td><td>The whale icon says <em>Engine running</em></td><td>Start Docker Desktop, enable WSL integration</td></tr><tr><td><strong>AWS account</strong></td><td><code>aws sts get-caller-identity</code> shows your IAM user</td><td>Ask the lecturer; do not use the root user</td></tr><tr><td><strong>Docker Hub</strong></td><td>You can sign in at hub.docker.com</td><td>Reset the password now, not halfway through the build</td></tr><tr><td><strong>GitHub</strong></td><td>You can sign in and see your repositories</td><td>Reset the password now</td></tr><tr><td><strong>Tools</strong></td><td><code>./scripts/preflight.sh</code> is all green</td><td>Run <code>./scripts/setup.sh</code> in the next part</td></tr></tbody></table><div class="callout warn"><span class="ico">!</span><p><strong>Do not skip this.</strong> A missing Terraform or Docker install costs 60&ndash;90 minutes of the live session. The pre-flight script exists to catch it in ten seconds.</p></div>
 </section>
-<section class="slide section" data-p="Setup" data-title="Open a terminal and prove Docker is alive">
-<div class="kicker"><span class="pill">Practical Setup</span></div>
+<section class="slide section" data-stage="setup" data-stage-label="Set up your machine" data-title="Set up your machine">
+<div class="stage-no" aria-hidden="true">00</div>
+<div class="kicker"><span class="chapter">Set up your machine</span></div>
+<h2>Set up your machine</h2>
+<p class="lede">Get the tools in place before the first build step. If everything is already installed, this part takes ten minutes. If not, one script does the boring work for you.</p><p class="chips"><span>About 30 minutes</span><span>No AWS cost</span><span>You finish with a green pre-flight check</span></p><div class="callout tip"><span class="ico">i</span><p><strong>Why this gets its own part</strong> A missing tool is the most common reason a lab session stalls. Half an hour here saves an hour of guessing later.</p></div>
+</section>
+<section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Open a terminal and prove Docker is alive">
+
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 1 of 64</span></div>
 <h2>Open a terminal and prove Docker is alive</h2>
 <p class="lede">Open the <strong>Ubuntu</strong> app (not PowerShell). Every command in this guide runs in that window. The <code>$</code> is not part of the command.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker run --rm hello-world</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Hello from Docker!
 This message shows that your installation appears to be working correctly.
@@ -305,14 +366,51 @@ This message shows that your installation appears to be working correctly.
 For more examples and ideas, visit:
  https://docs.docker.com/get-started/</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Cannot connect to the Docker daemon?</strong> Docker Desktop is not running, or WSL integration is off. Open Docker Desktop &rarr; Settings &rarr; Resources &rarr; WSL Integration &rarr; enable Ubuntu &rarr; Apply &amp; restart.</p></div>
 </section>
-<section class="slide section" data-p="Setup" data-title="Get the project and run the pre-flight check">
-<div class="kicker"><span class="pill">Practical Setup</span></div>
-<h2>Get the project and run the pre-flight check</h2>
-<div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~
+<section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Get the project onto your machine">
+
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 2 of 64</span></div>
+<h2>Get the project onto your machine</h2>
+<p class="lede">Your lecturer will share the repository link. Clone it once, then work inside that folder for the rest of the build.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~
 git clone https://github.com/YOUR-LECTURER/taskflow-devops.git
 cd taskflow-devops
-chmod +x scripts/*.sh
-./scripts/preflight.sh</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">TaskFlow pre-flight
+chmod +x scripts/*.sh</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Cloning into 'taskflow-devops'...
+remote: Enumerating objects: 218, done.
+remote: Counting objects: 100% (218/218), done.
+Receiving objects: 100% (218/218), 184.21 KiB | 3.20 MiB/s, done.
+Resolving deltas: 100% (96/96), done.</pre></div><div class="callout tip"><span class="ico">i</span><p><strong>Already have the folder?</strong> Then skip the clone. Just run <code>cd ~/taskflow-devops</code> and carry on. Do not clone a second copy over the top of your work.</p></div>
+</section>
+<section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Install everything with one script">
+
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 3 of 64</span></div>
+<h2>Install everything with one script</h2>
+<p class="lede">This is the step that saves the hour. The script checks what is already there and installs only what is missing: Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks and the Python packages. It also creates <code>.env</code> from the example.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">./scripts/setup.sh</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">TaskFlow setup
+==============
+System : Ubuntu 24.04.1 LTS (x86_64) - WSL2
+Folder : /home/you/taskflow-devops
+
+[1/8] Base packages
+  ok    git, curl, unzip, jq, python3 and friends
+
+[2/8] Ansible
+  ok    ansible-playbook ansible-playbook [core 2.17.14]
+
+...
+
+Setup finished. Everything needed is in place. (06:42)
+
+Your public IP (needed for terraform.tfvars):
+  49.36.10.20
+
+Next:
+  1. ./scripts/preflight.sh        check everything in ten seconds
+  2. aws configure                 paste your IAM user's access key
+  3. aws sts get-caller-identity   make sure it is not root</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Docker Desktop is the one thing the script cannot install inside WSL.</strong> It is a Windows application. Install it, then open Settings &rarr; Resources &rarr; WSL Integration and switch on your Ubuntu distribution. After that the Docker checks turn green.</p></div>
+</section>
+<section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Run the pre-flight check">
+
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 4 of 64</span></div>
+<h2>Run the pre-flight check</h2>
+<p class="lede">Ten seconds, one screen. Every line should say <code>[ OK ]</code> before you start the first part of the build.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">./scripts/preflight.sh</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">TaskFlow pre-flight
 -------------------
 [ OK ]  git                git version 2.43.0
 [ OK ]  python3            Python 3.12.3
@@ -329,21 +427,23 @@ chmod +x scripts/*.sh
 [ OK ]  docker compose     2.40.3
 [ OK ]  python version     3.12
 
-All required tools are installed. You are ready.</pre></div><div class="callout tip"><span class="ico">i</span><p><strong>If a line says [MISS],</strong> fix that tool using the setup section of the full manual and run the script again. Do not continue with a red line: it will fail later, in a more confusing place.</p></div>
+All required tools are installed. You are ready.</pre></div><div class="callout tip"><span class="ico">i</span><p><strong>If a line says [MISS],</strong> run <code>./scripts/setup.sh</code> again. It is safe to repeat, and it only installs the missing piece. Do not start building with a red line on this screen.</p></div>
 </section>
-<section class="slide section" data-p="Setup" data-title="Confirm the AWS account and region">
-<div class="kicker"><span class="pill">Practical Setup</span></div>
+<section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Confirm the AWS account and region">
+
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 5 of 64</span></div>
 <h2>Confirm the AWS account and region</h2>
-<p class="lede">Practical 13 and Practical 21 spend real money in your own account, so confirm <em>which</em> account and <em>which</em> region before you create anything.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">aws sts get-caller-identity
+<p class="lede">Two parts of this build spend real money in your own account. Confirm <em>which</em> account and <em>which</em> region you are about to use before you create anything.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">aws sts get-caller-identity
 aws configure get region</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">{
     "UserId": "AIDAXXXXXXXXXXXXXXXXX",
     "Account": "123456789012",
     "Arn": "arn:aws:iam::123456789012:user/devops-student"
 }
-us-east-1</pre></div><div class="callout danger"><span class="ico">!</span><p><strong>If the ARN contains :root,</strong> stop. The root user can delete the whole account. Configure the IAM user from Practical 8 instead: <code>aws configure</code> with that user's access key.</p></div>
+us-east-1</pre></div><div class="callout danger"><span class="ico">!</span><p><strong>If the ARN contains :root,</strong> stop. The root user can delete the whole account. Run <code>aws configure</code> again with the IAM user's access key before you go any further.</p></div>
 </section>
-<section class="slide section" data-p="Setup" data-title="Know what you are building">
-<div class="kicker"><span class="pill">Practical Setup</span></div>
+<section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Know what you are building">
+
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 6 of 64</span></div>
 <h2>Know what you are building</h2>
 <div class="cols"><div><h3 style="margin-top:0">The pipeline</h3><pre class="out">git push
    |
@@ -363,13 +463,21 @@ k8s/         Kubernetes manifests
 scripts/     preflight, smoke test, wait
 docs/        these guides</pre></div></div><div class="callout tip"><span class="ico">i</span><p><strong>Put your terminal in the project root</strong> Almost every command assumes you are in <code>~/taskflow-devops</code>. If a command says <em>file not found</em>, run <code>cd ~/taskflow-devops</code> and try again.</p></div>
 </section>
-<section class="slide section" data-p="12" data-title="Practical 12 &amp;mdash; Read Terraform like a DevOps engineer">
-<div class="kicker"><span class="pill">Practical 12</span></div>
-<h2>Practical 12 &mdash; Read Terraform like a DevOps engineer</h2>
-<p><strong>Goal:</strong> open a Terraform project you did not write, name its provider, resources, variables and outputs, then run <code>init</code> and <code>plan</code> without creating anything.</p><p><strong>Time:</strong> 20 minutes &middot; <strong>Cost:</strong> zero &middot; <strong>Deliverable:</strong> a plan that says <code>6 to add</code>.</p><div class="callout tip"><span class="ico">i</span><p><strong>The one idea to remember</strong> Infrastructure as Code means the servers, buckets and networks are described in text files that you review like code. The plan is the review.</p></div>
+<section class="slide checkpoint" data-stage="setup" data-stage-label="Set up your machine" data-title="Checkpoint: you are ready to build">
+
+
+<h2>Checkpoint: you are ready to build</h2>
+<ul class="check"><li>The Ubuntu terminal opens, and <code>docker run --rm hello-world</code> finishes with the whale message.</li><li>You are inside <code>~/taskflow-devops</code>.</li><li><code>./scripts/preflight.sh</code> is green from top to bottom.</li><li><code>aws sts get-caller-identity</code> shows your IAM user, not <code>root</code>.</li><li>You can sign in to GitHub and Docker Hub.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>That is the slow part finished.</strong> From here on, every command changes the project or the cloud, and every part ends with something you can screenshot.</p></div>
 </section>
-<section class="slide step" data-p="12" data-title="Open the Terraform folder and list its files">
-<div class="kicker"><span class="pill">Practical 12</span><span class="stepno">Step 1 of 6</span></div>
+<section class="slide section" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Plan before you build">
+<div class="stage-no" aria-hidden="true">01</div>
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span></div>
+<h2>Plan before you build</h2>
+<p class="lede">Terraform lets you describe cloud resources in text files and preview every change before it happens. In this part you read a small project, run <code>init</code> and <code>plan</code>, and explain what would be created without creating anything.</p><p class="chips"><span>About 20 minutes</span><span>No AWS cost</span><span>You finish with a plan you can explain</span></p><div class="callout tip"><span class="ico">i</span><p><strong>The habit worth keeping</strong> Read a plan the way you read a pull request: every line should be something you can justify to someone else.</p></div>
+</section>
+<section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Open the Terraform folder and list its files">
+
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 7 of 64</span></div>
 <h2>Open the Terraform folder and list its files</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/terraform
 ls -1</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">main.tf
@@ -378,20 +486,23 @@ terraform.tfvars.example
 variables.tf
 versions.tf</pre></div><p class="lede">Five files. <code>main.tf</code> describes resources, <code>variables.tf</code> declares inputs, <code>outputs.tf</code> declares results, <code>versions.tf</code> pins the provider, and the example file is a template for your own values.</p>
 </section>
-<section class="slide step" data-p="12" data-title="Read the five files and answer these questions">
-<div class="kicker"><span class="pill">Practical 12</span><span class="stepno">Step 2 of 6</span></div>
+<section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Read the five files and answer these questions">
+
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 8 of 64</span></div>
 <h2>Read the five files and answer these questions</h2>
 <table><thead><tr><th>Question</th><th>Where to look</th><th>Answer</th></tr></thead><tbody><tr><td>Which cloud provider?</td><td><code>versions.tf</code></td><td><code>hashicorp/aws</code>, plus <code>random</code></td></tr><tr><td>Which region?</td><td><code>variables.tf</code></td><td><code>var.aws_region</code>, default <code>us-east-1</code></td></tr><tr><td>Which resources?</td><td><code>main.tf</code></td><td>S3 bucket, versioning, encryption, public-access block, random ID, security group</td></tr><tr><td>What costs money?</td><td><code>main.tf</code></td><td>S3 storage, and EC2 only when <code>enable_ec2 = true</code></td></tr><tr><td>What are the outputs?</td><td><code>outputs.tf</code></td><td>Bucket name, bucket ARN, security group ID, optional EC2 values</td></tr></tbody></table><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd"># read them without leaving the terminal
 less main.tf
 # press q to quit</pre></div><p class="lede">Write the answers in your journal. In the viva you will be asked to point at the provider and at the line that controls the region.</p>
 </section>
-<section class="slide step" data-p="12" data-title="Find your public IP address">
-<div class="kicker"><span class="pill">Practical 12</span><span class="stepno">Step 3 of 6</span></div>
+<section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Find your public IP address">
+
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 9 of 64</span></div>
 <h2>Find your public IP address</h2>
 <p class="lede">The security group will allow SSH only from <em>your</em> address, not from the whole internet. Terraform needs that address with a <code>/32</code> suffix.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">curl -s https://checkip.amazonaws.com</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">49.36.10.20</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Do not use 0.0.0.0/0 for port 22.</strong> That opens SSH to every machine on the internet. Your own address plus <code>/32</code> means exactly one address: yours.</p></div>
 </section>
-<section class="slide step" data-p="12" data-title="Create your own terraform.tfvars">
-<div class="kicker"><span class="pill">Practical 12</span><span class="stepno">Step 4 of 6</span></div>
+<section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Create your own terraform.tfvars">
+
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 10 of 64</span></div>
 <h2>Create your own terraform.tfvars</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/terraform
 cp terraform.tfvars.example terraform.tfvars
@@ -402,11 +513,12 @@ project_name = "taskflow"
 environment  = "dev"
 app_port     = 8000
 
-# Practical 13: leave false - only the bucket and security group are created.
+# Keep this false for now: only the bucket and security group are created.
 enable_ec2 = false</pre></div><div class="callout tip"><span class="ico">i</span><p><strong>This file is git-ignored.</strong> <code>terraform.tfvars</code> holds your personal values and never goes into Git. The <code>.example</code> file is the one you commit.</p></div>
 </section>
-<section class="slide step" data-p="12" data-title="Initialise the provider">
-<div class="kicker"><span class="pill">Practical 12</span><span class="stepno">Step 5 of 6</span></div>
+<section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Initialise the provider">
+
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 11 of 64</span></div>
 <h2>Initialise the provider</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">terraform init</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Initializing the backend...
 
@@ -420,8 +532,9 @@ selections it made above.
 
 Terraform has been successfully initialized!</pre></div><p class="lede"><code>init</code> downloads the provider plugins into <code>.terraform/</code> and writes a lock file. Run it once per project, and again whenever you change providers.</p>
 </section>
-<section class="slide step" data-p="12" data-title="Validate, then plan without creating anything">
-<div class="kicker"><span class="pill">Practical 12</span><span class="stepno">Step 6 of 6</span></div>
+<section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Validate, then plan without creating anything">
+
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 12 of 64</span></div>
 <h2>Validate, then plan without creating anything</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">terraform validate
 terraform plan</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Success! The configuration is valid.
@@ -436,18 +549,21 @@ Terraform will perform the following actions:
 
 Plan: 6 to add, 0 to change, 0 to destroy.</pre></div><div class="callout tip"><span class="ico">i</span><p><strong>Why the plan works before AWS credentials are checked</strong> The provider block skips credential validation, so you can practise <code>plan</code> offline. <code>apply</code> still needs real credentials.</p></div><p class="lede">Read the plan like a reviewer: every <code>+</code> is something that will be created. Six resources, no changes, no deletions.</p>
 </section>
-<section class="slide checkpoint" data-p="12" data-title="Checkpoint 12 &amp;mdash; before you move on">
+<section class="slide checkpoint" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Checkpoint: you can explain the plan">
 
-<h2>Checkpoint 12 &mdash; before you move on</h2>
+
+<h2>Checkpoint: you can explain the plan</h2>
 <ul class="check"><li>You can point at the provider, the six resources and the four outputs.</li><li><code>terraform validate</code> says <strong>Success</strong>.</li><li><code>terraform plan</code> says <strong>6 to add</strong>.</li><li>No AWS resource has been created yet.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>Practice task (10 minutes)</strong> Add an output called <code>bucket_domain_name</code> that returns <code>aws_s3_bucket.artifacts.bucket_domain_name</code>. Run <code>terraform plan</code> and confirm the new output appears in the <em>Changes to Outputs</em> section.</p></div>
 </section>
-<section class="slide section" data-p="13" data-title="Practical 13 &amp;mdash; Terraform on AWS: apply and destroy">
-<div class="kicker"><span class="pill">Practical 13</span></div>
-<h2>Practical 13 &mdash; Terraform on AWS: apply and destroy</h2>
-<p><strong>Goal:</strong> create a versioned, encrypted, private S3 bucket and a restricted security group in your account, inspect them, then destroy everything and prove the cleanup.</p><p><strong>Time:</strong> 40 minutes &middot; <strong>Cost:</strong> cents &middot; <strong>Deliverable:</strong> screenshots plus <code>6 destroyed</code>.</p><div class="callout danger"><span class="ico">!</span><p><strong>Before you type apply</strong> Confirm <code>aws sts get-caller-identity</code> shows your IAM user, your $5 budget alert exists, and <code>enable_ec2 = false</code> in <code>terraform.tfvars</code>.</p></div>
+<section class="slide section" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Create real resources, then give them back">
+<div class="stage-no" aria-hidden="true">02</div>
+<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span></div>
+<h2>Create real resources, then give them back</h2>
+<p class="lede">Now you create the bucket and the security group for real. You will inspect them from the command line, take the screenshots you need, then destroy everything and check that nothing was left behind.</p><p class="chips"><span>About 40 minutes</span><span>A few cents</span><span>You finish with a clean account</span></p><div class="callout danger"><span class="ico">!</span><p><strong>Before you type apply</strong> Check three things: <code>aws sts get-caller-identity</code> shows your IAM user, the $5 budget alert exists, and <code>enable_ec2 = false</code> in <code>terraform.tfvars</code>.</p></div>
 </section>
-<section class="slide step" data-p="13" data-title="Create the six resources">
-<div class="kicker"><span class="pill">Practical 13</span><span class="stepno">Step 1 of 5</span></div>
+<section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Create the six resources">
+
+<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 13 of 64</span></div>
 <h2>Create the six resources</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/terraform
 terraform apply</pre></div><p class="lede">Type <code>yes</code> at the prompt. It takes about 20&ndash;40 seconds.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Do you want to perform these actions?
@@ -471,8 +587,9 @@ bucket_arn        = "arn:aws:s3:::taskflow-dev-artifacts-xxxxxxxx"
 bucket_name       = "taskflow-dev-artifacts-xxxxxxxx"
 security_group_id = "sg-0123456789abcdef0"</pre></div>
 </section>
-<section class="slide step" data-p="13" data-title="Prove the bucket is private, versioned and encrypted">
-<div class="kicker"><span class="pill">Practical 13</span><span class="stepno">Step 2 of 5</span></div>
+<section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Prove the bucket is private, versioned and encrypted">
+
+<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 14 of 64</span></div>
 <h2>Prove the bucket is private, versioned and encrypted</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">BUCKET=$(terraform output -raw bucket_name)
 aws s3api get-bucket-versioning --bucket "$BUCKET"
@@ -500,8 +617,9 @@ aws s3api get-public-access-block --bucket "$BUCKET"</pre></div><div class="bloc
     }
 }</pre></div>
 </section>
-<section class="slide step" data-p="13" data-title="Prove the security group is restricted">
-<div class="kicker"><span class="pill">Practical 13</span><span class="stepno">Step 3 of 5</span></div>
+<section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Prove the security group is restricted">
+
+<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 15 of 64</span></div>
 <h2>Prove the security group is restricted</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">SG=$(terraform output -raw security_group_id)
 aws ec2 describe-security-groups --group-ids "$SG" \
@@ -516,13 +634,15 @@ aws ec2 describe-security-groups --group-ids "$SG" \
 |  8000|  0.0.0.0/0                        |
 +------+-----------------------------------+</pre></div><p class="lede">Port 22 is open to <strong>one</strong> address: yours. Ports 80 and 8000 are public because they serve the web application. That is the intended design.</p>
 </section>
-<section class="slide step" data-p="13" data-title="Capture the console evidence">
-<div class="kicker"><span class="pill">Practical 13</span><span class="stepno">Step 4 of 5</span></div>
+<section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Capture the console evidence">
+
+<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 16 of 64</span></div>
 <h2>Capture the console evidence</h2>
 <p class="lede">The CLI proved it. Now take the screenshot your journal needs. AWS Console &rarr; <strong>S3</strong> &rarr; your <code>taskflow-dev</code> bucket &rarr; <strong>Properties</strong>.</p><table><thead><tr><th>Look for</th><th>Expected value</th></tr></thead><tbody><tr><td>Bucket Versioning</td><td><strong>Enabled</strong></td></tr><tr><td>Default encryption</td><td><strong>SSE-S3</strong> (AES-256)</td></tr><tr><td>Block all public access</td><td><strong>On</strong></td></tr><tr><td>ACLs disabled / Bucket owner enforced</td><td><strong>Enabled</strong></td></tr></tbody></table><div class="callout tip"><span class="ico">i</span><p><strong>One screenshot can cover three marks.</strong> Show the bucket name, versioning and encryption in the same image. Name it <code>13-bucket.png</code> and put it in your evidence folder.</p></div>
 </section>
-<section class="slide step" data-p="13" data-title="Destroy everything and prove it is gone">
-<div class="kicker"><span class="pill">Practical 13</span><span class="stepno">Step 5 of 5</span></div>
+<section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Destroy everything and prove it is gone">
+
+<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 17 of 64</span></div>
 <h2>Destroy everything and prove it is gone</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">terraform destroy</pre></div><p class="lede">Type <code>yes</code>.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">aws_s3_bucket_public_access_block.artifacts: Destruction complete after 1s
 aws_s3_bucket_server_side_encryption_configuration.artifacts: Destruction complete after 1s
@@ -533,18 +653,21 @@ random_id.bucket_suffix: Destruction complete after 0s
 
 Destroy complete! Resources: 6 destroyed.</pre></div><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">aws s3 ls | grep taskflow || echo "Clean: no taskflow bucket"</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Clean: no taskflow bucket</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>If destroy fails on a non-empty bucket,</strong> you uploaded a file. Delete the objects (or add <code>force_destroy = true</code> for the demo) and run <code>terraform destroy</code> again. Never leave it “for later”.</p></div>
 </section>
-<section class="slide checkpoint" data-p="13" data-title="Checkpoint 13 &amp;mdash; before you move on">
+<section class="slide checkpoint" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Checkpoint: the account is clean again">
 
-<h2>Checkpoint 13 &mdash; before you move on</h2>
+
+<h2>Checkpoint: the account is clean again</h2>
 <ul class="check"><li>Console screenshot shows versioning <strong>Enabled</strong> and encryption <strong>SSE-S3</strong>.</li><li>You recorded the bucket name and the security group ID.</li><li><code>terraform destroy</code> says <strong>6 destroyed</strong>.</li><li><code>aws s3 ls</code> shows no <code>taskflow</code> bucket.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>Practice task (10 minutes)</strong> Add a lifecycle rule that expires objects after 30 days, and set <code>force_destroy = true</code> on the bucket. Run <code>terraform plan</code> (expect <strong>7 to add</strong>), apply, then destroy. This is the difference between a demo and something you can leave running.</p></div>
 </section>
-<section class="slide section" data-p="14" data-title="Practical 14 &amp;mdash; Ansible: configure nginx, prove idempotency">
-<div class="kicker"><span class="pill">Practical 14</span></div>
-<h2>Practical 14 &mdash; Ansible: configure nginx, prove idempotency</h2>
-<p><strong>Goal:</strong> run a ready-made playbook that installs nginx and deploys a page, then run it again and prove Ansible changes nothing.</p><p><strong>Time:</strong> 30 minutes &middot; <strong>Where:</strong> your own WSL machine &middot; <strong>Deliverable:</strong> <code>changed=4</code> then <code>changed=0</code>.</p><div class="callout tip"><span class="ico">i</span><p><strong>Terraform creates the server; Ansible configures what is inside it.</strong> <strong>Idempotent</strong> means running it once or ten times leaves the machine in the same state. That is the whole point of configuration management.</p></div>
+<section class="slide section" data-stage="configure" data-stage-label="Part 3 · Configure the server" data-title="Configure the server with Ansible">
+<div class="stage-no" aria-hidden="true">03</div>
+<div class="kicker"><span class="chapter">Part 3 · Configure the server</span></div>
+<h2>Configure the server with Ansible</h2>
+<p class="lede">Terraform made the machine. Ansible decides what lives on it. You will run a small playbook that installs nginx and writes a page from a template, then run it a second time and watch it change nothing.</p><p class="chips"><span>About 30 minutes</span><span>Runs on your machine</span><span>You finish with changed=0</span></p><div class="callout tip"><span class="ico">i</span><p><strong>Why the second run matters</strong> <strong>Idempotent</strong> means the same playbook can run once or twenty times and leave the machine in the same state. That property is what makes configuration management safe.</p></div>
 </section>
-<section class="slide step" data-p="14" data-title="Read the playbook and the inventory">
-<div class="kicker"><span class="pill">Practical 14</span><span class="stepno">Step 1 of 4</span></div>
+<section class="slide step" data-stage="configure" data-stage-label="Part 3 · Configure the server" data-title="Read the playbook and the inventory">
+
+<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 18 of 64</span></div>
 <h2>Read the playbook and the inventory</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/ansible
 cat playbook-webserver.yml
@@ -568,8 +691,9 @@ cat inventory.local.ini</pre></div><div class="block"><div class="block-head"><s
         name: nginx
         state: reloaded</pre></div><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td><code>hosts: webservers</code></td><td>Which machines to configure</td></tr><tr><td><code>become: true</code></td><td>Use <code>sudo</code></td></tr><tr><td><code>apt</code>, <code>template</code>, <code>service</code></td><td>The tasks (modules) that do the work</td></tr><tr><td><code>notify</code> + <code>handlers</code></td><td>Reload nginx only when the page changed</td></tr></tbody></table>
 </section>
-<section class="slide step" data-p="14" data-title="First run: Ansible changes the machine">
-<div class="kicker"><span class="pill">Practical 14</span><span class="stepno">Step 2 of 4</span></div>
+<section class="slide step" data-stage="configure" data-stage-label="Part 3 · Configure the server" data-title="First run: Ansible changes the machine">
+
+<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 19 of 64</span></div>
 <h2>First run: Ansible changes the machine</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">ansible-playbook -i inventory.local.ini \
   playbook-webserver.yml --ask-become-pass</pre></div><p class="lede">Enter your Ubuntu password when prompted.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">PLAY [Configure the TaskFlow web server] ******
@@ -598,8 +722,9 @@ changed: [localhost]
 PLAY RECAP ******
 localhost : ok=7 changed=4 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0</pre></div>
 </section>
-<section class="slide step" data-p="14" data-title="Second run: the same command changes nothing">
-<div class="kicker"><span class="pill">Practical 14</span><span class="stepno">Step 3 of 4</span></div>
+<section class="slide step" data-stage="configure" data-stage-label="Part 3 · Configure the server" data-title="Second run: the same command changes nothing">
+
+<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 20 of 64</span></div>
 <h2>Second run: the same command changes nothing</h2>
 <p class="lede">Run the <strong>exact same command</strong>. Do not edit anything. This is the proof of idempotency.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">ansible-playbook -i inventory.local.ini \
   playbook-webserver.yml --ask-become-pass</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">TASK [Update apt cache (at most once per hour)] ******
@@ -620,8 +745,9 @@ ok: [localhost]
 PLAY RECAP ******
 localhost : ok=6 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0</pre></div><div class="callout good"><span class="ico">✓</span><p><strong>changed=0 is the evidence.</strong> Ansible checked nginx, the template and the service, found them already correct, and did nothing. Screenshot both recap lines side by side.</p></div>
 </section>
-<section class="slide step" data-p="14" data-title="See the page and shut the machine down later">
-<div class="kicker"><span class="pill">Practical 14</span><span class="stepno">Step 4 of 4</span></div>
+<section class="slide step" data-stage="configure" data-stage-label="Part 3 · Configure the server" data-title="See the page and shut the machine down later">
+
+<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 21 of 64</span></div>
 <h2>See the page and shut the machine down later</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">curl -s http://localhost | head -20</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">&lt;!doctype html&gt;
 &lt;html lang="en"&gt;
@@ -632,18 +758,21 @@ localhost : ok=6 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0<
   &lt;h1&gt;TaskFlow &amp;middot; Ansible demo&lt;/h1&gt;
   &lt;p&gt;Host: ip-172-31-24-10 &amp;middot; Ubuntu 22.04 &amp;middot; app 1.0.0&lt;/p&gt;</pre></div><p class="lede">nginx is now serving a page generated from a Jinja2 template. You did not copy the file by hand: Ansible rendered it from variables.</p>
 </section>
-<section class="slide checkpoint" data-p="14" data-title="Checkpoint 14 &amp;mdash; before you move on">
+<section class="slide checkpoint" data-stage="configure" data-stage-label="Part 3 · Configure the server" data-title="Checkpoint: the second run changes nothing">
 
-<h2>Checkpoint 14 &mdash; before you move on</h2>
+
+<h2>Checkpoint: the second run changes nothing</h2>
 <ul class="check"><li>First run shows <code>changed=4</code> (or another non-zero number).</li><li>Second run shows <code>changed=0</code>.</li><li><code>curl http://localhost</code> shows the Ansible-generated page.</li><li>You can explain why a handler only runs when notified.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>Practice task (10 minutes)</strong> Add a task that installs <code>curl</code> and a handler that reloads nginx only when the template changes. Run the playbook twice and capture both <code>PLAY RECAP</code> lines. The solution ends with <code>changed=5</code> then <code>changed=0</code>.</p></div>
 </section>
-<section class="slide section" data-p="15" data-title="Practical 15 &amp;mdash; Docker: build and run the TaskFlow image">
-<div class="kicker"><span class="pill">Practical 15</span></div>
-<h2>Practical 15 &mdash; Docker: build and run the TaskFlow image</h2>
-<p><strong>Goal:</strong> read a multi-stage Dockerfile, build <code>taskflow:1.0.0</code>, run it, and prove it is healthy and non-root.</p><p><strong>Time:</strong> 40 minutes &middot; <strong>Port:</strong> 8000 &middot; <strong>Deliverable:</strong> <code>whoami</code> returns <code>taskflow</code>.</p><div class="callout tip"><span class="ico">i</span><p><strong>One image, everywhere.</strong> The same image runs on your laptop, in CI, on Kubernetes and on EC2. That is why the rest of the course keeps using <code>taskflow:1.0.0</code>.</p></div>
+<section class="slide section" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Package TaskFlow in a container">
+<div class="stage-no" aria-hidden="true">04</div>
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span></div>
+<h2>Package TaskFlow in a container</h2>
+<p class="lede">You will read the Dockerfile, build <code>taskflow:1.0.0</code>, start it, test every endpoint, and check that the process is not running as root.</p><p class="chips"><span>About 40 minutes</span><span>Port 8000</span><span>You finish with a healthy, non-root container</span></p><div class="callout tip"><span class="ico">i</span><p><strong>Build it once, run it everywhere</strong> The image you make here is the same one that goes to Docker Hub, CI, Kubernetes and EC2. Nothing about the application changes on the way.</p></div>
 </section>
-<section class="slide step" data-p="15" data-title="Free port 8000 first">
-<div class="kicker"><span class="pill">Practical 15</span><span class="stepno">Step 1 of 7</span></div>
+<section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Free port 8000 first">
+
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 22 of 64</span></div>
 <h2>Free port 8000 first</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 docker compose down
@@ -652,8 +781,9 @@ docker rm -f taskflow 2&gt;/dev/null || true</pre></div><div class="block"><div 
  ✔ Container taskflow-web-1  Removed
  ✔ Container taskflow-db-1   Removed</pre></div><p class="lede">If nothing was running, these commands print very little. That is fine: the goal is simply that <code>docker ps</code> shows no container holding port 8000.</p><div class="callout warn"><span class="ico">!</span><p><strong>If you skip this, the run fails with port already allocated.</strong> The error looks like <code>Bind for 0.0.0.0:8000 failed: port is already allocated</code>. It is not a Docker bug; something else is using the port.</p></div>
 </section>
-<section class="slide step" data-p="15" data-title="Read the Dockerfile: three ideas in ten lines">
-<div class="kicker"><span class="pill">Practical 15</span><span class="stepno">Step 2 of 7</span></div>
+<section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Read the Dockerfile: three ideas in ten lines">
+
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 23 of 64</span></div>
 <h2>Read the Dockerfile: three ideas in ten lines</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cat app/Dockerfile</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">FROM python:3.12-slim AS builder
 COPY app/requirements.txt .
@@ -669,8 +799,9 @@ USER taskflow
 HEALTHCHECK --interval=30s --timeout=3s CMD python -c "...urlopen('http://127.0.0.1:8000/health')..."
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:create_app()"]</pre></div><table><thead><tr><th>Line</th><th>Why it matters</th></tr></thead><tbody><tr><td><code>AS builder</code> / second <code>FROM</code></td><td>Multi-stage build keeps compilers out of the final image</td></tr><tr><td><code>USER taskflow</code></td><td>Non-root: if the app is exploited, the attacker is not root</td></tr><tr><td><code>HEALTHCHECK</code></td><td>Docker and Kubernetes can tell whether the app is usable</td></tr><tr><td><code>apt-get upgrade -y</code></td><td>Patches OS packages, so Trivy finds fewer CVEs</td></tr></tbody></table>
 </section>
-<section class="slide step" data-p="15" data-title="Build the image">
-<div class="kicker"><span class="pill">Practical 15</span><span class="stepno">Step 3 of 7</span></div>
+<section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Build the image">
+
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 24 of 64</span></div>
 <h2>Build the image</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker build -f app/Dockerfile -t taskflow:1.0.0 .</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">[+] Building 41.2s (16/16) FINISHED
  =&gt; [builder 2/4] COPY app/requirements.txt .
@@ -683,8 +814,9 @@ CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:create_app()"]
 View build details: docker-desktop://dashboard/build/...</pre></div><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker image ls taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">REPOSITORY   TAG       IMAGE ID       CREATED          SIZE
 taskflow     1.0.0     3c9a1e5f2b7d   12 seconds ago   301MB</pre></div>
 </section>
-<section class="slide step" data-p="15" data-title="Run the container and watch it become healthy">
-<div class="kicker"><span class="pill">Practical 15</span><span class="stepno">Step 4 of 7</span></div>
+<section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Run the container and watch it become healthy">
+
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 25 of 64</span></div>
 <h2>Run the container and watch it become healthy</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker run -d --name taskflow -p 8000:8000 taskflow:1.0.0
 docker ps --filter name=taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">9f2c1a7b4e10d8a3f1c7e5b2a9d4c6e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5
@@ -692,8 +824,9 @@ docker ps --filter name=taskflow</pre></div><div class="block"><div class="block
 CONTAINER ID   IMAGE            COMMAND                  STATUS                    PORTS                    NAMES
 9f2c1a7b4e10   taskflow:1.0.0   "gunicorn --bind 0.0…"   Up 12 seconds (healthy)   0.0.0.0:8000-&gt;8000/tcp   taskflow</pre></div><p class="lede">At first the status says <code>(health: starting)</code>. After a few seconds it becomes <code>(healthy)</code>. Run <code>docker ps</code> again if you were quick.</p>
 </section>
-<section class="slide step" data-p="15" data-title="Test every endpoint">
-<div class="kicker"><span class="pill">Practical 15</span><span class="stepno">Step 5 of 7</span></div>
+<section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Test every endpoint">
+
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 26 of 64</span></div>
 <h2>Test every endpoint</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">curl http://localhost:8000/health
 curl http://localhost:8000/ready
@@ -705,15 +838,17 @@ curl http://localhost:8000/api/tasks</pre></div><div class="block"><div class="b
 {"created_at":"2026-12-12T10:55:23.363379","done":false,"id":1,"title":"Learn Docker"}
 {"tasks":[{"created_at":"2026-12-12T10:55:23.363379","done":false,"id":1,"title":"Learn Docker"}]}</pre></div><p class="lede"><code>/health</code> says the process is up. <code>/ready</code> says the database answers. The POST creates a real row, and the GET proves it was stored.</p>
 </section>
-<section class="slide step" data-p="15" data-title="Prove it is not running as root">
-<div class="kicker"><span class="pill">Practical 15</span><span class="stepno">Step 6 of 7</span></div>
+<section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Prove it is not running as root">
+
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 27 of 64</span></div>
 <h2>Prove it is not running as root</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker exec taskflow whoami
 docker inspect --format '{{.Config.User}}' taskflow:1.0.0</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">taskflow
 taskflow</pre></div><div class="callout good"><span class="ico">✓</span><p><strong>This is a marked checkpoint.</strong> Two lines, both <code>taskflow</code>. If you see <code>root</code>, the <code>USER taskflow</code> line is missing or in the wrong stage of the Dockerfile.</p></div>
 </section>
-<section class="slide step" data-p="15" data-title="Read the logs, then stop and remove the container">
-<div class="kicker"><span class="pill">Practical 15</span><span class="stepno">Step 7 of 7</span></div>
+<section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Read the logs, then stop and remove the container">
+
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 28 of 64</span></div>
 <h2>Read the logs, then stop and remove the container</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker logs taskflow
 docker stop taskflow
@@ -726,23 +861,27 @@ docker rm taskflow</pre></div><div class="block"><div class="block-head"><span c
 taskflow
 taskflow</pre></div>
 </section>
-<section class="slide checkpoint" data-p="15" data-title="Checkpoint 15 &amp;mdash; before you move on">
+<section class="slide checkpoint" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Checkpoint: a healthy, non-root container">
 
-<h2>Checkpoint 15 &mdash; before you move on</h2>
+
+<h2>Checkpoint: a healthy, non-root container</h2>
 <ul class="check"><li>Image <code>taskflow:1.0.0</code> exists.</li><li>The container becomes <code>healthy</code>.</li><li><code>/health</code>, <code>/ready</code> and <code>POST /api/tasks</code> work.</li><li><code>whoami</code> inside the container is <code>taskflow</code>, not <code>root</code>.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>Practice task (10 minutes)</strong> Add a <code>GET /api/info</code> endpoint that returns <code>{"name":"TaskFlow","version":"1.0.0"}</code> and one pytest test for it. Rebuild the image and prove it works inside the container. The tested solution returns that exact JSON and the suite grows from 7 to 8 tests.</p></div>
 </section>
-<section class="slide section" data-p="16" data-title="Practical 16 &amp;mdash; Tag, push and pull from Docker Hub">
-<div class="kicker"><span class="pill">Practical 16</span></div>
-<h2>Practical 16 &mdash; Tag, push and pull from Docker Hub</h2>
-<p><strong>Goal:</strong> publish the image so EC2, Kubernetes or a classmate can pull it without your laptop.</p><p><strong>Time:</strong> 25 minutes &middot; <strong>Needs:</strong> Docker Hub login &middot; <strong>Deliverable:</strong> the image visible on hub.docker.com.</p>
+<section class="slide section" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Publish the image">
+<div class="stage-no" aria-hidden="true">05</div>
+<div class="kicker"><span class="chapter">Part 5 · Publish the image</span></div>
+<h2>Publish the image</h2>
+<p class="lede">The image only exists on your laptop so far. You will tag it, push it to Docker Hub, delete the local copy and pull it back, so you know the registry has a complete one.</p><p class="chips"><span>About 25 minutes</span><span>Docker Hub account</span><span>You finish with a public image</span></p>
 </section>
-<section class="slide step" data-p="16" data-title="Create the repository in Docker Hub">
-<div class="kicker"><span class="pill">Practical 16</span><span class="stepno">Step 1 of 4</span></div>
+<section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Create the repository in Docker Hub">
+
+<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 29 of 64</span></div>
 <h2>Create the repository in Docker Hub</h2>
 <p class="lede">In the browser: <strong>hub.docker.com</strong> &rarr; <strong>Create repository</strong> &rarr; name <code>taskflow</code> &rarr; visibility <strong>Public</strong> &rarr; <strong>Create</strong>.</p><table><thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Name</td><td><code>taskflow</code></td><td>Becomes <code>YOUR_USER/taskflow</code></td></tr><tr><td>Visibility</td><td>Public</td><td>Free accounts can pull public images without a login</td></tr><tr><td>Description</td><td>TaskFlow DevOps capstone</td><td>Optional, but makes the page look real</td></tr></tbody></table><div class="callout tip"><span class="ico">i</span><p><strong>Write your username on paper now.</strong> Every later command uses <code>YOUR_DOCKERHUB_USER</code>. If you mistype it, you push to a repository that does not exist and get <code>denied: requested access to the resource is denied</code>.</p></div>
 </section>
-<section class="slide step" data-p="16" data-title="Log in and tag the image">
-<div class="kicker"><span class="pill">Practical 16</span><span class="stepno">Step 2 of 4</span></div>
+<section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Log in and tag the image">
+
+<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 30 of 64</span></div>
 <h2>Log in and tag the image</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker login
 docker tag taskflow:1.0.0 YOUR_DOCKERHUB_USER/taskflow:1.0.0
@@ -752,8 +891,9 @@ REPOSITORY                        TAG       IMAGE ID       CREATED         SIZE
 taskflow                          1.0.0     3c9a1e5f2b7d   5 minutes ago   301MB
 YOUR_DOCKERHUB_USER/taskflow      1.0.0     3c9a1e5f2b7d   5 minutes ago   301MB</pre></div><p class="lede">Two names, <strong>one</strong> image ID. A tag is just a label pointing at the same image.</p>
 </section>
-<section class="slide step" data-p="16" data-title="Push it">
-<div class="kicker"><span class="pill">Practical 16</span><span class="stepno">Step 3 of 4</span></div>
+<section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Push it">
+
+<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 31 of 64</span></div>
 <h2>Push it</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker push YOUR_DOCKERHUB_USER/taskflow:1.0.0</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">The push refers to repository [docker.io/YOUR_DOCKERHUB_USER/taskflow]
 5f70bf18a086: Pushed
@@ -761,8 +901,9 @@ YOUR_DOCKERHUB_USER/taskflow      1.0.0     3c9a1e5f2b7d   5 minutes ago   301MB
 9c265ea9a7f9: Pushed
 1.0.0: digest: sha256:6d0be18a5506cbce5bce2bf4a3a25e4599f93bb3db428fadaefb49a59429da2f size: 856</pre></div><p class="lede">Refresh the Docker Hub page. You should see the tag <code>1.0.0</code> and a compressed size, usually under 120 MB.</p><div class="callout warn"><span class="ico">!</span><p><strong>toomanyrequests?</strong> Free accounts have pull limits. Wait a few minutes, or keep using the local image for the rest of the lab. The push still worked.</p></div>
 </section>
-<section class="slide step" data-p="16" data-title="Delete the local copy and pull it back">
-<div class="kicker"><span class="pill">Practical 16</span><span class="stepno">Step 4 of 4</span></div>
+<section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Delete the local copy and pull it back">
+
+<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 32 of 64</span></div>
 <h2>Delete the local copy and pull it back</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker rmi YOUR_DOCKERHUB_USER/taskflow:1.0.0
 docker pull YOUR_DOCKERHUB_USER/taskflow:1.0.0
@@ -776,26 +917,30 @@ Status: Downloaded newer image for YOUR_DOCKERHUB_USER/taskflow:1.0.0
 
 {"status":"ok","version":"1.0.0"}
 
-taskflow-hub</pre></div><div class="callout good"><span class="ico">✓</span><p><strong>This is the real test.</strong> Deleting the local tag and pulling it back proves the registry has a complete copy. Practical 21 pulls exactly this image onto EC2.</p></div>
+taskflow-hub</pre></div><div class="callout good"><span class="ico">✓</span><p><strong>This is the real test.</strong> Deleting the local tag and pulling it back proves the registry has a complete copy. When you deploy to EC2 later in the build, it pulls exactly this image.</p></div>
 </section>
-<section class="slide checkpoint" data-p="16" data-title="Checkpoint 16 &amp;mdash; before you move on">
+<section class="slide checkpoint" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Checkpoint: the image lives in the registry">
 
-<h2>Checkpoint 16 &mdash; before you move on</h2>
+
+<h2>Checkpoint: the image lives in the registry</h2>
 <ul class="check"><li>Docker Hub shows <code>YOUR_USER/taskflow:1.0.0</code>.</li><li><code>docker pull</code> works after deleting the local tag.</li><li>You can explain the difference between an image and a container.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>Practice task (5 minutes)</strong> Add a <code>latest</code> tag as well, push both, then explain why production should deploy the version tag instead of <code>latest</code>.</p></div>
 </section>
-<section class="slide section" data-p="17" data-title="Practical 17 &amp;mdash; Docker Compose: web + PostgreSQL (milestone)">
-<div class="kicker"><span class="pill">Practical 17</span></div>
-<h2>Practical 17 &mdash; Docker Compose: web + PostgreSQL (milestone)</h2>
-<p><strong>Goal:</strong> run the complete mini-project &mdash; web application plus a real PostgreSQL database &mdash; with one command, and prove the data survives a restart.</p><p><strong>Time:</strong> 35 minutes &middot; <strong>Deliverable:</strong> both containers healthy and the task still there after <code>restart web</code>.</p>
+<section class="slide section" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Run the whole stack with Compose">
+<div class="stage-no" aria-hidden="true">06</div>
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span></div>
+<h2>Run the whole stack with Compose</h2>
+<p class="lede">This is the first time the whole application runs: the web process and a real PostgreSQL database, started with one command. Then you restart the web container and check the task is still there.</p><p class="chips"><span>About 35 minutes</span><span>Local only</span><span>You finish with a working app and database</span></p>
 </section>
-<section class="slide step" data-p="17" data-title="Read the Compose file">
-<div class="kicker"><span class="pill">Practical 17</span><span class="stepno">Step 1 of 6</span></div>
+<section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Read the Compose file">
+
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 33 of 64</span></div>
 <h2>Read the Compose file</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 cat compose.yaml</pre></div><table><thead><tr><th>Service</th><th>Image</th><th>Port</th><th>Why</th></tr></thead><tbody><tr><td><code>web</code></td><td>built from <code>app/Dockerfile</code></td><td>8000</td><td>The Flask app</td></tr><tr><td><code>db</code></td><td><code>postgres:16-alpine</code></td><td>internal 5432</td><td>Stores tasks</td></tr><tr><td><code>adminer</code> <span class="dim">(profile tools)</span></td><td><code>adminer:4</code></td><td>8080</td><td>Database UI, off by default</td></tr></tbody></table><p class="lede">Find three details: <code>depends_on: condition: service_healthy</code>, the named volume <code>taskflow-db</code>, and the healthchecks. Those three make the stack start in the right order and survive restarts.</p>
 </section>
-<section class="slide step" data-p="17" data-title="Create your local .env">
-<div class="kicker"><span class="pill">Practical 17</span><span class="stepno">Step 2 of 6</span></div>
+<section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Create your local .env">
+
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 34 of 64</span></div>
 <h2>Create your local .env</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cp .env.example .env</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">POSTGRES_DB=taskflow
 POSTGRES_USER=taskflow
@@ -803,8 +948,9 @@ POSTGRES_PASSWORD=taskflow_dev_password
 APP_VERSION=1.0.0
 SECRET_KEY=local-dev-only</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Never commit .env.</strong> It is already in <code>.gitignore</code>. In production these values come from a secret manager, not from a file in Git.</p></div>
 </section>
-<section class="slide step" data-p="17" data-title="Start the stack and check the health">
-<div class="kicker"><span class="pill">Practical 17</span><span class="stepno">Step 3 of 6</span></div>
+<section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Start the stack and check the health">
+
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 35 of 64</span></div>
 <h2>Start the stack and check the health</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker compose up -d --build
 docker compose ps</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">[+] Building 38.4s (16/16) FINISHED
@@ -817,8 +963,9 @@ NAME             IMAGE               SERVICE   STATUS                    PORTS
 taskflow-db-1    postgres:16-alpine  db        Up 22 seconds (healthy)   5432/tcp
 taskflow-web-1   taskflow:1.0.0      web       Up 16 seconds (healthy)   0.0.0.0:8000-&gt;8000/tcp</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>The first start takes 30&amp;ndash;60 seconds.</strong> <code>db</code> must pass its healthcheck before <code>web</code> starts. If <code>web</code> says <code>health: starting</code>, wait and run <code>docker compose ps</code> again.</p></div>
 </section>
-<section class="slide step" data-p="17" data-title="Run the end-to-end smoke test">
-<div class="kicker"><span class="pill">Practical 17</span><span class="stepno">Step 4 of 6</span></div>
+<section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Run the end-to-end smoke test">
+
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 36 of 64</span></div>
 <h2>Run the end-to-end smoke test</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">./scripts/smoke-test.sh http://localhost:8000</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Smoke testing http://localhost:8000
 PASS  GET /health -&gt; {"status":"ok","version":"1.0.0"}
@@ -828,8 +975,9 @@ PASS  GET /api/tasks contains the new task
 PASS  GET /metrics exposes counters
 All checks passed for http://localhost:8000</pre></div><p class="lede">Five checks, five PASS. This one script is what you run after every deployment, on Compose, on Kubernetes and on EC2.</p>
 </section>
-<section class="slide step" data-p="17" data-title="Prove PostgreSQL is really storing the data">
-<div class="kicker"><span class="pill">Practical 17</span><span class="stepno">Step 5 of 6</span></div>
+<section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Prove PostgreSQL is really storing the data">
+
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 37 of 64</span></div>
 <h2>Prove PostgreSQL is really storing the data</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker compose exec db psql -U taskflow -d taskflow \
   -c "SELECT id, title, done FROM tasks;"</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out"> id |      title      | done
@@ -839,29 +987,34 @@ All checks passed for http://localhost:8000</pre></div><p class="lede">Five chec
 sleep 5
 curl -s http://localhost:8000/api/tasks</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">{"tasks":[{"created_at":"...","done":false,"id":1,"title":"smoke test task"}]}</pre></div><div class="callout good"><span class="ico">✓</span><p><strong>This is the milestone.</strong> The app is stateless; the database owns the data. Restarting or replacing the web container does not lose a single task.</p></div>
 </section>
-<section class="slide step" data-p="17" data-title="Optional: open Adminer, then stop the stack">
-<div class="kicker"><span class="pill">Practical 17</span><span class="stepno">Step 6 of 6</span></div>
+<section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Optional: open Adminer, then stop the stack">
+
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 38 of 64</span></div>
 <h2>Optional: open Adminer, then stop the stack</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker compose --profile tools up -d adminer</pre></div><p class="lede">Open <code>http://localhost:8080</code>. System <code>PostgreSQL</code>, Server <code>db</code>, Username <code>taskflow</code>, Password <code>taskflow_dev_password</code>, Database <code>taskflow</code>. You should see the <code>tasks</code> table.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker compose down          # stop, keep the data
 docker compose down -v       # stop and DELETE the database</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Know which one you are typing.</strong> <code>down</code> keeps the named volume. <code>down -v</code> deletes it, which is what you want only when you are resetting the lab.</p></div>
 </section>
-<section class="slide checkpoint" data-p="17" data-title="Checkpoint 17 &amp;mdash; before you move on">
+<section class="slide checkpoint" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Checkpoint: the app and the database work together">
 
-<h2>Checkpoint 17 &mdash; before you move on</h2>
-<ul class="check"><li><code>docker compose ps</code> shows <code>db</code> and <code>web</code> healthy.</li><li>The smoke test passes all five checks.</li><li><code>psql</code> shows the task created through the API.</li><li>Restarting <code>web</code> does not lose data.</li><li>You can explain the named volume and <code>depends_on: service_healthy</code>.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>Session 1 is done.</strong> Screenshot the TaskFlow page with at least one task, plus <code>docker compose ps</code> with both containers healthy. That is the main outcome of the first four hours.</p></div>
+
+<h2>Checkpoint: the app and the database work together</h2>
+<ul class="check"><li><code>docker compose ps</code> shows <code>db</code> and <code>web</code> healthy.</li><li>The smoke test passes all five checks.</li><li><code>psql</code> shows the task created through the API.</li><li>Restarting <code>web</code> does not lose data.</li><li>You can explain the named volume and <code>depends_on: service_healthy</code>.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>That is the first half of the build.</strong> Screenshot the TaskFlow page with at least one task, plus <code>docker compose ps</code> with both containers healthy. Everything after this point is automation and delivery.</p></div>
 </section>
-<section class="slide section" data-p="18" data-title="Practical 18 &amp;mdash; GitHub Actions: first pipeline, break it, fix it">
-<div class="kicker"><span class="pill">Practical 18</span></div>
-<h2>Practical 18 &mdash; GitHub Actions: first pipeline, break it, fix it</h2>
-<p><strong>Goal:</strong> push the project to GitHub, watch CI run lint + tests + Docker build, break a test on purpose, see the red X, then fix it and get green.</p><p><strong>Time:</strong> 50 minutes &middot; <strong>Deliverable:</strong> a red run and a green run, screenshotted.</p><div class="callout tip"><span class="ico">i</span><p><strong>CI means a fresh machine tests your code.</strong> If it passes there, you have evidence the code works outside your laptop. That is why the green badge matters.</p></div>
+<section class="slide section" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Make the tests run on every push">
+<div class="stage-no" aria-hidden="true">07</div>
+<div class="kicker"><span class="chapter">Part 7 · Automate the build</span></div>
+<h2>Make the tests run on every push</h2>
+<p class="lede">You will push the project to GitHub and let a fresh machine run the lint, the tests and a Docker build. Then you break one test on purpose, watch the run go red, and fix it.</p><p class="chips"><span>About 50 minutes</span><span>GitHub account</span><span>You finish with a red run and a green run</span></p><div class="callout tip"><span class="ico">i</span><p><strong>Why a green tick is worth something</strong> CI runs on a machine that has never seen your laptop. If the tests pass there, you have evidence the code works for someone else too.</p></div>
 </section>
-<section class="slide step" data-p="18" data-title="Create the GitHub repository">
-<div class="kicker"><span class="pill">Practical 18</span><span class="stepno">Step 1 of 5</span></div>
+<section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Create the GitHub repository">
+
+<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 39 of 64</span></div>
 <h2>Create the GitHub repository</h2>
 <p class="lede">In the browser: <strong>github.com/new</strong> &rarr; name <code>taskflow-devops</code> &rarr; Public or Private &rarr; <strong>do not</strong> add a README, <code>.gitignore</code> or licence &rarr; <strong>Create repository</strong>.</p><table><thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Repository name</td><td><code>taskflow-devops</code></td><td>Matches the folder name</td></tr><tr><td>Initialise with README</td><td><strong>No</strong></td><td>The project already has one; a second causes a merge conflict</td></tr><tr><td>Add .gitignore</td><td><strong>No</strong></td><td>The project already has one</td></tr><tr><td>Visibility</td><td>Public or Private</td><td>Private needs the token to have <code>repo</code> scope</td></tr></tbody></table>
 </section>
-<section class="slide step" data-p="18" data-title="Connect and push your local repository">
-<div class="kicker"><span class="pill">Practical 18</span><span class="stepno">Step 2 of 5</span></div>
+<section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Connect and push your local repository">
+
+<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 40 of 64</span></div>
 <h2>Connect and push your local repository</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 git remote add origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
@@ -875,8 +1028,9 @@ To https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
  * [new branch]      main -&gt; main
 branch 'main' set up to track 'origin/main'.</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>GitHub no longer accepts your account password.</strong> Create a Personal Access Token: Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Tokens (classic) &rarr; Generate new token. Scope <code>repo</code>, expiry 7 days. Paste the token as the password. Never put it in a file.</p></div>
 </section>
-<section class="slide step" data-p="18" data-title="Watch the pipeline run">
-<div class="kicker"><span class="pill">Practical 18</span><span class="stepno">Step 3 of 5</span></div>
+<section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Watch the pipeline run">
+
+<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 41 of 64</span></div>
 <h2>Watch the pipeline run</h2>
 <p class="lede">In the browser: your repository &rarr; <strong>Actions</strong> tab &rarr; the latest <strong>CI</strong> run.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">CI  #1  feat: initial commit
 
@@ -884,8 +1038,9 @@ Lint and test (Python 3.11)   ✓  1m 12s
 Lint and test (Python 3.12)   ✓  1m 18s
 Build image and smoke test    ✓  1m 41s</pre></div><p class="lede">Open the <code>docker-build</code> log and find the step that curls <code>/health</code> and posts a task. That is a real container being tested, not a mock.</p>
 </section>
-<section class="slide step" data-p="18" data-title="Break the build on purpose">
-<div class="kicker"><span class="pill">Practical 18</span><span class="stepno">Step 4 of 5</span></div>
+<section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Break the build on purpose">
+
+<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 42 of 64</span></div>
 <h2>Break the build on purpose</h2>
 <p class="lede">Open <code>app/tests/test_app.py</code> and change one assertion from <code>"version": "test"</code> to <code>"version": "BROKEN"</code>.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">git add app/tests/test_app.py
 git commit -m "test: deliberately break the health assertion"
@@ -894,8 +1049,9 @@ git push</pre></div><div class="block"><div class="block-head"><span class="tag 
 To https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
    1a2b3c4..4b7e2c1  main -&gt; main</pre></div><p class="lede">Wait about a minute, then open Actions. The <code>lint-and-test</code> job turns <strong>red</strong>. Read the failure: pytest shows the expected and the actual dictionary.</p>
 </section>
-<section class="slide step" data-p="18" data-title="Fix it and get back to green">
-<div class="kicker"><span class="pill">Practical 18</span><span class="stepno">Step 5 of 5</span></div>
+<section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Fix it and get back to green">
+
+<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 43 of 64</span></div>
 <h2>Fix it and get back to green</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">git add app/tests/test_app.py
 git commit -m "test: restore the health assertion"
@@ -908,18 +1064,21 @@ Lint and test (Python 3.11)   ✓
 Lint and test (Python 3.12)   ✓
 Build image and smoke test    ✓</pre></div>
 </section>
-<section class="slide checkpoint" data-p="18" data-title="Checkpoint 18 &amp;mdash; before you move on">
+<section class="slide checkpoint" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Checkpoint: red, then green">
 
-<h2>Checkpoint 18 &mdash; before you move on</h2>
+
+<h2>Checkpoint: red, then green</h2>
 <ul class="check"><li>The repository exists and contains <code>.github/workflows/ci.yml</code>.</li><li>A green CI run with both Python versions and the Docker build.</li><li>A red run caused by your deliberate test change.</li><li>A final green run after the fix.</li><li>You can explain what a runner, job, step and trigger are.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>Practice task (15 minutes)</strong> Add a step that uploads the pytest output as an artifact, and add pip caching if it is missing. Push and download the artifact from the Actions run.</p></div>
 </section>
-<section class="slide section" data-p="19" data-title="Practical 19 &amp;mdash; DevSecOps: Trivy + Gitleaks">
-<div class="kicker"><span class="pill">Practical 19</span></div>
-<h2>Practical 19 &mdash; DevSecOps: Trivy + Gitleaks</h2>
-<p><strong>Goal:</strong> find vulnerabilities in the image, find a leaked secret in a scratch file, fix both, and read the security workflow that runs on every push.</p><p><strong>Time:</strong> 30 minutes &middot; <strong>Deliverable:</strong> a Trivy report and one caught fake key.</p><div class="callout tip"><span class="ico">i</span><p><strong>Shift left.</strong> Security checks run early, automatically, on every change &mdash; not in a yearly audit.</p></div>
+<section class="slide section" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Look for secrets and known vulnerabilities">
+<div class="stage-no" aria-hidden="true">08</div>
+<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span></div>
+<h2>Look for secrets and known vulnerabilities</h2>
+<p class="lede">Two scanners, two different questions. Trivy asks whether the image contains known vulnerable packages. Gitleaks asks whether a password or key was ever written into the repository.</p><p class="chips"><span>About 30 minutes</span><span>No cloud cost</span><span>You finish with two scan reports</span></p><div class="callout tip"><span class="ico">i</span><p><strong>Do it on every push</strong> Security checks are useful when they run early and automatically, not once a year before an audit.</p></div>
 </section>
-<section class="slide step" data-p="19" data-title="Scan the image with Trivy">
-<div class="kicker"><span class="pill">Practical 19</span><span class="stepno">Step 1 of 5</span></div>
+<section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Scan the image with Trivy">
+
+<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 44 of 64</span></div>
 <h2>Scan the image with Trivy</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 trivy image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">2026-12-12T10:58:00Z  INFO  Vulnerability scanning is enabled
@@ -932,15 +1091,17 @@ Total: 0 (HIGH: 0, CRITICAL: 0)
 
 2026-12-12T10:58:02Z  INFO  Table result includes only package scan results.</pre></div><p class="lede">The Dockerfile already runs <code>apt-get upgrade -y</code>, so the expected result is <strong>0 HIGH, 0 CRITICAL</strong>. If you see findings, rebuild after <code>docker pull python:3.12-slim</code>.</p>
 </section>
-<section class="slide step" data-p="19" data-title="No Trivy installed? Run it from a container">
-<div class="kicker"><span class="pill">Practical 19</span><span class="stepno">Step 2 of 5</span></div>
+<section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="No Trivy installed? Run it from a container">
+
+<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 45 of 64</span></div>
 <h2>No Trivy installed? Run it from a container</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
   -v trivy-cache:/root/.cache/trivy aquasec/trivy:latest \
   image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0</pre></div><p class="lede">The Docker socket lets Trivy inspect local images. The named cache volume stops it from downloading the ~50 MB vulnerability database on every run.</p><div class="callout tip"><span class="ico">i</span><p><strong>Record one row in your journal.</strong> Library, CVE, severity, installed version, fixed version. In this image there are no HIGH/CRITICAL rows, so write <em>none found</em> and attach the table.</p></div>
 </section>
-<section class="slide step" data-p="19" data-title="Plant a fake secret and catch it with Gitleaks">
-<div class="kicker"><span class="pill">Practical 19</span><span class="stepno">Step 3 of 5</span></div>
+<section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Plant a fake secret and catch it with Gitleaks">
+
+<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 46 of 64</span></div>
 <h2>Plant a fake secret and catch it with Gitleaks</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">mkdir -p /tmp/leak-demo &amp;&amp; cd /tmp/leak-demo
 cat &gt; app.env &lt;&lt;'EOF'
@@ -957,8 +1118,9 @@ Line:        1
 
 leaks found: 1</pre></div><div class="callout good"><span class="ico">✓</span><p><strong>Exit code 1 is correct here.</strong> The scanner found something. The key is fake, but it has the shape of a real one, which is exactly what the rule detects.</p></div>
 </section>
-<section class="slide step" data-p="19" data-title="Delete the fake key and scan the real repository">
-<div class="kicker"><span class="pill">Practical 19</span><span class="stepno">Step 4 of 5</span></div>
+<section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Delete the fake key and scan the real repository">
+
+<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 47 of 64</span></div>
 <h2>Delete the fake key and scan the real repository</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd /tmp &amp;&amp; rm -rf leak-demo
 cd ~/taskflow-devops
@@ -972,8 +1134,9 @@ Finding:     none
 
 no leaks found</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>If you ever find a real secret,</strong> deleting the file is not enough &mdash; it stays in Git history. Revoke the key immediately, then rotate the credential or rewrite history. The lab uses fake values only.</p></div>
 </section>
-<section class="slide step" data-p="19" data-title="Read the security workflow">
-<div class="kicker"><span class="pill">Practical 19</span><span class="stepno">Step 5 of 5</span></div>
+<section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Read the security workflow">
+
+<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 48 of 64</span></div>
 <h2>Read the security workflow</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cat .github/workflows/security.yml</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">name: DevSecOps
 
@@ -988,18 +1151,21 @@ jobs:
   image-scan:       # Trivy image
     ...</pre></div><p class="lede">Three jobs: <code>secret-scan</code>, <code>filesystem-scan</code> and <code>image-scan</code>. Open <strong>Actions &rarr; DevSecOps</strong> on GitHub and read the tables. The workflow starts with <code>exit-code: "0"</code> so you see the report without a red build.</p>
 </section>
-<section class="slide checkpoint" data-p="19" data-title="Checkpoint 19 &amp;mdash; before you move on">
+<section class="slide checkpoint" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Checkpoint: the scans are recorded">
 
-<h2>Checkpoint 19 &mdash; before you move on</h2>
+
+<h2>Checkpoint: the scans are recorded</h2>
 <ul class="check"><li>Trivy report recorded (library, CVE, severity).</li><li>Gitleaks found the fake secret and you can name the rule (<code>generic-api-key</code>).</li><li>Gitleaks finds nothing in the real repository.</li><li>You can explain why deleting a leaked file is not enough.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>Practice task (10 minutes)</strong> Change the Trivy step to fail the build on CRITICAL findings (<code>exit-code: "1"</code>), and add a Gitleaks pre-commit hook. Test the hook with the fake key, then remove it.</p></div>
 </section>
-<section class="slide section" data-p="20" data-title="Practical 20 &amp;mdash; Kubernetes on minikube">
-<div class="kicker"><span class="pill">Practical 20</span></div>
-<h2>Practical 20 &mdash; Kubernetes on minikube</h2>
-<p><strong>Goal:</strong> run TaskFlow with a Pod, a Deployment (2 replicas), a Service, a ConfigMap, a Secret and PostgreSQL, then inspect each object with <code>kubectl</code>.</p><p><strong>Time:</strong> 60 minutes &middot; <strong>Needs:</strong> 4 GB free RAM &middot; <strong>Deliverable:</strong> 2 web replicas Running and a self-healed Pod.</p><div class="callout tip"><span class="ico">i</span><p><strong>Declare the desired state.</strong> You write <code>replicas: 2</code>; the cluster keeps working until two Pods exist. A Deployment replaces dead Pods; a Service gives them one stable address.</p></div>
+<section class="slide section" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Run the same container on Kubernetes">
+<div class="stage-no" aria-hidden="true">09</div>
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span></div>
+<h2>Run the same container on Kubernetes</h2>
+<p class="lede">Same image, different runtime. You will start a small cluster, load the image into it, apply the manifests, and watch Kubernetes keep two copies of the app alive even when you delete one.</p><p class="chips"><span>About 60 minutes</span><span>4 GB free RAM</span><span>You finish with two Pods and a Service</span></p><div class="callout tip"><span class="ico">i</span><p><strong>Describe what you want, not what to do</strong> You write <code>replicas: 2</code> and the cluster works until two Pods are running. A Deployment replaces dead Pods; a Service gives them one stable address.</p></div>
 </section>
-<section class="slide step" data-p="20" data-title="Start the cluster">
-<div class="kicker"><span class="pill">Practical 20</span><span class="stepno">Step 1 of 7</span></div>
+<section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Start the cluster">
+
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 49 of 64</span></div>
 <h2>Start the cluster</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">minikube start --driver=docker --cpus=2 --memory=3500
 kubectl get nodes</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">😄  minikube v1.37.0 on Ubuntu 22.04 (docker/amd64)
@@ -1011,14 +1177,16 @@ kubectl get nodes</pre></div><div class="block"><div class="block-head"><span cl
 NAME       STATUS   ROLES           AGE   VERSION
 minikube   Ready    control-plane   41s   v1.34.1</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>minikube start hangs or the node never becomes Ready?</strong> Docker Desktop needs about 4 GB. Increase memory in Settings &rarr; Resources, restart Docker, then <code>minikube delete</code> and start again.</p></div>
 </section>
-<section class="slide step" data-p="20" data-title="Load your local image into minikube">
-<div class="kicker"><span class="pill">Practical 20</span><span class="stepno">Step 2 of 7</span></div>
+<section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Load your local image into minikube">
+
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 50 of 64</span></div>
 <h2>Load your local image into minikube</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">minikube image load taskflow:1.0.0
 minikube image ls | grep taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">docker.io/library/taskflow:1.0.0</pre></div><p class="lede">minikube has its own image store, separate from Docker Desktop. Loading the image here is what prevents <code>ImagePullBackOff</code> later.</p><div class="callout tip"><span class="ico">i</span><p><strong>The name must match kustomization.yaml.</strong> It rewrites the Deployment image, and its default is <code>taskflow:1.0.0</code> &mdash; the name you just loaded. If you change <code>newName</code> to your Docker Hub user, load that name instead.</p></div>
 </section>
-<section class="slide step" data-p="20" data-title="Apply the manifests">
-<div class="kicker"><span class="pill">Practical 20</span><span class="stepno">Step 3 of 7</span></div>
+<section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Apply the manifests">
+
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 51 of 64</span></div>
 <h2>Apply the manifests</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 kubectl apply -k k8s/</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">namespace/taskflow created
@@ -1031,8 +1199,9 @@ deployment.apps/taskflow-web created
 service/taskflow-web created
 pod/taskflow-pod created</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Use -k, not -f.</strong> <code>kubectl apply -f k8s/</code> fails because the folder contains a <code>kustomization.yaml</code>. <code>-k</code> means <em>kustomize this directory</em>.</p></div>
 </section>
-<section class="slide step" data-p="20" data-title="Wait for the rollout and inspect the objects">
-<div class="kicker"><span class="pill">Practical 20</span><span class="stepno">Step 4 of 7</span></div>
+<section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Wait for the rollout and inspect the objects">
+
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 52 of 64</span></div>
 <h2>Wait for the rollout and inspect the objects</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">kubectl get all -n taskflow
 kubectl rollout status deployment/taskflow-web -n taskflow --timeout=180s
@@ -1050,15 +1219,17 @@ service/taskflow-web   NodePort   10.110.4.82     80:30080/TCP   64s
 deployment.apps/taskflow-web successfully rolled out
 pod/taskflow-db-6b8f9c7d4-2xk9p condition met</pre></div>
 </section>
-<section class="slide step" data-p="20" data-title="Look inside the objects">
-<div class="kicker"><span class="pill">Practical 20</span><span class="stepno">Step 5 of 7</span></div>
+<section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Look inside the objects">
+
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 53 of 64</span></div>
 <h2>Look inside the objects</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">kubectl describe deployment taskflow-web -n taskflow
 kubectl describe pod taskflow-pod -n taskflow
 kubectl logs -n taskflow deployment/taskflow-web --tail=20</pre></div><table><thead><tr><th>Object</th><th>What to point at</th></tr></thead><tbody><tr><td>Deployment</td><td><code>Replicas: 2 desired | 2 updated | 2 total | 2 available</code></td></tr><tr><td>ConfigMap</td><td><code>DB_HOST=taskflow-db</code>, <code>APP_VERSION=1.0.0</code></td></tr><tr><td>Secret</td><td><code>DB_PASSWORD</code>, <code>SECRET_KEY</code> (values hidden)</td></tr><tr><td>Service</td><td><code>Type: NodePort</code>, <code>Port: 80/TCP</code>, <code>NodePort: 30080</code></td></tr><tr><td>Pod</td><td>Labels, image, readiness probe</td></tr></tbody></table>
 </section>
-<section class="slide step" data-p="20" data-title="Open TaskFlow and prove the data is in PostgreSQL">
-<div class="kicker"><span class="pill">Practical 20</span><span class="stepno">Step 6 of 7</span></div>
+<section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Open TaskFlow and prove the data is in PostgreSQL">
+
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 54 of 64</span></div>
 <h2>Open TaskFlow and prove the data is in PostgreSQL</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">kubectl port-forward -n taskflow svc/taskflow-web 8081:80</pre></div><p class="lede">Leave this terminal running. Open <code>http://localhost:8081</code>, add a task, then use a second terminal for the database query.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">kubectl exec -n taskflow deploy/taskflow-db -- \
   psql -U taskflow -d taskflow -c "SELECT id, title FROM tasks;"</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out"> id |     title
@@ -1066,8 +1237,9 @@ kubectl logs -n taskflow deployment/taskflow-web --tail=20</pre></div><table><th
   1 | From Kubernetes
 (1 row)</pre></div>
 </section>
-<section class="slide step" data-p="20" data-title="Prove self-healing, then clean up">
-<div class="kicker"><span class="pill">Practical 20</span><span class="stepno">Step 7 of 7</span></div>
+<section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Prove self-healing, then clean up">
+
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 55 of 64</span></div>
 <h2>Prove self-healing, then clean up</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">kubectl delete pod -n taskflow -l app.kubernetes.io/name=taskflow-web
 kubectl get pods -n taskflow -w</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">pod "taskflow-web-7d9c5f8b6-4m2nq" deleted
@@ -1083,18 +1255,21 @@ secret "taskflow-secret" deleted
 🛑  Powering off "minikube" ...
 ✅  Done.</pre></div>
 </section>
-<section class="slide checkpoint" data-p="20" data-title="Checkpoint 20 &amp;mdash; before you move on">
+<section class="slide checkpoint" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Checkpoint: two Pods and one Service">
 
-<h2>Checkpoint 20 &mdash; before you move on</h2>
+
+<h2>Checkpoint: two Pods and one Service</h2>
 <ul class="check"><li><code>kubectl get nodes</code> shows <code>Ready</code>.</li><li>Two web replicas and one database Pod are Running.</li><li>The ConfigMap and Secret exist and are used by the Pods.</li><li>The NodePort Service is reachable through <code>port-forward</code>.</li><li>Deleting a web Pod creates a replacement.</li><li>You can explain Pod vs Deployment vs Service.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>Practice task (15 minutes)</strong> Add CPU/memory requests and limits to the web container, add a HorizontalPodAutoscaler (min 2, max 5, CPU 70%), and validate it with <code>kubectl apply --dry-run=client -f hpa.yaml</code>.</p></div>
 </section>
-<section class="slide section" data-p="21" data-title="Practical 21 &amp;mdash; Deploy the container on AWS EC2">
-<div class="kicker"><span class="pill">Practical 21</span></div>
-<h2>Practical 21 &mdash; Deploy the container on AWS EC2</h2>
-<p><strong>Goal:</strong> run your image on a real EC2 instance and open TaskFlow from the public IP, then destroy everything. You do it the automated way, then optionally by hand.</p><p><strong>Time:</strong> 50 minutes &middot; <strong>Cost:</strong> about one cent &middot; <strong>Deliverable:</strong> the URL in the browser and <code>7 destroyed</code>.</p><div class="callout danger"><span class="ico">!</span><p><strong>Two tracks, same result.</strong> <strong>Track A</strong> (Terraform + cloud-init) is the tested path and what real teams do. <strong>Track B</strong> (console + SSH) is optional and shows what the automation replaced. Do Track A first.</p></div>
+<section class="slide section" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Put it on the internet, then switch it off">
+<div class="stage-no" aria-hidden="true">10</div>
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span></div>
+<h2>Put it on the internet, then switch it off</h2>
+<p class="lede">Last part. You will point Terraform at the image you published, let cloud-init start it on a real EC2 instance, open the URL, and then destroy the instance before you close the laptop.</p><p class="chips"><span>About 50 minutes</span><span>About one cent</span><span>You finish with a live URL and an empty account</span></p><div class="callout danger"><span class="ico">!</span><p><strong>Do not skip the destroy</strong> A t3.micro left running costs money and marks. The last slide of this part is <code>terraform destroy</code>, not <code>apply</code>.</p></div>
 </section>
-<section class="slide step" data-p="21" data-title="Confirm the account and region one more time">
-<div class="kicker"><span class="pill">Practical 21</span><span class="stepno">Step 1 of 8</span></div>
+<section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Confirm the account and region one more time">
+
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 56 of 64</span></div>
 <h2>Confirm the account and region one more time</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">aws sts get-caller-identity
 aws configure get region</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">{
@@ -1104,17 +1279,19 @@ aws configure get region</pre></div><div class="block"><div class="block-head"><
 }
 us-east-1</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Your CLI region and your Terraform region must match.</strong> Terraform uses <code>aws_region</code> from <code>terraform.tfvars</code>; the AWS CLI uses its own configured region. If they differ, <code>aws s3 ls</code> looks in the wrong place and you think the bucket vanished.</p></div>
 </section>
-<section class="slide step" data-p="21" data-title="Point Terraform at your image">
-<div class="kicker"><span class="pill">Practical 21</span><span class="stepno">Step 2 of 8</span></div>
+<section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Point Terraform at your image">
+
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 57 of 64</span></div>
 <h2>Point Terraform at your image</h2>
 <p class="lede">Open <code>terraform/terraform.tfvars</code> and change three lines. Leave <code>ami_id</code> empty: Terraform looks up the latest Ubuntu 22.04 AMI for your region automatically.</p><div class="block"><div class="block-head"><span class="tag see">terraform.tfvars</span></div><pre class="out">enable_ec2 = true
-app_image  = "YOUR_DOCKERHUB_USER/taskflow:1.0.0"   # from Practical 16
+app_image  = "YOUR_DOCKERHUB_USER/taskflow:1.0.0"   # the image you pushed earlier
 key_name   = ""                                      # empty = no SSH, URL still works
 ami_id     = ""                                      # empty = auto-select Ubuntu 22.04
 enable_ssm = false                                   # true adds an IAM role (needs IAM write)</pre></div><div class="callout tip"><span class="ico">i</span><p><strong>Why key_name can stay empty.</strong> cloud-init installs Docker and starts the container without any login. You only need a key pair to SSH in and look around. Track B shows that.</p></div>
 </section>
-<section class="slide step" data-p="21" data-title="Plan: expect seven resources">
-<div class="kicker"><span class="pill">Practical 21</span><span class="stepno">Step 3 of 8</span></div>
+<section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Plan: expect seven resources">
+
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 58 of 64</span></div>
 <h2>Plan: expect seven resources</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/terraform
 terraform plan</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Terraform will perform the following actions:
@@ -1129,8 +1306,9 @@ terraform plan</pre></div><div class="block"><div class="block-head"><span class
 
 Plan: 7 to add, 0 to change, 0 to destroy.</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>If apply fails immediately with “Push the image first”,</strong> the precondition caught the placeholder <code>YOUR_DOCKERHUB_USER</code>. Fix <code>app_image</code>; the check exists so you do not wait three minutes for a guaranteed failure.</p></div>
 </section>
-<section class="slide step" data-p="21" data-title="Apply and read the outputs">
-<div class="kicker"><span class="pill">Practical 21</span><span class="stepno">Step 4 of 8</span></div>
+<section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Apply and read the outputs">
+
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 59 of 64</span></div>
 <h2>Apply and read the outputs</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">terraform apply</pre></div><p class="lede">Type <code>yes</code>. The instance is created in about 15 seconds.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">aws_security_group.taskflow: Creation complete after 3s
 aws_s3_bucket.artifacts: Creation complete after 3s
@@ -1148,8 +1326,9 @@ instance_public_ip = "13.232.145.189"
 security_group_id  = "sg-0123456789abcdef0"
 ssh_command        = null</pre></div>
 </section>
-<section class="slide step" data-p="21" data-title="The app is not ready yet: wait for it">
-<div class="kicker"><span class="pill">Practical 21</span><span class="stepno">Step 5 of 8</span></div>
+<section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="The app is not ready yet: wait for it">
+
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 60 of 64</span></div>
 <h2>The app is not ready yet: wait for it</h2>
 <p class="lede"><code>apply</code> returns as soon as AWS creates the instance. cloud-init still has to install Docker, pull your image and start the container. That takes 2&ndash;4 minutes.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 ./scripts/wait-for-app.sh "$(cd terraform &amp;&amp; terraform output -raw app_url)" 600</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Waiting up to 600s for http://13.232.145.189/health
@@ -1157,8 +1336,9 @@ ssh_command        = null</pre></div>
 PASS: http://13.232.145.189 is live
 {"status":"ok","version":"1.0.0"}</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Do not refresh the browser for five minutes.</strong> An empty page right after <code>apply</code> is normal. The dots are five-second polls; a fresh instance usually answers after 8&ndash;20 of them.</p></div>
 </section>
-<section class="slide step" data-p="21" data-title="Open it and prove it works">
-<div class="kicker"><span class="pill">Practical 21</span><span class="stepno">Step 6 of 8</span></div>
+<section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Open it and prove it works">
+
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 61 of 64</span></div>
 <h2>Open it and prove it works</h2>
 <p class="lede">Open the <code>app_url</code> in your browser. You should see the TaskFlow page, add a task, and see it in the list. Take a screenshot that shows the URL bar.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">URL=$(cd terraform &amp;&amp; terraform output -raw app_url)
 curl -s "$URL/health"
@@ -1171,8 +1351,9 @@ curl -s "$URL/api/tasks"</pre></div><div class="block"><div class="block-head"><
 {"created_at":"2026-12-12T10:55:23.363379","done":false,"id":1,"title":"Deployed on EC2"}
 {"tasks":[{"created_at":"...","done":false,"id":1,"title":"Deployed on EC2"}]}</pre></div>
 </section>
-<section class="slide step" data-p="21" data-title="Optional: look inside the instance over SSH">
-<div class="kicker"><span class="pill">Practical 21</span><span class="stepno">Step 7 of 8</span></div>
+<section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Optional: look inside the instance over SSH">
+
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 62 of 64</span></div>
 <h2>Optional: look inside the instance over SSH</h2>
 <p class="lede">Only if you set <code>key_name</code> to a key pair you own. Create one in <strong>EC2 &rarr; Key Pairs</strong>, save the <code>.pem</code>, then <code>chmod 400</code> it.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">ssh -i ~/.ssh/taskflow-key.pem ubuntu@$(cd terraform &amp;&amp; \
   terraform output -raw instance_public_ip)
@@ -1185,8 +1366,9 @@ taskflow
 
 [2026-12-12 10:55:31 +0000] "GET /health HTTP/1.1" 200 34</pre></div><div class="callout good"><span class="ico">✓</span><p><strong>Two proofs in one command.</strong> The container is <code>healthy</code> and <code>whoami</code> returns <code>taskflow</code>, not <code>root</code> &mdash; the same non-root guarantee you tested locally.</p></div>
 </section>
-<section class="slide step" data-p="21" data-title="Destroy now, not later">
-<div class="kicker"><span class="pill">Practical 21</span><span class="stepno">Step 8 of 8</span></div>
+<section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Destroy now, not later">
+
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 63 of 64</span></div>
 <h2>Destroy now, not later</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/terraform
 terraform destroy</pre></div><p class="lede">Type <code>yes</code>.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">aws_instance.app[0]: Destruction complete after 32s
@@ -1200,25 +1382,29 @@ Destroy complete! Resources: 7 destroyed.</pre></div><div class="block"><div cla
 aws s3 ls | grep taskflow || echo "No taskflow bucket"</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">(no output: no instances)
 No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</span><p><strong>Delete the key pair too.</strong> EC2 &rarr; Key Pairs &rarr; your key &rarr; Delete. A key pair is free, but leaving one behind is how “leftover resources” habits start.</p></div>
 </section>
-<section class="slide checkpoint" data-p="21" data-title="Checkpoint 21 &amp;mdash; before you finish">
+<section class="slide checkpoint" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Checkpoint: a live URL and an empty account">
 
-<h2>Checkpoint 21 &mdash; before you finish</h2>
+
+<h2>Checkpoint: a live URL and an empty account</h2>
 <ul class="check"><li><code>terraform apply</code> created <strong>7</strong> resources and printed <code>app_url</code>.</li><li><code>wait-for-app.sh</code> printed <strong>PASS</strong> with <code>{"status":"ok"}</code>.</li><li>TaskFlow opened from the public URL and you added a task (screenshot).</li><li><code>docker exec taskflow whoami</code> returns <code>taskflow</code> (if you used SSH).</li><li><code>terraform destroy</code> removed <strong>7</strong> resources.</li><li>The key pair is deleted and no instance or bucket remains.</li></ul><div class="callout warn"><span class="ico">!</span><p><strong>URL times out but the instance is 2/2 healthy?</strong> Check the VPC route table before you blame the app. In a broken shared account, <code>0.0.0.0/0</code> can point at a <strong>blackholed</strong> internet gateway. Use a region whose default VPC is healthy, or create a public subnet.</p></div>
 </section>
-<section class="slide section" data-p="Finish" data-title="Final demo checklist &amp;mdash; the last 20 minutes">
-<div class="kicker"><span class="pill setup">Guide</span></div>
-<h2>Final demo checklist &mdash; the last 20 minutes</h2>
-<p>You show five things. Have them open before you are called.</p><table><thead><tr><th>#</th><th>Show</th><th>Evidence</th></tr></thead><tbody><tr><td>1</td><td>`terraform plan` says 6 to add, then `destroy` says 6 destroyed</td><td>Terminal screenshot</td></tr><tr><td>2</td><td>Ansible second run says `changed=0`</td><td>Terminal screenshot</td></tr><tr><td>3</td><td>Compose: both containers healthy, task visible in psql</td><td>Browser + terminal</td></tr><tr><td>4</td><td>A red CI run and a green CI run</td><td>GitHub Actions screenshots</td></tr><tr><td>5</td><td>TaskFlow on the EC2 public URL, then no running instances</td><td>Browser + terminal</td></tr></tbody></table><div class="callout tip"><span class="ico">i</span><p><strong>Rehearse once.</strong> Open every tab and terminal you need, in order, and click through them. A confident demo takes four minutes; a disorganised one takes fifteen.</p></div>
+<section class="slide section" data-stage="finish" data-stage-label="Finish" data-title="The last twenty minutes">
+
+<div class="kicker"><span class="chapter">Finish</span></div>
+<h2>The last twenty minutes</h2>
+<p>When you are called up, show five things. Open them all before your turn.</p><table><thead><tr><th>#</th><th>Show</th><th>Evidence</th></tr></thead><tbody><tr><td>1</td><td><code>terraform plan</code> says 6 to add, then <code>destroy</code> says 6 destroyed</td><td>Terminal screenshot</td></tr><tr><td>2</td><td>The second Ansible run says <code>changed=0</code></td><td>Terminal screenshot</td></tr><tr><td>3</td><td>Both containers healthy, and the task visible in <code>psql</code></td><td>Browser + terminal</td></tr><tr><td>4</td><td>A red CI run and a green CI run</td><td>GitHub Actions screenshots</td></tr><tr><td>5</td><td>TaskFlow on the EC2 public URL, then no running instances</td><td>Browser + terminal</td></tr></tbody></table><div class="callout tip"><span class="ico">i</span><p><strong>Run through it once, out loud.</strong> Open every tab and terminal you need, in the order you will use them. A calm demo takes four minutes; hunting for the right window takes fifteen.</p></div>
 </section>
-<section class="slide step" data-p="Finish" data-title="What to submit">
-<div class="kicker"><span class="pill">Practical Finish</span><span class="stepno">Step 1 of 1</span></div>
-<h2>What to submit</h2>
-<table><thead><tr><th>Item</th><th>What it is</th><th>Where</th></tr></thead><tbody><tr><td>Journal</td><td>Answers, tables, reflections for Practicals 12&ndash;21</td><td>PDF or Word</td></tr><tr><td>Evidence pack</td><td>Screenshots named <code>12-*.png</code> &hellip; <code>21-*.png</code></td><td>Folder or PDF</td></tr><tr><td>Repository</td><td>Your GitHub URL with green Actions</td><td>Link in the journal</td></tr><tr><td>Image</td><td>Your Docker Hub URL</td><td>Link in the journal</td></tr><tr><td>Reflection</td><td>Half a page: what broke, what you fixed, what you would change</td><td>Journal</td></tr></tbody></table><div class="callout warn"><span class="ico">!</span><p><strong>Before you close the laptop:</strong> run <code>docker compose down -v</code>, <code>minikube stop</code>, and confirm <code>terraform destroy</code> is complete. The lecturer checks the AWS console after the session; a running instance costs marks and money.</p></div>
+<section class="slide step" data-stage="finish" data-stage-label="Finish" data-title="What to hand in">
+
+<div class="kicker"><span class="chapter">Finish</span><span class="stepno">Step 64 of 64</span></div>
+<h2>What to hand in</h2>
+<table><thead><tr><th>Item</th><th>What it is</th><th>Where</th></tr></thead><tbody><tr><td>Build journal</td><td>Your answers, tables and one short reflection per part</td><td>PDF or Word</td></tr><tr><td>Evidence pack</td><td>Screenshots named <code>01-plan.png</code> through <code>10-deploy.png</code></td><td>Folder or PDF</td></tr><tr><td>Repository</td><td>Your GitHub URL, with the Actions tab green</td><td>Link in the journal</td></tr><tr><td>Image</td><td>Your Docker Hub URL</td><td>Link in the journal</td></tr><tr><td>Reflection</td><td>Half a page: what broke, what you fixed, what you would change</td><td>Journal</td></tr></tbody></table><div class="callout warn"><span class="ico">!</span><p><strong>Before you close the laptop:</strong> run <code>docker compose down -v</code>, <code>minikube stop</code>, and confirm <code>terraform destroy</code> is complete. A running instance costs marks and money.</p></div>
 </section>
-<section class="slide section" data-p="Finish" data-title="You shipped it.">
-<div class="kicker"><span class="pill setup">Guide</span></div>
-<h2>You shipped it.</h2>
-<p class="lede">You took one small application through infrastructure as code, configuration management, containers, a registry, orchestration, CI, security scanning, Kubernetes and a real cloud deployment &mdash; and you cleaned up after yourself.</p><div class="biglist"><div><b>Keep the manual open</b> for the troubleshooting table and the command cheat sheet.</div><div><b>Everything you need to revise</b> is in <code>docs/student-lab-manual.html</code>.</div><div><b>Next steps:</b> a real domain and HTTPS, a managed database, a load balancer, autoscaling.</div></div><div class="cover-meta"><span>Practicals 12&ndash;21 complete</span><span><a href="index.html">Back to start</a></span></div>
+<section class="slide section" data-stage="finish" data-stage-label="Finish" data-title="That is the whole build.">
+
+<div class="kicker"><span class="chapter">Finish</span></div>
+<h2>That is the whole build.</h2>
+<p class="lede">One small application, ten parts, and a clean exit. You described the infrastructure in code, configured a server, packaged the app, published it, ran it with a database, automated the tests, scanned it, ran it on Kubernetes, and opened it from a public URL. Then you removed everything you created.</p><div class="biglist"><div><b>For the viva:</b> pick any part and explain what problem it solved and what you would do differently.</div><div><b>For revision:</b> the lab manual has the same build with extra explanation and a troubleshooting table.</div><div><b>Next:</b> a real domain with HTTPS, a managed database, a load balancer, autoscaling, and a proper secret manager.</div></div><div class="cover-meta"><span>Ten parts &middot; one project</span><span><a href="index.html">Back to the start</a></span></div>
 </section>
 </main>
 
@@ -1226,14 +1412,14 @@ No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</s
   <button class="nav-btn" id="prev" title="Previous (Left arrow)">&#8592; Back</button>
   <button class="nav-btn primary" id="next" title="Next (Right arrow, Space, Enter)">Next &#8594;</button>
   <div class="nav-spacer"></div>
-  <select class="jump" id="jump" aria-label="Jump to practical"></select>
+  <select class="jump" id="jump" aria-label="Go to a part of the build"></select>
 </nav>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="All steps">
   <div class="panel">
     <div class="panel-head">
-      <h3>All steps</h3>
-      <input id="ovSearch" type="search" placeholder="Search a step&hellip; (Esc to close)" autocomplete="off">
+      <h3>Every step</h3>
+      <input id="ovSearch" type="search" placeholder="Search a step or a command&hellip; (Esc to close)" autocomplete="off">
     </div>
     <div class="panel-body" id="ovBody"></div>
   </div>
@@ -1258,10 +1444,11 @@ No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</s
   function clamp(n){ return Math.max(0, Math.min(slides.length - 1, n)); }
 
   function labelOf(s, i){
-    var p = s.getAttribute("data-p") || "";
-    var t = s.getAttribute("data-title") || ("Step " + (i + 1));
-    t = t.replace(/^Practical \d+? (&mdash;|\u2014) /, "");
-    return {p: p, t: t};
+    return {
+      p: s.getAttribute("data-stage") || "",
+      label: s.getAttribute("data-stage-label") || "Start here",
+      t: s.getAttribute("data-title") || ("Step " + (i + 1))
+    };
   }
 
   function show(n, push){
@@ -1290,24 +1477,24 @@ No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</s
     var groups = {}, order = [];
     slides.forEach(function(s, i){
       var l = labelOf(s, i);
-      var g = l.p || "Start";
-      if (!groups[g]) { groups[g] = []; order.push(g); }
-      groups[g].push({i: i, t: l.t});
+      if (!groups[l.p]) { groups[l.p] = {label: l.label, items: []}; order.push(l.p); }
+      groups[l.p].items.push({i: i, t: l.t});
     });
     var frag = document.createDocumentFragment();
-    order.forEach(function(g){
+    order.forEach(function(key){
+      var group = groups[key];
       var wrap = document.createElement("div");
       wrap.className = "ov-group";
       var h = document.createElement("h4");
-      h.textContent = g === "Setup" || g === "Start" ? g : "Practical " + g;
+      h.textContent = group.label;
       wrap.appendChild(h);
       var grid = document.createElement("div");
       grid.className = "ov-grid";
-      groups[g].forEach(function(it){
+      group.items.forEach(function(it){
         var b = document.createElement("button");
         b.className = "ov-item" + (it.i === index ? " current" : "");
         b.setAttribute("data-i", it.i);
-        b.setAttribute("data-text", (it.t + " " + g).toLowerCase());
+        b.setAttribute("data-text", (it.t + " " + group.label).toLowerCase());
         b.innerHTML = '<span class="n">' + (it.i + 1) + '</span><span>' + it.t + '</span>';
         b.addEventListener("click", function(){
           show(it.i);
@@ -1362,16 +1549,16 @@ No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</s
   function buildJump(){
     var head = document.createElement("option");
     head.value = "";
-    head.textContent = "Jump to\u2026";
+    head.textContent = "Go to a part\u2026";
     jump.appendChild(head);
     var seen = {};
     slides.forEach(function(s){
-      var p = s.getAttribute("data-p") || "Setup";
-      if (seen[p]) return;
+      var p = s.getAttribute("data-stage") || "";
+      if (!p || seen[p]) return;
       seen[p] = true;
       var o = document.createElement("option");
       o.value = p;
-      o.textContent = (p === "Setup" || p === "Start" || p === "Finish") ? p : "Practical " + p;
+      o.textContent = s.getAttribute("data-stage-label") || "Start here";
       jump.appendChild(o);
     });
   }
@@ -1380,7 +1567,7 @@ No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</s
     var p = jump.value;
     if (!p) return;
     for (var i = 0; i < slides.length; i++) {
-      if ((slides[i].getAttribute("data-p") || "Setup") === p) { show(i); return; }
+      if (slides[i].getAttribute("data-stage") === p) { show(i); return; }
     }
   });
 

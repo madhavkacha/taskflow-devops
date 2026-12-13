@@ -127,6 +127,11 @@ The root user can delete the whole account. Use the IAM user's access key for th
 
 **Hardware:** 8 GB RAM minimum (16 GB comfortable), 25 GB free disk, virtualization enabled in BIOS. Docker Desktop + minikube together need about 4 GB RAM.
 
+<div class="callout tip">
+<span class="label">Shortcut: one script does steps 4–6</span>
+If Ubuntu and Docker Desktop are already installed, you can skip the long install blocks below. Clone the repository (step 8), run <code>./scripts/setup.sh</code>, then come back to step 7 to configure AWS. The script installs Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks and the Python packages, creates <code>.env</code>, and prints your public IP. It is safe to run more than once. The manual keeps the long route so you can see what was installed and repair it by hand if something goes wrong.
+</div>
+
 ### 4. Install WSL2 and Ubuntu (Windows PowerShell as Administrator)
 
 ```powershell
@@ -247,6 +252,7 @@ cd ~
 git clone https://github.com/YOUR-LECTURER/taskflow-devops.git
 cd taskflow-devops
 chmod +x scripts/*.sh
+./scripts/setup.sh        # skip this line if you did steps 4-6 by hand
 ./scripts/preflight.sh
 ```
 
@@ -273,8 +279,8 @@ taskflow-devops/
 ├── ansible/                 nginx playbook + idempotency demo
 ├── k8s/                     Namespace, ConfigMap, Secret, Postgres, Deployment, Service
 ├── .github/workflows/       ci.yml + security.yml
-├── scripts/                 preflight, smoke test, wait, EC2 deploy
-└── docs/                    this manual + lecturer guide
+├── scripts/                 setup, preflight, smoke test, wait, EC2 deploy
+└── docs/                    this manual + step-by-step guide
 ```
 
 ### Architecture (the picture to draw in your journal)
@@ -405,7 +411,7 @@ The provider block sets `skip_credentials_validation`, `skip_metadata_api_check`
 - [ ] `terraform plan` says **6 to add**.
 - [ ] No AWS resource has been created yet.
 
-**Practice task:** add an output called `bucket_domain_name` that returns `aws_s3_bucket.artifacts.bucket_domain_name`. Run `terraform plan` and confirm the new output appears. (Solution in the lecturer guide.)
+**Practice task:** add an output called `bucket_domain_name` that returns `aws_s3_bucket.artifacts.bucket_domain_name`. Run `terraform plan` and confirm the new output appears.
 
 **Viva:** What is the difference between `terraform plan` and `terraform apply`? Why should the plan be reviewed before applying?
 

@@ -76,44 +76,79 @@ def slide(kind: str, p: str, title: str, body: str = "") -> None:
 
 
 # ---------------------------------------------------------------------------
+# The ten parts of the build. The guide is one project, not ten separate
+# exercises, so the reader only ever sees these names.
+# ---------------------------------------------------------------------------
+STAGES = [
+    ("plan", "Plan before you build", "Read the infrastructure, then preview it"),
+    ("cloud", "Create the cloud resources", "Apply, inspect and destroy"),
+    ("configure", "Configure the server", "Ansible, nginx and idempotency"),
+    ("container", "Package the application", "A small image that runs as a normal user"),
+    ("publish", "Publish the image", "Tag, push and pull from Docker Hub"),
+    ("stack", "Run the full stack", "Compose, PostgreSQL and a real task"),
+    ("pipeline", "Automate the build", "GitHub Actions on every push"),
+    ("secure", "Scan for problems", "Trivy, Gitleaks and a fixed finding"),
+    ("cluster", "Run it on Kubernetes", "Deployments, Services and self-healing"),
+    ("deploy", "Ship it to AWS", "A public URL, then a clean account"),
+]
+STAGE_NO = {key: i + 1 for i, (key, _, _) in enumerate(STAGES)}
+STAGE_NAME = {key: name for key, name, _ in STAGES}
+START_LABEL = {
+    "start": "Start here",
+    "setup": "Set up your machine",
+    "finish": "Finish",
+}
+
+
+def stage_label(key: str) -> str:
+    if key in STAGE_NO:
+        return f"Part {STAGE_NO[key]} \u00b7 {STAGE_NAME[key]}"
+    return START_LABEL.get(key, "Start here")
+
+
+def chips(items: list[str]) -> str:
+    return '<p class="chips">' + "".join(f"<span>{i}</span>" for i in items) + "</p>"
+
+
+# ---------------------------------------------------------------------------
 # Start
 # ---------------------------------------------------------------------------
 slide(
     "cover",
-    "Start",
-    "TaskFlow: your ten practicals, one click at a time",
-    '<p class="lede">This is the guided version of the lab manual. Every slide gives you '
-    "<strong>one command to type</strong> and <strong>the output you should see</strong>. "
-    "Check your screen, then press <strong>Next</strong>.</p>"
+    "start",
+    "TaskFlow: one app, built the way a team would build it",
+    '<p class="lede">This is the working notebook for the capstone. You will go from an empty '
+    "terminal to a live URL on AWS, one command at a time, and stop to check the output after "
+    "every step.</p>"
     '<div class="biglist">'
-    "<div><b>You will use:</b> Terraform, Ansible, Docker, Compose, GitHub Actions, Trivy, Gitleaks, Kubernetes, AWS EC2</div>"
-    "<div><b>You will end with:</b> a live URL on AWS and a clean account, because you destroy everything</div>"
-    "<div><b>Time:</b> two sessions of four hours. Practicals 12&ndash;17 in session 1, 18&ndash;21 in session 2</div>"
+    "<div><b>What you build:</b> a small task manager with a REST API, a PostgreSQL database and a health check</div>"
+    "<div><b>What you practise:</b> Terraform, Ansible, Docker, Compose, GitHub Actions, Trivy, Gitleaks, Kubernetes and EC2</div>"
+    "<div><b>What you keep:</b> a public URL, a clean AWS account and screenshots you can explain</div>"
     "</div>"
     '<div class="cover-meta"><span>BCA (Hons) &middot; Semester VIII &middot; 2320103481</span>'
     "<span>DevOps with Cloud Technologies</span>"
-    '<span><a href="student-lab-manual.html">Full manual</a> &middot; '
-    '<a href="lecturer-guide.html">Lecturer guide</a></span></div>',
+    "<span>About eight hours, in two sittings</span>"
+    '<span><a href="student-lab-manual.html">Companion lab manual</a></span></div>',
 )
 
 slide(
     "section",
-    "Start",
-    "How this guide works",
+    "start",
+    "How to use this notebook",
     '<div class="cols">'
     "<div>"
-    "<h3 style=\"margin-top:0\">Read one slide at a time</h3>"
+    "<h3>Move at your own pace</h3>"
     + bullets(
         [
             "Click <strong>Next</strong>, or press <kbd>&rarr;</kbd> / <kbd>Space</kbd>.",
             "Press <kbd>&larr;</kbd> to go back one step.",
             "Click <strong>Copy</strong> on a dark block to copy the command.",
-            "Press <kbd>O</kbd> to open the list of all steps and jump anywhere.",
+            "Press <kbd>O</kbd> to see every step and jump anywhere.",
             "Your place is saved, so you can close the browser and come back.",
         ]
     )
     + "</div><div>"
-    "<h3 style=\"margin-top:0\">Two kinds of block</h3>"
+    "<h3>Two kinds of block</h3>"
     + cmd("docker ps")
     + out(
         "CONTAINER ID   IMAGE            STATUS\n"
@@ -122,27 +157,27 @@ slide(
     + "</div></div>"
     + callout(
         "tip",
-        "Outputs are examples, not exact copies.",
-        "Your container ID, IP address, bucket name and timings will differ. What matters is the "
-        "<em>shape</em> of the output: the same words, the same status, the same numbers.",
+        "Your output will not match word for word.",
+        "Container IDs, IP addresses, bucket names and timings are different on every machine. "
+        "Read the shape of the output: the same words, the same status, the same kind of number.",
     ),
 )
 
 slide(
     "section",
-    "Start",
-    "Before slide 1: the 60-second check",
-    "<p>You already created these accounts earlier in the course. You do not create new ones "
-    "today &mdash; you just confirm you can still sign in.</p>"
+    "start",
+    "Before you begin: a 60-second check",
+    "<p>You made these accounts earlier in the course. There is nothing new to create here. "
+    "Just make sure you can still get into each one.</p>"
     + table(
         ["What", "How you check it", "If it is not ready"],
         [
             ["<strong>Ubuntu terminal</strong>", "Open <em>Ubuntu</em> from the Start menu", "Install WSL2: <code>wsl --install -d Ubuntu-22.04</code>"],
             ["<strong>Docker Desktop</strong>", "The whale icon says <em>Engine running</em>", "Start Docker Desktop, enable WSL integration"],
             ["<strong>AWS account</strong>", "<code>aws sts get-caller-identity</code> shows your IAM user", "Ask the lecturer; do not use the root user"],
-            ["<strong>Docker Hub</strong>", "You can sign in at hub.docker.com", "Reset the password now, not in Practical 16"],
+            ["<strong>Docker Hub</strong>", "You can sign in at hub.docker.com", "Reset the password now, not halfway through the build"],
             ["<strong>GitHub</strong>", "You can sign in and see your repositories", "Reset the password now"],
-            ["<strong>Tools</strong>", "<code>./scripts/preflight.sh</code> is all green", "Use the setup section of the full manual"],
+            ["<strong>Tools</strong>", "<code>./scripts/preflight.sh</code> is all green", "Run <code>./scripts/setup.sh</code> in the next part"],
         ],
     )
     + callout(
@@ -153,9 +188,27 @@ slide(
     ),
 )
 
+# ---------------------------------------------------------------------------
+# Part: setup
+# ---------------------------------------------------------------------------
 slide(
     "section",
-    "Setup",
+    "setup",
+    "Set up your machine",
+    '<p class="lede">Get the tools in place before the first build step. If everything is already '
+    "installed, this part takes ten minutes. If not, one script does the boring work for you.</p>"
+    + chips(["About 30 minutes", "No AWS cost", "You finish with a green pre-flight check"])
+    + callout(
+        "tip",
+        "Why this gets its own part",
+        "A missing tool is the most common reason a lab session stalls. Half an hour here saves "
+        "an hour of guessing later.",
+    ),
+)
+
+slide(
+    "step",
+    "setup",
     "Open a terminal and prove Docker is alive",
     note(
         "Open the <strong>Ubuntu</strong> app (not PowerShell). Every command in this guide runs "
@@ -178,16 +231,86 @@ slide(
 )
 
 slide(
-    "section",
-    "Setup",
-    "Get the project and run the pre-flight check",
-    cmd(
+    "step",
+    "setup",
+    "Get the project onto your machine",
+    note(
+        "Your lecturer will share the repository link. Clone it once, then work inside that folder "
+        "for the rest of the build."
+    )
+    + cmd(
         "cd ~\n"
         "git clone https://github.com/YOUR-LECTURER/taskflow-devops.git\n"
         "cd taskflow-devops\n"
-        "chmod +x scripts/*.sh\n"
-        "./scripts/preflight.sh"
+        "chmod +x scripts/*.sh"
     )
+    + out(
+        "Cloning into 'taskflow-devops'...\n"
+        "remote: Enumerating objects: 218, done.\n"
+        "remote: Counting objects: 100% (218/218), done.\n"
+        "Receiving objects: 100% (218/218), 184.21 KiB | 3.20 MiB/s, done.\n"
+        "Resolving deltas: 100% (96/96), done."
+    )
+    + callout(
+        "tip",
+        "Already have the folder?",
+        "Then skip the clone. Just run <code>cd ~/taskflow-devops</code> and carry on. Do not clone "
+        "a second copy over the top of your work.",
+    ),
+)
+
+slide(
+    "step",
+    "setup",
+    "Install everything with one script",
+    note(
+        "This is the step that saves the hour. The script checks what is already there and installs "
+        "only what is missing: Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks "
+        "and the Python packages. It also creates <code>.env</code> from the example."
+    )
+    + cmd("./scripts/setup.sh")
+    + out(
+        "TaskFlow setup\n"
+        "==============\n"
+        "System : Ubuntu 24.04.1 LTS (x86_64) - WSL2\n"
+        "Folder : /home/you/taskflow-devops\n"
+        "\n"
+        "[1/8] Base packages\n"
+        "  ok    git, curl, unzip, jq, python3 and friends\n"
+        "\n"
+        "[2/8] Ansible\n"
+        "  ok    ansible-playbook ansible-playbook [core 2.17.14]\n"
+        "\n"
+        "...\n"
+        "\n"
+        "Setup finished. Everything needed is in place. (06:42)\n"
+        "\n"
+        "Your public IP (needed for terraform.tfvars):\n"
+        "  49.36.10.20\n"
+        "\n"
+        "Next:\n"
+        "  1. ./scripts/preflight.sh        check everything in ten seconds\n"
+        "  2. aws configure                 paste your IAM user's access key\n"
+        "  3. aws sts get-caller-identity   make sure it is not root"
+    )
+    + callout(
+        "warn",
+        "Docker Desktop is the one thing the script cannot install inside WSL.",
+        "It is a Windows application. Install it, then open Settings &rarr; Resources &rarr; "
+        "WSL Integration and switch on your Ubuntu distribution. After that the Docker checks "
+        "turn green.",
+    )
+)
+
+slide(
+    "step",
+    "setup",
+    "Run the pre-flight check",
+    note(
+        "Ten seconds, one screen. Every line should say <code>[ OK ]</code> before you start the "
+        "first part of the build."
+    )
+    + cmd("./scripts/preflight.sh")
     + out(
         "TaskFlow pre-flight\n"
         "-------------------\n"
@@ -211,18 +334,18 @@ slide(
     + callout(
         "tip",
         "If a line says [MISS],",
-        "fix that tool using the setup section of the full manual and run the script again. "
-        "Do not continue with a red line: it will fail later, in a more confusing place.",
+        "run <code>./scripts/setup.sh</code> again. It is safe to repeat, and it only installs the "
+        "missing piece. Do not start building with a red line on this screen.",
     ),
 )
 
 slide(
-    "section",
-    "Setup",
+    "step",
+    "setup",
     "Confirm the AWS account and region",
     note(
-        "Practical 13 and Practical 21 spend real money in your own account, so confirm "
-        "<em>which</em> account and <em>which</em> region before you create anything."
+        "Two parts of this build spend real money in your own account. Confirm <em>which</em> "
+        "account and <em>which</em> region you are about to use before you create anything."
     )
     + cmd("aws sts get-caller-identity\naws configure get region")
     + out(
@@ -236,14 +359,14 @@ slide(
     + callout(
         "danger",
         "If the ARN contains :root,",
-        "stop. The root user can delete the whole account. Configure the IAM user "
-        "from Practical 8 instead: <code>aws configure</code> with that user's access key.",
+        "stop. The root user can delete the whole account. Run <code>aws configure</code> again "
+        "with the IAM user's access key before you go any further.",
     ),
 )
 
 slide(
-    "section",
-    "Setup",
+    "step",
+    "setup",
     "Know what you are building",
     '<div class="cols"><div>'
     "<h3 style=\"margin-top:0\">The pipeline</h3>"
@@ -266,29 +389,49 @@ slide(
     ),
 )
 
+slide(
+    "checkpoint",
+    "setup",
+    "Checkpoint: you are ready to build",
+    checks(
+        [
+            "The Ubuntu terminal opens, and <code>docker run --rm hello-world</code> finishes with the whale message.",
+            "You are inside <code>~/taskflow-devops</code>.",
+            "<code>./scripts/preflight.sh</code> is green from top to bottom.",
+            "<code>aws sts get-caller-identity</code> shows your IAM user, not <code>root</code>.",
+            "You can sign in to GitHub and Docker Hub.",
+        ]
+    )
+    + callout(
+        "good",
+        "That is the slow part finished.",
+        "From here on, every command changes the project or the cloud, and every part ends with "
+        "something you can screenshot.",
+    ),
+)
+
 # ---------------------------------------------------------------------------
-# Practical 12
+# Part: plan
 # ---------------------------------------------------------------------------
 slide(
     "section",
-    "12",
-    "Practical 12 &mdash; Read Terraform like a DevOps engineer",
-    "<p><strong>Goal:</strong> open a Terraform project you did not write, name its provider, "
-    "resources, variables and outputs, then run <code>init</code> and <code>plan</code> "
-    "without creating anything.</p>"
-    "<p><strong>Time:</strong> 20 minutes &middot; <strong>Cost:</strong> zero &middot; "
-    "<strong>Deliverable:</strong> a plan that says <code>6 to add</code>.</p>"
+    "plan",
+    "Plan before you build",
+    "<p class=\"lede\">Terraform lets you describe cloud resources in text files and preview every "
+    "change before it happens. In this part you read a small project, run <code>init</code> and "
+    "<code>plan</code>, and explain what would be created without creating anything.</p>"
+    + chips(["About 20 minutes", "No AWS cost", "You finish with a plan you can explain"])
     + callout(
         "tip",
-        "The one idea to remember",
-        "Infrastructure as Code means the servers, buckets and networks are described in text "
-        "files that you review like code. The plan is the review.",
+        "The habit worth keeping",
+        "Read a plan the way you read a pull request: every line should be something you can "
+        "justify to someone else.",
     ),
 )
 
 slide(
     "step",
-    "12",
+    "plan",
     "Open the Terraform folder and list its files",
     cmd("cd ~/taskflow-devops/terraform\nls -1")
     + out(
@@ -307,7 +450,7 @@ slide(
 
 slide(
     "step",
-    "12",
+    "plan",
     "Read the five files and answer these questions",
     table(
         ["Question", "Where to look", "Answer"],
@@ -328,7 +471,7 @@ slide(
 
 slide(
     "step",
-    "12",
+    "plan",
     "Find your public IP address",
     note(
         "The security group will allow SSH only from <em>your</em> address, not from the whole "
@@ -346,7 +489,7 @@ slide(
 
 slide(
     "step",
-    "12",
+    "plan",
     "Create your own terraform.tfvars",
     cmd(
         "cd ~/taskflow-devops/terraform\n"
@@ -365,7 +508,7 @@ slide(
         'environment  = "dev"\n'
         "app_port     = 8000\n"
         "\n"
-        "# Practical 13: leave false - only the bucket and security group are created.\n"
+        "# Keep this false for now: only the bucket and security group are created.\n"
         "enable_ec2 = false",
         label="The file should look like this",
     )
@@ -379,7 +522,7 @@ slide(
 
 slide(
     "step",
-    "12",
+    "plan",
     "Initialise the provider",
     cmd("terraform init")
     + out(
@@ -403,7 +546,7 @@ slide(
 
 slide(
     "step",
-    "12",
+    "plan",
     "Validate, then plan without creating anything",
     cmd("terraform validate\nterraform plan")
     + out(
@@ -433,8 +576,8 @@ slide(
 
 slide(
     "checkpoint",
-    "12",
-    "Checkpoint 12 &mdash; before you move on",
+    "plan",
+    "Checkpoint: you can explain the plan",
     checks(
         [
             "You can point at the provider, the six resources and the four outputs.",
@@ -453,28 +596,27 @@ slide(
 )
 
 # ---------------------------------------------------------------------------
-# Practical 13
+# Part: cloud
 # ---------------------------------------------------------------------------
 slide(
     "section",
-    "13",
-    "Practical 13 &mdash; Terraform on AWS: apply and destroy",
-    "<p><strong>Goal:</strong> create a versioned, encrypted, private S3 bucket and a "
-    "restricted security group in your account, inspect them, then destroy everything and "
-    "prove the cleanup.</p>"
-    "<p><strong>Time:</strong> 40 minutes &middot; <strong>Cost:</strong> cents &middot; "
-    "<strong>Deliverable:</strong> screenshots plus <code>6 destroyed</code>.</p>"
+    "cloud",
+    "Create real resources, then give them back",
+    "<p class=\"lede\">Now you create the bucket and the security group for real. You will inspect "
+    "them from the command line, take the screenshots you need, then destroy everything and check "
+    "that nothing was left behind.</p>"
+    + chips(["About 40 minutes", "A few cents", "You finish with a clean account"])
     + callout(
         "danger",
         "Before you type apply",
-        "Confirm <code>aws sts get-caller-identity</code> shows your IAM user, your $5 budget "
-        "alert exists, and <code>enable_ec2 = false</code> in <code>terraform.tfvars</code>.",
+        "Check three things: <code>aws sts get-caller-identity</code> shows your IAM user, the $5 "
+        "budget alert exists, and <code>enable_ec2 = false</code> in <code>terraform.tfvars</code>.",
     ),
 )
 
 slide(
     "step",
-    "13",
+    "cloud",
     "Create the six resources",
     cmd("cd ~/taskflow-devops/terraform\nterraform apply")
     + note("Type <code>yes</code> at the prompt. It takes about 20&ndash;40 seconds.")
@@ -504,7 +646,7 @@ slide(
 
 slide(
     "step",
-    "13",
+    "cloud",
     "Prove the bucket is private, versioned and encrypted",
     cmd(
         'BUCKET=$(terraform output -raw bucket_name)\n'
@@ -538,7 +680,7 @@ slide(
 
 slide(
     "step",
-    "13",
+    "cloud",
     "Prove the security group is restricted",
     cmd(
         'SG=$(terraform output -raw security_group_id)\n'
@@ -565,7 +707,7 @@ slide(
 
 slide(
     "step",
-    "13",
+    "cloud",
     "Capture the console evidence",
     note(
         "The CLI proved it. Now take the screenshot your journal needs. "
@@ -591,7 +733,7 @@ slide(
 
 slide(
     "step",
-    "13",
+    "cloud",
     "Destroy everything and prove it is gone",
     cmd("terraform destroy")
     + note("Type <code>yes</code>.")
@@ -617,8 +759,8 @@ slide(
 
 slide(
     "checkpoint",
-    "13",
-    "Checkpoint 13 &mdash; before you move on",
+    "cloud",
+    "Checkpoint: the account is clean again",
     checks(
         [
             "Console screenshot shows versioning <strong>Enabled</strong> and encryption <strong>SSE-S3</strong>.",
@@ -638,27 +780,27 @@ slide(
 )
 
 # ---------------------------------------------------------------------------
-# Practical 14
+# Part: configure
 # ---------------------------------------------------------------------------
 slide(
     "section",
-    "14",
-    "Practical 14 &mdash; Ansible: configure nginx, prove idempotency",
-    "<p><strong>Goal:</strong> run a ready-made playbook that installs nginx and deploys a page, "
-    "then run it again and prove Ansible changes nothing.</p>"
-    "<p><strong>Time:</strong> 30 minutes &middot; <strong>Where:</strong> your own WSL machine &middot; "
-    "<strong>Deliverable:</strong> <code>changed=4</code> then <code>changed=0</code>.</p>"
+    "configure",
+    "Configure the server with Ansible",
+    "<p class=\"lede\">Terraform made the machine. Ansible decides what lives on it. You will run "
+    "a small playbook that installs nginx and writes a page from a template, then run it a second "
+    "time and watch it change nothing.</p>"
+    + chips(["About 30 minutes", "Runs on your machine", "You finish with changed=0"])
     + callout(
         "tip",
-        "Terraform creates the server; Ansible configures what is inside it.",
-        "<strong>Idempotent</strong> means running it once or ten times leaves the machine in the "
-        "same state. That is the whole point of configuration management.",
+        "Why the second run matters",
+        "<strong>Idempotent</strong> means the same playbook can run once or twenty times and leave "
+        "the machine in the same state. That property is what makes configuration management safe.",
     ),
 )
 
 slide(
     "step",
-    "14",
+    "configure",
     "Read the playbook and the inventory",
     cmd(
         "cd ~/taskflow-devops/ansible\n"
@@ -699,7 +841,7 @@ slide(
 
 slide(
     "step",
-    "14",
+    "configure",
     "First run: Ansible changes the machine",
     cmd("ansible-playbook -i inventory.local.ini \\\n  playbook-webserver.yml --ask-become-pass")
     + note("Enter your Ubuntu password when prompted.")
@@ -734,7 +876,7 @@ slide(
 
 slide(
     "step",
-    "14",
+    "configure",
     "Second run: the same command changes nothing",
     note(
         "Run the <strong>exact same command</strong>. Do not edit anything. This is the proof of "
@@ -770,7 +912,7 @@ slide(
 
 slide(
     "step",
-    "14",
+    "configure",
     "See the page and shut the machine down later",
     cmd("curl -s http://localhost | head -20")
     + out(
@@ -791,8 +933,8 @@ slide(
 
 slide(
     "checkpoint",
-    "14",
-    "Checkpoint 14 &mdash; before you move on",
+    "configure",
+    "Checkpoint: the second run changes nothing",
     checks(
         [
             "First run shows <code>changed=4</code> (or another non-zero number).",
@@ -811,27 +953,26 @@ slide(
 )
 
 # ---------------------------------------------------------------------------
-# Practical 15
+# Part: container
 # ---------------------------------------------------------------------------
 slide(
     "section",
-    "15",
-    "Practical 15 &mdash; Docker: build and run the TaskFlow image",
-    "<p><strong>Goal:</strong> read a multi-stage Dockerfile, build "
-    "<code>taskflow:1.0.0</code>, run it, and prove it is healthy and non-root.</p>"
-    "<p><strong>Time:</strong> 40 minutes &middot; <strong>Port:</strong> 8000 &middot; "
-    "<strong>Deliverable:</strong> <code>whoami</code> returns <code>taskflow</code>.</p>"
+    "container",
+    "Package TaskFlow in a container",
+    "<p class=\"lede\">You will read the Dockerfile, build <code>taskflow:1.0.0</code>, start it, "
+    "test every endpoint, and check that the process is not running as root.</p>"
+    + chips(["About 40 minutes", "Port 8000", "You finish with a healthy, non-root container"])
     + callout(
         "tip",
-        "One image, everywhere.",
-        "The same image runs on your laptop, in CI, on Kubernetes and on EC2. That is why the "
-        "rest of the course keeps using <code>taskflow:1.0.0</code>.",
+        "Build it once, run it everywhere",
+        "The image you make here is the same one that goes to Docker Hub, CI, Kubernetes and EC2. "
+        "Nothing about the application changes on the way.",
     ),
 )
 
 slide(
     "step",
-    "15",
+    "container",
     "Free port 8000 first",
     cmd("cd ~/taskflow-devops\ndocker compose down\ndocker rm -f taskflow 2>/dev/null || true")
     + out(
@@ -854,7 +995,7 @@ slide(
 
 slide(
     "step",
-    "15",
+    "container",
     "Read the Dockerfile: three ideas in ten lines",
     cmd("cat app/Dockerfile")
     + out(
@@ -885,7 +1026,7 @@ slide(
 
 slide(
     "step",
-    "15",
+    "container",
     "Build the image",
     cmd("docker build -f app/Dockerfile -t taskflow:1.0.0 .")
     + out(
@@ -908,7 +1049,7 @@ slide(
 
 slide(
     "step",
-    "15",
+    "container",
     "Run the container and watch it become healthy",
     cmd("docker run -d --name taskflow -p 8000:8000 taskflow:1.0.0\ndocker ps --filter name=taskflow")
     + out(
@@ -925,7 +1066,7 @@ slide(
 
 slide(
     "step",
-    "15",
+    "container",
     "Test every endpoint",
     cmd(
         "curl http://localhost:8000/health\n"
@@ -949,7 +1090,7 @@ slide(
 
 slide(
     "step",
-    "15",
+    "container",
     "Prove it is not running as root",
     cmd(
         "docker exec taskflow whoami\n"
@@ -966,7 +1107,7 @@ slide(
 
 slide(
     "step",
-    "15",
+    "container",
     "Read the logs, then stop and remove the container",
     cmd("docker logs taskflow\ndocker stop taskflow\ndocker rm taskflow")
     + out(
@@ -983,8 +1124,8 @@ slide(
 
 slide(
     "checkpoint",
-    "15",
-    "Checkpoint 15 &mdash; before you move on",
+    "container",
+    "Checkpoint: a healthy, non-root container",
     checks(
         [
             "Image <code>taskflow:1.0.0</code> exists.",
@@ -1004,21 +1145,21 @@ slide(
 )
 
 # ---------------------------------------------------------------------------
-# Practical 16
+# Part: publish
 # ---------------------------------------------------------------------------
 slide(
     "section",
-    "16",
-    "Practical 16 &mdash; Tag, push and pull from Docker Hub",
-    "<p><strong>Goal:</strong> publish the image so EC2, Kubernetes or a classmate can pull it "
-    "without your laptop.</p>"
-    "<p><strong>Time:</strong> 25 minutes &middot; <strong>Needs:</strong> Docker Hub login &middot; "
-    "<strong>Deliverable:</strong> the image visible on hub.docker.com.</p>",
+    "publish",
+    "Publish the image",
+    "<p class=\"lede\">The image only exists on your laptop so far. You will tag it, push it to "
+    "Docker Hub, delete the local copy and pull it back, so you know the registry has a complete "
+    "one.</p>"
+    + chips(["About 25 minutes", "Docker Hub account", "You finish with a public image"]),
 )
 
 slide(
     "step",
-    "16",
+    "publish",
     "Create the repository in Docker Hub",
     note(
         "In the browser: <strong>hub.docker.com</strong> &rarr; <strong>Create repository</strong> "
@@ -1044,7 +1185,7 @@ slide(
 
 slide(
     "step",
-    "16",
+    "publish",
     "Log in and tag the image",
     cmd(
         "docker login\n"
@@ -1069,7 +1210,7 @@ slide(
 
 slide(
     "step",
-    "16",
+    "publish",
     "Push it",
     cmd("docker push YOUR_DOCKERHUB_USER/taskflow:1.0.0")
     + out(
@@ -1093,7 +1234,7 @@ slide(
 
 slide(
     "step",
-    "16",
+    "publish",
     "Delete the local copy and pull it back",
     cmd(
         "docker rmi YOUR_DOCKERHUB_USER/taskflow:1.0.0\n"
@@ -1117,14 +1258,14 @@ slide(
         "good",
         "This is the real test.",
         "Deleting the local tag and pulling it back proves the registry has a complete copy. "
-        "Practical 21 pulls exactly this image onto EC2.",
+        "When you deploy to EC2 later in the build, it pulls exactly this image.",
     ),
 )
 
 slide(
     "checkpoint",
-    "16",
-    "Checkpoint 16 &mdash; before you move on",
+    "publish",
+    "Checkpoint: the image lives in the registry",
     checks(
         [
             "Docker Hub shows <code>YOUR_USER/taskflow:1.0.0</code>.",
@@ -1141,21 +1282,21 @@ slide(
 )
 
 # ---------------------------------------------------------------------------
-# Practical 17
+# Part: stack
 # ---------------------------------------------------------------------------
 slide(
     "section",
-    "17",
-    "Practical 17 &mdash; Docker Compose: web + PostgreSQL (milestone)",
-    "<p><strong>Goal:</strong> run the complete mini-project &mdash; web application plus a real "
-    "PostgreSQL database &mdash; with one command, and prove the data survives a restart.</p>"
-    "<p><strong>Time:</strong> 35 minutes &middot; <strong>Deliverable:</strong> both containers "
-    "healthy and the task still there after <code>restart web</code>.</p>",
+    "stack",
+    "Run the whole stack with Compose",
+    "<p class=\"lede\">This is the first time the whole application runs: the web process and a "
+    "real PostgreSQL database, started with one command. Then you restart the web container and "
+    "check the task is still there.</p>"
+    + chips(["About 35 minutes", "Local only", "You finish with a working app and database"]),
 )
 
 slide(
     "step",
-    "17",
+    "stack",
     "Read the Compose file",
     cmd("cd ~/taskflow-devops\ncat compose.yaml")
     + table(
@@ -1175,7 +1316,7 @@ slide(
 
 slide(
     "step",
-    "17",
+    "stack",
     "Create your local .env",
     cmd("cp .env.example .env")
     + out(
@@ -1195,7 +1336,7 @@ slide(
 
 slide(
     "step",
-    "17",
+    "stack",
     "Start the stack and check the health",
     cmd("docker compose up -d --build\ndocker compose ps")
     + out(
@@ -1220,7 +1361,7 @@ slide(
 
 slide(
     "step",
-    "17",
+    "stack",
     "Run the end-to-end smoke test",
     cmd("./scripts/smoke-test.sh http://localhost:8000")
     + out(
@@ -1240,7 +1381,7 @@ slide(
 
 slide(
     "step",
-    "17",
+    "stack",
     "Prove PostgreSQL is really storing the data",
     cmd('docker compose exec db psql -U taskflow -d taskflow \\\n'
         '  -c "SELECT id, title, done FROM tasks;"')
@@ -1264,7 +1405,7 @@ slide(
 
 slide(
     "step",
-    "17",
+    "stack",
     "Optional: open Adminer, then stop the stack",
     cmd("docker compose --profile tools up -d adminer")
     + note(
@@ -1284,8 +1425,8 @@ slide(
 
 slide(
     "checkpoint",
-    "17",
-    "Checkpoint 17 &mdash; before you move on",
+    "stack",
+    "Checkpoint: the app and the database work together",
     checks(
         [
             "<code>docker compose ps</code> shows <code>db</code> and <code>web</code> healthy.",
@@ -1297,34 +1438,34 @@ slide(
     )
     + callout(
         "good",
-        "Session 1 is done.",
+        "That is the first half of the build.",
         "Screenshot the TaskFlow page with at least one task, plus <code>docker compose ps</code> "
-        "with both containers healthy. That is the main outcome of the first four hours.",
+        "with both containers healthy. Everything after this point is automation and delivery.",
     ),
 )
 
 # ---------------------------------------------------------------------------
-# Practical 18
+# Part: pipeline
 # ---------------------------------------------------------------------------
 slide(
     "section",
-    "18",
-    "Practical 18 &mdash; GitHub Actions: first pipeline, break it, fix it",
-    "<p><strong>Goal:</strong> push the project to GitHub, watch CI run lint + tests + Docker "
-    "build, break a test on purpose, see the red X, then fix it and get green.</p>"
-    "<p><strong>Time:</strong> 50 minutes &middot; <strong>Deliverable:</strong> a red run and a "
-    "green run, screenshotted.</p>"
+    "pipeline",
+    "Make the tests run on every push",
+    "<p class=\"lede\">You will push the project to GitHub and let a fresh machine run the lint, "
+    "the tests and a Docker build. Then you break one test on purpose, watch the run go red, and "
+    "fix it.</p>"
+    + chips(["About 50 minutes", "GitHub account", "You finish with a red run and a green run"])
     + callout(
         "tip",
-        "CI means a fresh machine tests your code.",
-        "If it passes there, you have evidence the code works outside your laptop. That is why the "
-        "green badge matters.",
+        "Why a green tick is worth something",
+        "CI runs on a machine that has never seen your laptop. If the tests pass there, you have "
+        "evidence the code works for someone else too.",
     ),
 )
 
 slide(
     "step",
-    "18",
+    "pipeline",
     "Create the GitHub repository",
     note(
         "In the browser: <strong>github.com/new</strong> &rarr; name <code>taskflow-devops</code> "
@@ -1344,7 +1485,7 @@ slide(
 
 slide(
     "step",
-    "18",
+    "pipeline",
     "Connect and push your local repository",
     cmd(
         "cd ~/taskflow-devops\n"
@@ -1373,7 +1514,7 @@ slide(
 
 slide(
     "step",
-    "18",
+    "pipeline",
     "Watch the pipeline run",
     note(
         "In the browser: your repository &rarr; <strong>Actions</strong> tab &rarr; the latest "
@@ -1394,7 +1535,7 @@ slide(
 
 slide(
     "step",
-    "18",
+    "pipeline",
     "Break the build on purpose",
     note(
         "Open <code>app/tests/test_app.py</code> and change one assertion from "
@@ -1420,7 +1561,7 @@ slide(
 
 slide(
     "step",
-    "18",
+    "pipeline",
     "Fix it and get back to green",
     cmd(
         "git add app/tests/test_app.py\n"
@@ -1445,8 +1586,8 @@ slide(
 
 slide(
     "checkpoint",
-    "18",
-    "Checkpoint 18 &mdash; before you move on",
+    "pipeline",
+    "Checkpoint: red, then green",
     checks(
         [
             "The repository exists and contains <code>.github/workflows/ci.yml</code>.",
@@ -1465,26 +1606,27 @@ slide(
 )
 
 # ---------------------------------------------------------------------------
-# Practical 19
+# Part: secure
 # ---------------------------------------------------------------------------
 slide(
     "section",
-    "19",
-    "Practical 19 &mdash; DevSecOps: Trivy + Gitleaks",
-    "<p><strong>Goal:</strong> find vulnerabilities in the image, find a leaked secret in a scratch "
-    "file, fix both, and read the security workflow that runs on every push.</p>"
-    "<p><strong>Time:</strong> 30 minutes &middot; <strong>Deliverable:</strong> a Trivy report and "
-    "one caught fake key.</p>"
+    "secure",
+    "Look for secrets and known vulnerabilities",
+    "<p class=\"lede\">Two scanners, two different questions. Trivy asks whether the image "
+    "contains known vulnerable packages. Gitleaks asks whether a password or key was ever written "
+    "into the repository.</p>"
+    + chips(["About 30 minutes", "No cloud cost", "You finish with two scan reports"])
     + callout(
         "tip",
-        "Shift left.",
-        "Security checks run early, automatically, on every change &mdash; not in a yearly audit.",
+        "Do it on every push",
+        "Security checks are useful when they run early and automatically, not once a year before "
+        "an audit.",
     ),
 )
 
 slide(
     "step",
-    "19",
+    "secure",
     "Scan the image with Trivy",
     cmd("cd ~/taskflow-devops\ntrivy image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0")
     + out(
@@ -1507,7 +1649,7 @@ slide(
 
 slide(
     "step",
-    "19",
+    "secure",
     "No Trivy installed? Run it from a container",
     cmd(
         "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \\\n"
@@ -1528,7 +1670,7 @@ slide(
 
 slide(
     "step",
-    "19",
+    "secure",
     "Plant a fake secret and catch it with Gitleaks",
     cmd(
         "mkdir -p /tmp/leak-demo && cd /tmp/leak-demo\n"
@@ -1559,7 +1701,7 @@ slide(
 
 slide(
     "step",
-    "19",
+    "secure",
     "Delete the fake key and scan the real repository",
     cmd(
         "cd /tmp && rm -rf leak-demo\n"
@@ -1587,7 +1729,7 @@ slide(
 
 slide(
     "step",
-    "19",
+    "secure",
     "Read the security workflow",
     cmd("cat .github/workflows/security.yml")
     + out(
@@ -1614,8 +1756,8 @@ slide(
 
 slide(
     "checkpoint",
-    "19",
-    "Checkpoint 19 &mdash; before you move on",
+    "secure",
+    "Checkpoint: the scans are recorded",
     checks(
         [
             "Trivy report recorded (library, CVE, severity).",
@@ -1633,27 +1775,27 @@ slide(
 )
 
 # ---------------------------------------------------------------------------
-# Practical 20
+# Part: cluster
 # ---------------------------------------------------------------------------
 slide(
     "section",
-    "20",
-    "Practical 20 &mdash; Kubernetes on minikube",
-    "<p><strong>Goal:</strong> run TaskFlow with a Pod, a Deployment (2 replicas), a Service, a "
-    "ConfigMap, a Secret and PostgreSQL, then inspect each object with <code>kubectl</code>.</p>"
-    "<p><strong>Time:</strong> 60 minutes &middot; <strong>Needs:</strong> 4 GB free RAM &middot; "
-    "<strong>Deliverable:</strong> 2 web replicas Running and a self-healed Pod.</p>"
+    "cluster",
+    "Run the same container on Kubernetes",
+    "<p class=\"lede\">Same image, different runtime. You will start a small cluster, load the "
+    "image into it, apply the manifests, and watch Kubernetes keep two copies of the app alive "
+    "even when you delete one.</p>"
+    + chips(["About 60 minutes", "4 GB free RAM", "You finish with two Pods and a Service"])
     + callout(
         "tip",
-        "Declare the desired state.",
-        "You write <code>replicas: 2</code>; the cluster keeps working until two Pods exist. A "
+        "Describe what you want, not what to do",
+        "You write <code>replicas: 2</code> and the cluster works until two Pods are running. A "
         "Deployment replaces dead Pods; a Service gives them one stable address.",
     ),
 )
 
 slide(
     "step",
-    "20",
+    "cluster",
     "Start the cluster",
     cmd("minikube start --driver=docker --cpus=2 --memory=3500\nkubectl get nodes")
     + out(
@@ -1676,7 +1818,7 @@ slide(
 
 slide(
     "step",
-    "20",
+    "cluster",
     "Load your local image into minikube",
     cmd("minikube image load taskflow:1.0.0\nminikube image ls | grep taskflow")
     + out(
@@ -1697,7 +1839,7 @@ slide(
 
 slide(
     "step",
-    "20",
+    "cluster",
     "Apply the manifests",
     cmd("cd ~/taskflow-devops\nkubectl apply -k k8s/")
     + out(
@@ -1721,7 +1863,7 @@ slide(
 
 slide(
     "step",
-    "20",
+    "cluster",
     "Wait for the rollout and inspect the objects",
     cmd(
         "kubectl get all -n taskflow\n"
@@ -1747,7 +1889,7 @@ slide(
 
 slide(
     "step",
-    "20",
+    "cluster",
     "Look inside the objects",
     cmd(
         "kubectl describe deployment taskflow-web -n taskflow\n"
@@ -1768,7 +1910,7 @@ slide(
 
 slide(
     "step",
-    "20",
+    "cluster",
     "Open TaskFlow and prove the data is in PostgreSQL",
     cmd("kubectl port-forward -n taskflow svc/taskflow-web 8081:80")
     + note(
@@ -1789,7 +1931,7 @@ slide(
 
 slide(
     "step",
-    "20",
+    "cluster",
     "Prove self-healing, then clean up",
     cmd("kubectl delete pod -n taskflow -l app.kubernetes.io/name=taskflow-web\nkubectl get pods -n taskflow -w")
     + out(
@@ -1814,8 +1956,8 @@ slide(
 
 slide(
     "checkpoint",
-    "20",
-    "Checkpoint 20 &mdash; before you move on",
+    "cluster",
+    "Checkpoint: two Pods and one Service",
     checks(
         [
             "<code>kubectl get nodes</code> shows <code>Ready</code>.",
@@ -1836,28 +1978,27 @@ slide(
 )
 
 # ---------------------------------------------------------------------------
-# Practical 21
+# Part: deploy
 # ---------------------------------------------------------------------------
 slide(
     "section",
-    "21",
-    "Practical 21 &mdash; Deploy the container on AWS EC2",
-    "<p><strong>Goal:</strong> run your image on a real EC2 instance and open TaskFlow from the "
-    "public IP, then destroy everything. You do it the automated way, then optionally by hand.</p>"
-    "<p><strong>Time:</strong> 50 minutes &middot; <strong>Cost:</strong> about one cent &middot; "
-    "<strong>Deliverable:</strong> the URL in the browser and <code>7 destroyed</code>.</p>"
+    "deploy",
+    "Put it on the internet, then switch it off",
+    "<p class=\"lede\">Last part. You will point Terraform at the image you published, let "
+    "cloud-init start it on a real EC2 instance, open the URL, and then destroy the instance "
+    "before you close the laptop.</p>"
+    + chips(["About 50 minutes", "About one cent", "You finish with a live URL and an empty account"])
     + callout(
         "danger",
-        "Two tracks, same result.",
-        "<strong>Track A</strong> (Terraform + cloud-init) is the tested path and what real teams "
-        "do. <strong>Track B</strong> (console + SSH) is optional and shows what the automation "
-        "replaced. Do Track A first.",
+        "Do not skip the destroy",
+        "A t3.micro left running costs money and marks. The last slide of this part is "
+        "<code>terraform destroy</code>, not <code>apply</code>.",
     ),
 )
 
 slide(
     "step",
-    "21",
+    "deploy",
     "Confirm the account and region one more time",
     cmd("aws sts get-caller-identity\naws configure get region")
     + out(
@@ -1879,7 +2020,7 @@ slide(
 
 slide(
     "step",
-    "21",
+    "deploy",
     "Point Terraform at your image",
     note(
         "Open <code>terraform/terraform.tfvars</code> and change three lines. "
@@ -1888,7 +2029,7 @@ slide(
     )
     + out(
         "enable_ec2 = true\n"
-        'app_image  = "YOUR_DOCKERHUB_USER/taskflow:1.0.0"   # from Practical 16\n'
+        'app_image  = "YOUR_DOCKERHUB_USER/taskflow:1.0.0"   # the image you pushed earlier\n'
         'key_name   = ""                                      # empty = no SSH, URL still works\n'
         'ami_id     = ""                                      # empty = auto-select Ubuntu 22.04\n'
         "enable_ssm = false                                   # true adds an IAM role (needs IAM write)",
@@ -1904,7 +2045,7 @@ slide(
 
 slide(
     "step",
-    "21",
+    "deploy",
     "Plan: expect seven resources",
     cmd("cd ~/taskflow-devops/terraform\nterraform plan")
     + out(
@@ -1931,7 +2072,7 @@ slide(
 
 slide(
     "step",
-    "21",
+    "deploy",
     "Apply and read the outputs",
     cmd("terraform apply")
     + note("Type <code>yes</code>. The instance is created in about 15 seconds.")
@@ -1956,7 +2097,7 @@ slide(
 
 slide(
     "step",
-    "21",
+    "deploy",
     "The app is not ready yet: wait for it",
     note(
         "<code>apply</code> returns as soon as AWS creates the instance. cloud-init still has to "
@@ -1982,7 +2123,7 @@ slide(
 
 slide(
     "step",
-    "21",
+    "deploy",
     "Open it and prove it works",
     note(
         "Open the <code>app_url</code> in your browser. You should see the TaskFlow page, add a "
@@ -2007,7 +2148,7 @@ slide(
 
 slide(
     "step",
-    "21",
+    "deploy",
     "Optional: look inside the instance over SSH",
     note(
         "Only if you set <code>key_name</code> to a key pair you own. Create one in "
@@ -2040,7 +2181,7 @@ slide(
 
 slide(
     "step",
-    "21",
+    "deploy",
     "Destroy now, not later",
     cmd("cd ~/taskflow-devops/terraform\nterraform destroy")
     + note("Type <code>yes</code>.")
@@ -2072,8 +2213,8 @@ slide(
 
 slide(
     "checkpoint",
-    "21",
-    "Checkpoint 21 &mdash; before you finish",
+    "deploy",
+    "Checkpoint: a live URL and an empty account",
     checks(
         [
             "<code>terraform apply</code> created <strong>7</strong> resources and printed <code>app_url</code>.",
@@ -2098,37 +2239,37 @@ slide(
 # ---------------------------------------------------------------------------
 slide(
     "section",
-    "Finish",
-    "Final demo checklist &mdash; the last 20 minutes",
-    "<p>You show five things. Have them open before you are called.</p>"
+    "finish",
+    "The last twenty minutes",
+    "<p>When you are called up, show five things. Open them all before your turn.</p>"
     + table(
         ["#", "Show", "Evidence"],
         [
-            ["1", "`terraform plan` says 6 to add, then `destroy` says 6 destroyed", "Terminal screenshot"],
-            ["2", "Ansible second run says `changed=0`", "Terminal screenshot"],
-            ["3", "Compose: both containers healthy, task visible in psql", "Browser + terminal"],
+            ["1", "<code>terraform plan</code> says 6 to add, then <code>destroy</code> says 6 destroyed", "Terminal screenshot"],
+            ["2", "The second Ansible run says <code>changed=0</code>", "Terminal screenshot"],
+            ["3", "Both containers healthy, and the task visible in <code>psql</code>", "Browser + terminal"],
             ["4", "A red CI run and a green CI run", "GitHub Actions screenshots"],
             ["5", "TaskFlow on the EC2 public URL, then no running instances", "Browser + terminal"],
         ],
     )
     + callout(
         "tip",
-        "Rehearse once.",
-        "Open every tab and terminal you need, in order, and click through them. A confident demo "
-        "takes four minutes; a disorganised one takes fifteen.",
+        "Run through it once, out loud.",
+        "Open every tab and terminal you need, in the order you will use them. A calm demo takes "
+        "four minutes; hunting for the right window takes fifteen.",
     ),
 )
 
 slide(
     "step",
-    "Finish",
-    "What to submit",
+    "finish",
+    "What to hand in",
     table(
         ["Item", "What it is", "Where"],
         [
-            ["Journal", "Answers, tables, reflections for Practicals 12&ndash;21", "PDF or Word"],
-            ["Evidence pack", "Screenshots named <code>12-*.png</code> &hellip; <code>21-*.png</code>", "Folder or PDF"],
-            ["Repository", "Your GitHub URL with green Actions", "Link in the journal"],
+            ["Build journal", "Your answers, tables and one short reflection per part", "PDF or Word"],
+            ["Evidence pack", "Screenshots named <code>01-plan.png</code> through <code>10-deploy.png</code>", "Folder or PDF"],
+            ["Repository", "Your GitHub URL, with the Actions tab green", "Link in the journal"],
             ["Image", "Your Docker Hub URL", "Link in the journal"],
             ["Reflection", "Half a page: what broke, what you fixed, what you would change", "Journal"],
         ],
@@ -2137,55 +2278,62 @@ slide(
         "warn",
         "Before you close the laptop:",
         "run <code>docker compose down -v</code>, <code>minikube stop</code>, and confirm "
-        "<code>terraform destroy</code> is complete. The lecturer checks the AWS console after the "
-        "session; a running instance costs marks and money.",
+        "<code>terraform destroy</code> is complete. A running instance costs marks and money.",
     ),
 )
 
 slide(
     "section",
-    "Finish",
-    "You shipped it.",
-    '<p class="lede">You took one small application through infrastructure as code, configuration '
-    "management, containers, a registry, orchestration, CI, security scanning, Kubernetes and a "
-    "real cloud deployment &mdash; and you cleaned up after yourself.</p>"
+    "finish",
+    "That is the whole build.",
+    '<p class="lede">One small application, ten parts, and a clean exit. You described the '
+    "infrastructure in code, configured a server, packaged the app, published it, ran it with a "
+    "database, automated the tests, scanned it, ran it on Kubernetes, and opened it from a public "
+    "URL. Then you removed everything you created.</p>"
     '<div class="biglist">'
-    "<div><b>Keep the manual open</b> for the troubleshooting table and the command cheat sheet.</div>"
-    "<div><b>Everything you need to revise</b> is in <code>docs/student-lab-manual.html</code>.</div>"
-    "<div><b>Next steps:</b> a real domain and HTTPS, a managed database, a load balancer, autoscaling.</div>"
+    "<div><b>For the viva:</b> pick any part and explain what problem it solved and what you would do differently.</div>"
+    "<div><b>For revision:</b> the lab manual has the same build with extra explanation and a troubleshooting table.</div>"
+    "<div><b>Next:</b> a real domain with HTTPS, a managed database, a load balancer, autoscaling, and a proper secret manager.</div>"
     "</div>"
-    '<div class="cover-meta"><span>Practicals 12&ndash;21 complete</span>'
-    '<span><a href="index.html">Back to start</a></span></div>',
+    '<div class="cover-meta"><span>Ten parts &middot; one project</span>'
+    '<span><a href="index.html">Back to the start</a></span></div>',
 )
 
 
 def main() -> None:
-    # number the step slides inside each practical
-    counts: dict[str, int] = {}
-    for s in SLIDES:
-        if s["kind"] == "step":
-            counts[s["p"]] = counts.get(s["p"], 0) + 1
-    seen: dict[str, int] = {}
+    total_steps = sum(1 for s in SLIDES if s["kind"] == "step")
+    step_no = 0
     parts: list[str] = []
     for s in SLIDES:
-        cls = "slide " + s["kind"]
-        attrs = f'data-p="{html.escape(s["p"])}" data-title="{html.escape(s["title"], quote=True)}"'
-        kicker = ""
+        kind = s["kind"]
         p = s["p"]
-        if s["kind"] == "step":
-            seen[p] = seen.get(p, 0) + 1
+        label = stage_label(p)
+        cls = "slide " + kind
+        attrs = (
+            f'data-stage="{html.escape(p)}" '
+            f'data-stage-label="{html.escape(label, quote=True)}" '
+            f'data-title="{html.escape(s["title"], quote=True)}"'
+        )
+        kicker = ""
+        stage_mark = ""
+        if kind == "step":
+            step_no += 1
             kicker = (
                 '<div class="kicker">'
-                f'<span class="pill">Practical {html.escape(p)}</span>'
-                f'<span class="stepno">Step {seen[p]} of {counts[p]}</span>'
+                f'<span class="chapter">{label}</span>'
+                f'<span class="stepno">Step {step_no} of {total_steps}</span>'
                 "</div>"
             )
-        elif s["kind"] == "section" and p not in ("Start", "Finish"):
-            kicker = f'<div class="kicker"><span class="pill">Practical {html.escape(p)}</span></div>'
-        elif s["kind"] == "section":
-            kicker = '<div class="kicker"><span class="pill setup">Guide</span></div>'
+        elif kind == "section":
+            kicker = f'<div class="kicker"><span class="chapter">{label}</span></div>'
+            if p in STAGE_NO:
+                stage_mark = f'<div class="stage-no" aria-hidden="true">{STAGE_NO[p]:02d}</div>'
+            elif p == "setup":
+                stage_mark = '<div class="stage-no" aria-hidden="true">00</div>'
+        elif kind == "cover":
+            kicker = '<div class="kicker"><span class="chapter">A build log</span></div>'
         parts.append(
-            f'<section class="{cls}" {attrs}>\n{kicker}\n<h2>{s["title"]}</h2>\n{s["body"]}\n</section>'
+            f'<section class="{cls}" {attrs}>\n{stage_mark}\n{kicker}\n<h2>{s["title"]}</h2>\n{s["body"]}\n</section>'
         )
 
     template = (ROOT / "_steps_template.html").read_text(encoding="utf-8")

@@ -391,7 +391,13 @@ def build(md_name: str, html_name: str, title: str, description: str, crumb: str
 
 
 def main() -> None:
-    side_links = (
+    student_links = (
+        '<a href="index.html">Start here</a>'
+        '<a href="student-step-by-step.html">Step-by-step guide</a>'
+        '<a href="student-lab-manual.html">Student lab manual</a>'
+        '<a href="../README.md">Project README</a>'
+    )
+    lecturer_links = (
         '<a href="index.html">Start here</a>'
         '<a href="student-step-by-step.html">Step-by-step guide</a>'
         '<a href="student-lab-manual.html">Student lab manual</a>'
@@ -402,9 +408,9 @@ def main() -> None:
         "index.md",
         "index.html",
         "TaskFlow · Start here",
-        "Choose the click-through step-by-step guide, the student lab manual or the lecturer guide for the TaskFlow DevOps capstone (Practicals 12–21).",
+        "Choose the click-through build log or the student lab manual for the TaskFlow DevOps capstone (Practicals 12–21).",
         "TaskFlow · Practicals 12–21",
-        side_links,
+        student_links,
         '<a class="btn primary" href="student-step-by-step.html">Start step-by-step</a> '
         '<a class="btn" href="student-lab-manual.html">Open the manual</a>',
         toc_depth="1-2",
@@ -415,8 +421,8 @@ def main() -> None:
         "TaskFlow · Student Lab Manual (Practicals 12–21)",
         "A beginner-friendly, 8-hour DevOps capstone: Terraform, Ansible, Docker, Compose, GitHub Actions, DevSecOps, Kubernetes and AWS EC2.",
         "Student lab manual · Practicals 12–21",
-        side_links,
-        '<a class="btn primary" href="lecturer-guide.html">Lecturer guide</a>',
+        student_links,
+        '<a class="btn primary" href="student-step-by-step.html">Step-by-step guide</a>',
         toc_depth="2",
     )
     build(
@@ -425,7 +431,7 @@ def main() -> None:
         "TaskFlow · Lecturer Guide (Tested Solutions & Run Sheet)",
         "Run sheet, tested practice-task solutions, marking rubric, viva answers and troubleshooting for the TaskFlow DevOps capstone.",
         "Lecturer guide · 8-hour delivery pack",
-        side_links,
+        lecturer_links,
         '<a class="btn primary" href="student-lab-manual.html">Student manual</a>',
     )
 

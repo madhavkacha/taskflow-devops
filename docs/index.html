@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TaskFlow · Start here</title>
-<meta name="description" content="Choose the click-through step-by-step guide, the student lab manual or the lecturer guide for the TaskFlow DevOps capstone (Practicals 12–21).">
+<meta name="description" content="Choose the click-through build log or the student lab manual for the TaskFlow DevOps capstone (Practicals 12–21).">
 <style>
 :root {
   --ink: #0f172a;
@@ -271,7 +271,7 @@ code {
 
     </nav>
     <div class="side-links">
-      <a href="index.html">Start here</a><a href="student-step-by-step.html">Step-by-step guide</a><a href="student-lab-manual.html">Student lab manual</a><a href="lecturer-guide.html">Lecturer guide</a><a href="../README.md">Project README</a>
+      <a href="index.html">Start here</a><a href="student-step-by-step.html">Step-by-step guide</a><a href="student-lab-manual.html">Student lab manual</a><a href="../README.md">Project README</a>
     </div>
   </aside>
 
@@ -287,7 +287,7 @@ code {
       <div class="hero">
   <div class="kicker">TaskFlow · Practicals 12–21</div>
   <h1>Start here</h1>
-  <p>Three documents: a click-through step-by-step guide, a student lab manual you can follow command by command, and a lecturer guide with the run sheet and tested solutions. All standalone HTML &mdash; no internet, server or build step needed.</p>
+  <p>Two documents: a click-through build log that gives you one command per screen, and a lab manual you can follow command by command. Both are standalone HTML &mdash; no internet, server or build step needed.</p>
   <div class="badges">
     <span class="badge">8 hours total</span>
     <span class="badge">2 &times; 4-hour sessions</span>
@@ -301,31 +301,23 @@ code {
 <thead>
 <tr>
 <th>Document</th>
-<th>Audience</th>
 <th>Contains</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong><a href="student-step-by-step.html">Step-by-step guide</a></strong></td>
-<td>Students</td>
-<td>One command per slide, the exact output to expect, then click Next. Best for the live session</td>
+<td>One command per slide, the output to expect, then click Next. The fastest way through the build in the live session</td>
 </tr>
 <tr>
 <td><strong><a href="student-lab-manual.html">Student lab manual</a></strong></td>
-<td>Students</td>
 <td>Accounts and software setup, the 8-hour schedule, all ten practicals with commands and expected output, checkpoints, practice tasks, troubleshooting, submission checklist</td>
-</tr>
-<tr>
-<td><strong><a href="lecturer-guide.html">Lecturer guide</a></strong></td>
-<td>Lecturer only</td>
-<td>Minute-by-minute run sheet, pre-session email, tested solutions to every practice task, 25-mark rubric, 30 viva questions with answers, cleanup and contingency plans</td>
 </tr>
 </tbody>
 </table>
 <div class="callout tip">
-<span class="label">First time here?</span>
-Read the <strong>Prerequisites and accounts</strong> section of the student manual <em>before</em> the session, install the tools, and run <code>./scripts/preflight.sh</code> until every line is <code>[ OK ]</code>. That single step saves about an hour of live debugging.
+<span class="label">Before the session</span>
+Read <strong>Prerequisites and accounts</strong> in the student manual, then clone the project and run <code>./scripts/setup.sh</code>. It installs Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks and the Python packages in one go. Finish with <code>./scripts/preflight.sh</code> until every line is <code>[ OK ]</code>. That half hour saves about an hour of live debugging.
 </div>
 
 <h2 id="what-you-will-build">What you will build</h2>
@@ -348,15 +340,11 @@ EC2        →  the same container, opened from a public URL, then deleted
 ├── ansible/        configuration management
 ├── k8s/            Kubernetes manifests
 ├── .github/        CI and security workflows
-├── scripts/        preflight, smoke test, EC2 deploy
-├── docs/           the two guides (this page)
+├── scripts/        setup, preflight, smoke test, EC2 deploy
+├── docs/           the guides and this page
 └── practice/       task sheets and templates
 </code></pre>
 <p>See <a href="../README.md"><code>README.md</code></a> for the quick start, the practical map and the tested evidence table.</p>
-<div class="callout warn">
-<span class="label">Do not publish the lecturer guide</span>
-It contains the practice-task solutions and the marking scheme. Share `student-lab-manual.html` with students; keep `lecturer-guide.html` in a private branch or off the student template.
-</div>
     </main>
   </div>
 </div>

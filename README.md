@@ -6,10 +6,9 @@ This repository is the tested reference project for **BCA (Hons) Semester VIII, 
 
 > **New to DevOps?** Open the HTML guide, not this file:
 >
-> - [`docs/student-step-by-step.html`](docs/student-step-by-step.html) — the click-through guide: one command per slide, the expected output, then Next
+> - [`docs/student-step-by-step.html`](docs/student-step-by-step.html) — the click-through build log: one command per slide, the expected output, then Next
 > - [`docs/student-lab-manual.html`](docs/student-lab-manual.html) — every command, expected output, checkpoint and practice task
-> - [`docs/lecturer-guide.html`](docs/lecturer-guide.html) — 4 h + 4 h run sheet, tested solutions, viva answers, rubric
-> - [`docs/index.html`](docs/index.html) — landing page that links all three
+> - [`docs/index.html`](docs/index.html) — landing page that links both student documents
 >
 > The HTML files are standalone: open them in any browser, no server needed.
 
@@ -33,8 +32,8 @@ taskflow-devops/
 ├── ansible/                  nginx playbook with idempotency proof
 ├── k8s/                      Namespace, ConfigMap, Secret, PVC, Postgres, web, Service
 ├── .github/workflows/        ci.yml (lint/test/build/smoke), security.yml (Gitleaks/Trivy)
-├── scripts/                  preflight.sh, smoke-test.sh, wait-for-app.sh, deploy-to-ec2.sh, ec2-user-data.sh
-├── docs/                     HTML lab manual, lecturer guide, source Markdown
+├── scripts/                  setup.sh, preflight.sh, smoke-test.sh, wait-for-app.sh, deploy-to-ec2.sh, ec2-user-data.sh
+├── docs/                     HTML guides, source Markdown, deck builder
 └── practice/                 task sheets, evidence log, reflection template
 ```
 
@@ -44,10 +43,13 @@ taskflow-devops/
 git clone <this-repo> taskflow-devops
 cd taskflow-devops
 chmod +x scripts/*.sh
+./scripts/setup.sh              # one-shot install: Terraform, AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks, Python deps
 ./scripts/preflight.sh          # every line must be [ OK ]
 docker compose up -d --build
 ./scripts/smoke-test.sh http://localhost:8000
 ```
+
+`scripts/setup.sh` is idempotent: it reports what is already installed and only fills the gaps. Run it with `--check` to see the state without changing anything, or `--help` for the other flags. Docker Desktop itself is still a Windows install — the script reminds you to switch on WSL integration.
 
 Open <http://localhost:8000>. To stop and keep data: `docker compose down`. To wipe the database: `docker compose down -v`.
 
@@ -130,13 +132,13 @@ The guides are generated from Markdown so code and styling stay consistent:
 ```bash
 pip install markdown
 python docs/build_docs.py   # manual, lecturer guide, landing page
-python docs/build_steps.py  # click-through step-by-step guide
+python docs/build_steps.py  # click-through build log
 ```
 
-This writes `docs/student-lab-manual.html`, `docs/lecturer-guide.html`,
-`docs/index.html` and `docs/student-step-by-step.html`. The deck's shell (CSS and
-navigation) lives in `docs/_steps_template.html`; its content is the ordered
-`slide(...)` calls in `docs/build_steps.py`.
+or simply `make docs`. That writes `docs/student-lab-manual.html`,
+`docs/lecturer-guide.html`, `docs/index.html` and `docs/student-step-by-step.html`.
+The deck's shell (CSS and navigation) lives in `docs/_steps_template.html`; its
+content is the ordered `slide(...)` calls in `docs/build_steps.py`.
 
 ## Licence and reuse
 

@@ -298,7 +298,7 @@ code {
 
     </nav>
     <div class="side-links">
-      <a href="index.html">Start here</a><a href="student-step-by-step.html">Step-by-step guide</a><a href="student-lab-manual.html">Student lab manual</a><a href="lecturer-guide.html">Lecturer guide</a><a href="../README.md">Project README</a>
+      <a href="index.html">Start here</a><a href="student-step-by-step.html">Step-by-step guide</a><a href="student-lab-manual.html">Student lab manual</a><a href="../README.md">Project README</a>
     </div>
   </aside>
 
@@ -307,7 +307,7 @@ code {
       <div class="crumb">Student lab manual · Practicals 12–21</div>
       <div class="actions">
         <button class="btn" type="button" data-print>Print / PDF</button>
-        <a class="btn primary" href="lecturer-guide.html">Lecturer guide</a>
+        <a class="btn primary" href="student-step-by-step.html">Step-by-step guide</a>
       </div>
     </div>
     <main class="content">
@@ -622,6 +622,11 @@ The root user can delete the whole account. Use the IAM user's access key for th
 </tbody>
 </table>
 <p><strong>Hardware:</strong> 8 GB RAM minimum (16 GB comfortable), 25 GB free disk, virtualization enabled in BIOS. Docker Desktop + minikube together need about 4 GB RAM.</p>
+<div class="callout tip">
+<span class="label">Shortcut: one script does steps 4–6</span>
+If Ubuntu and Docker Desktop are already installed, you can skip the long install blocks below. Clone the repository (step 8), run <code>./scripts/setup.sh</code>, then come back to step 7 to configure AWS. The script installs Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks and the Python packages, creates <code>.env</code>, and prints your public IP. It is safe to run more than once. The manual keeps the long route so you can see what was installed and repair it by hand if something goes wrong.
+</div>
+
 <h3 id="4-install-wsl2-and-ubuntu-windows-powershell-as-administrator">4. Install WSL2 and Ubuntu (Windows PowerShell as Administrator)</h3>
 <pre><code class="language-powershell">wsl --install -d Ubuntu-22.04
 </code></pre>
@@ -713,6 +718,7 @@ Use the college Linux server (ask for an account) or a lab PC. Docker Desktop ne
 git clone https://github.com/YOUR-LECTURER/taskflow-devops.git
 cd taskflow-devops
 chmod +x scripts/*.sh
+./scripts/setup.sh        # skip this line if you did steps 4-6 by hand
 ./scripts/preflight.sh
 </code></pre>
 <p>Expected ending:</p>
@@ -731,8 +737,8 @@ chmod +x scripts/*.sh
 ├── ansible/                 nginx playbook + idempotency demo
 ├── k8s/                     Namespace, ConfigMap, Secret, Postgres, Deployment, Service
 ├── .github/workflows/       ci.yml + security.yml
-├── scripts/                 preflight, smoke test, wait, EC2 deploy
-└── docs/                    this manual + lecturer guide
+├── scripts/                 setup, preflight, smoke test, wait, EC2 deploy
+└── docs/                    this manual + step-by-step guide
 </code></pre>
 <h3 id="architecture-the-picture-to-draw-in-your-journal">Architecture (the picture to draw in your journal)</h3>
 <pre><code class="language-text">                 git push
@@ -879,7 +885,7 @@ The provider block sets `skip_credentials_validation`, `skip_metadata_api_check`
 <li>[ ] <code>terraform plan</code> says <strong>6 to add</strong>.</li>
 <li>[ ] No AWS resource has been created yet.</li>
 </ul>
-<p><strong>Practice task:</strong> add an output called <code>bucket_domain_name</code> that returns <code>aws_s3_bucket.artifacts.bucket_domain_name</code>. Run <code>terraform plan</code> and confirm the new output appears. (Solution in the lecturer guide.)</p>
+<p><strong>Practice task:</strong> add an output called <code>bucket_domain_name</code> that returns <code>aws_s3_bucket.artifacts.bucket_domain_name</code>. Run <code>terraform plan</code> and confirm the new output appears.</p>
 <p><strong>Viva:</strong> What is the difference between <code>terraform plan</code> and <code>terraform apply</code>? Why should the plan be reviewed before applying?</p>
 <h2 id="13-terraform-on-aws-apply-and-destroy"><span class="num">13</span> Terraform on AWS: apply and destroy</h2>
 <div class="meta"><span>40 minutes</span><span>CO4</span><span>AWS cost: cents</span><span>Destroy at the end</span></div>

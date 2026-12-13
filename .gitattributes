@@ -1,0 +1,5 @@
+# Shell scripts and the Makefile must keep LF endings: bash and make both
+# fail on CRLF. Without this, a Windows checkout with core.autocrlf=true
+# rewrites them on checkout.
+*.sh      text eol=lf
+Makefile  text eol=lf
