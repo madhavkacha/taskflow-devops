@@ -1303,10 +1303,20 @@ slide(
     cmd("docker push YOUR_DOCKERHUB_USER/taskflow:1.0.0")
     + out(
         "The push refers to repository [docker.io/YOUR_DOCKERHUB_USER/taskflow]\n"
-        "5f70bf18a086: Pushed\n"
-        "2c697fc2a2c0: Pushed\n"
-        "9c265ea9a7f9: Pushed\n"
-        "1.0.0: digest: sha256:6d0be18a5506cbce5bce2bf4a3a25e4599f93bb3db428fadaefb49a59429da2f size: 856"
+        "6dfc8f3e86e8: Pushed\n"
+        "0329d15c3e27: Pushed\n"
+        "e3e428093f5e: Pushed\n"
+        "30f3668fa759: Pushed\n"
+        "40748add9f4f: Pushed\n"
+        "1.0.0: digest: sha256:d64a8d89dd7333ddd4fc66d171edeb6a6982acc18f9a8d041f4f2a2ed0cd579a size: 856\n"
+        "\n"
+        "real\t0m37.868s"
+    )
+    + note(
+        "Five <code>Pushed</code> lines: one per layer, not one per file. The <code>digest</code> "
+        "line is the image's fingerprint; every machine that pulls it gets exactly those bytes. "
+        "On a normal home connection the push takes 30&ndash;60 seconds, because only the layers "
+        "the registry has never seen are uploaded."
     )
     + note(
         "Refresh the Docker Hub page. You should see the tag <code>1.0.0</code> and a compressed "
@@ -2213,7 +2223,8 @@ slide(
     "The app is not ready yet: wait for it",
     note(
         "<code>apply</code> returns as soon as AWS creates the instance. cloud-init still has to "
-        "install Docker, pull your image and start the container. That takes 2&ndash;4 minutes."
+        "install Docker, pull your image and start the container. That usually takes 1&ndash;4 "
+        "minutes."
     )
     + cmd(
         'cd ~/taskflow-devops\n'
@@ -2221,15 +2232,17 @@ slide(
     )
     + out(
         "Waiting up to 600s for http://13.232.145.189/health\n"
-        "...........\n"
+        ".....\n"
         "PASS: http://13.232.145.189 is live\n"
         '{"status":"ok","version":"1.0.0"}'
     )
     + callout(
         "warn",
         "Do not refresh the browser for five minutes.",
-        "An empty page right after <code>apply</code> is normal. The dots are five-second polls; a "
-        "fresh instance usually answers after 8&ndash;20 of them.",
+        "An empty page right after <code>apply</code> is normal. Each dot is a five-second poll. On "
+        "a fast connection the instance answers after about <strong>five</strong> dots (30 seconds); "
+        "on a slow one it can take twenty. If it reaches 600 seconds the script exits non-zero: "
+        "<code>ssh</code> into the instance and read <code>sudo tail -50 /var/log/cloud-init-output.log</code>.",
     ),
 )
 

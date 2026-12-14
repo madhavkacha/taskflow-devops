@@ -906,10 +906,14 @@ taskflow:1.0.0                  8178baf370ad        301MB         78.3MB</pre></
 <div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 32 of 65</span></div>
 <h2>Push it</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker push YOUR_DOCKERHUB_USER/taskflow:1.0.0</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">The push refers to repository [docker.io/YOUR_DOCKERHUB_USER/taskflow]
-5f70bf18a086: Pushed
-2c697fc2a2c0: Pushed
-9c265ea9a7f9: Pushed
-1.0.0: digest: sha256:6d0be18a5506cbce5bce2bf4a3a25e4599f93bb3db428fadaefb49a59429da2f size: 856</pre></div><p class="lede">Refresh the Docker Hub page. You should see the tag <code>1.0.0</code> and a compressed size, usually under 120 MB.</p><div class="callout warn"><span class="ico">!</span><p><strong>toomanyrequests?</strong> Free accounts have pull limits. Wait a few minutes, or keep using the local image for the rest of the lab. The push still worked.</p></div>
+6dfc8f3e86e8: Pushed
+0329d15c3e27: Pushed
+e3e428093f5e: Pushed
+30f3668fa759: Pushed
+40748add9f4f: Pushed
+1.0.0: digest: sha256:d64a8d89dd7333ddd4fc66d171edeb6a6982acc18f9a8d041f4f2a2ed0cd579a size: 856
+
+real	0m37.868s</pre></div><p class="lede">Five <code>Pushed</code> lines: one per layer, not one per file. The <code>digest</code> line is the image's fingerprint; every machine that pulls it gets exactly those bytes. On a normal home connection the push takes 30&ndash;60 seconds, because only the layers the registry has never seen are uploaded.</p><p class="lede">Refresh the Docker Hub page. You should see the tag <code>1.0.0</code> and a compressed size, usually under 120 MB.</p><div class="callout warn"><span class="ico">!</span><p><strong>toomanyrequests?</strong> Free accounts have pull limits. Wait a few minutes, or keep using the local image for the rest of the lab. The push still worked.</p></div>
 </section>
 <section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Delete the local copy and pull it back">
 
@@ -1353,11 +1357,11 @@ ssh_command        = null</pre></div>
 
 <div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 61 of 65</span></div>
 <h2>The app is not ready yet: wait for it</h2>
-<p class="lede"><code>apply</code> returns as soon as AWS creates the instance. cloud-init still has to install Docker, pull your image and start the container. That takes 2&ndash;4 minutes.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
+<p class="lede"><code>apply</code> returns as soon as AWS creates the instance. cloud-init still has to install Docker, pull your image and start the container. That usually takes 1&ndash;4 minutes.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 ./scripts/wait-for-app.sh "$(cd terraform &amp;&amp; terraform output -raw app_url)" 600</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Waiting up to 600s for http://13.232.145.189/health
-...........
+.....
 PASS: http://13.232.145.189 is live
-{"status":"ok","version":"1.0.0"}</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Do not refresh the browser for five minutes.</strong> An empty page right after <code>apply</code> is normal. The dots are five-second polls; a fresh instance usually answers after 8&ndash;20 of them.</p></div>
+{"status":"ok","version":"1.0.0"}</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Do not refresh the browser for five minutes.</strong> An empty page right after <code>apply</code> is normal. Each dot is a five-second poll. On a fast connection the instance answers after about <strong>five</strong> dots (30 seconds); on a slow one it can take twenty. If it reaches 600 seconds the script exits non-zero: <code>ssh</code> into the instance and read <code>sudo tail -50 /var/log/cloud-init-output.log</code>.</p></div>
 </section>
 <section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Open it and prove it works">
 

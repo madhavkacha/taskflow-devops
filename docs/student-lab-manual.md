@@ -817,10 +817,16 @@ docker push YOUR_DOCKERHUB_USER/taskflow:1.0.0
 Expected ending:
 
 ```text
-...: digest: sha256:... size: ...
+The push refers to repository [docker.io/YOUR_DOCKERHUB_USER/taskflow]
+6dfc8f3e86e8: Pushed
+0329d15c3e27: Pushed
+e3e428093f5e: Pushed
+30f3668fa759: Pushed
+40748add9f4f: Pushed
+1.0.0: digest: sha256:d64a8d89... size: 856
 ```
 
-Refresh the Docker Hub page. You should see the tag `1.0.0` and the compressed size (usually under 120 MB).
+One `Pushed` line per layer, not per file. On a normal connection the push takes 30-60 seconds: only the layers Docker Hub has never seen are uploaded. Refresh the Docker Hub page afterwards: you should see the tag `1.0.0` and the compressed size (usually under 120 MB).
 
 ### 4. Prove it can be pulled back
 
@@ -1403,12 +1409,12 @@ Expected:
 
 ```text
 Waiting up to 600s for http://13.232.145.189/health
-...........
+.....
 PASS: http://13.232.145.189 is live
 {"status":"ok","version":"1.0.0"}
 ```
 
-The dots are 5-second polls. A fresh instance usually answers after 8–20 dots.
+Each dot is a 5-second poll. On a fast connection the instance answers after about **five** dots (30 seconds); on a slow one it can take twenty. If the script gives up at 600 seconds, `ssh` in (optional steps) and read `sudo tail -50 /var/log/cloud-init-output.log` - cloud-init is where the image pull and container start are logged.
 
 ### 5. Open it and prove it works
 
