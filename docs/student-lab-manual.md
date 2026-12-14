@@ -585,7 +585,9 @@ ansible-playbook -i inventory.local.ini playbook-webserver.yml --ask-become-pass
 The playbook uses the <code>apt</code> and <code>service</code> modules, which only exist on Linux. On macOS, run Ansible against a Linux target instead: the EC2 instance from Practical 21, a Multipass VM (<code>brew install multipass</code>, then <code>multipass launch --name lab</code>), or a Ubuntu container. Point the inventory at that host and the playbook runs unchanged. <code>ansible-playbook --syntax-check</code> works locally on macOS for reading practice.
 </div>
 
-Enter your Ubuntu password when prompted. Expected first run (trimmed):
+Enter your Ubuntu password when prompted. If Ansible refuses to start with `requires the locale encoding to be UTF-8`, run `export LANG=C.UTF-8 LC_ALL=C.UTF-8` once in that terminal and repeat the command; some Ubuntu installs default to `LANG=en_IN`, which is ISO-8859-1.
+
+Expected first run (trimmed):
 
 ```text
 TASK [Install nginx] *************************** changed: [localhost]
@@ -1557,6 +1559,7 @@ Work through these in order:
 | `terraform destroy` fails on bucket | Bucket is not empty | Empty the bucket or add `force_destroy = true` |
 | Ansible asks for a password repeatedly | `--ask-become-pass` not supplied | Add `-K` or `--ask-become-pass` |
 | Ansible: `requires the locale encoding to be UTF-8` | A bare SSH session has no locale | `export LANG=C.UTF-8 LC_ALL=C.UTF-8`, then run the playbook again |
+| Ansible: `bind() to 0.0.0.0:80 failed (98: Address already in use)` | Apache or another web server owns port 80 | `sudo ss -ltnp 'sport = :80'` to see the owner; on a fresh Lubuntu that is usually `apache2`. `sudo systemctl disable --now apache2`, then rerun the playbook |
 | Ansible `changed=1` on the second run | A task is not idempotent (e.g. `shell`) | Use a module (`copy`, `template`, `service`) or add `changed_when`/`creates` |
 | `minikube start` fails with memory | Docker has too little RAM | Docker Desktop → Settings → Resources → 4 GB. Colima: `colima stop && colima start --memory 6`. Then `minikube delete` and start again |
 | Pods `ErrImagePull` / `ImagePullBackOff` | Image not loaded into minikube | `minikube image load taskflow:1.0.0`; set `imagePullPolicy: IfNotPresent` |

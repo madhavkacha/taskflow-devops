@@ -105,11 +105,16 @@ say "System : $DISTRO ($ARCH_RAW)$( [ "$IS_WSL" = 1 ] && echo ' - WSL2')"
 say "Folder : $(pwd)"
 [ "$CHECK_ONLY" = 1 ] && say "Mode   : check only - nothing will be installed"
 
-# Ansible refuses to run without a UTF-8 locale, and a bare SSH session often
-# has none. C.UTF-8 exists on every supported Ubuntu and on macOS.
-if [ "$(locale charmap 2>/dev/null)" != "UTF-8" ]; then
-  export LANG=C.UTF-8
-  export LC_ALL=C.UTF-8
+# Ansible refuses to run without a UTF-8 locale. A bare SSH session, and a
+# plain LANG=en_IN desktop, both count as ISO-8859-1 even though the charset
+# lookup says otherwise, so inspect the locale names themselves.
+if ! locale 2>/dev/null | grep -qi 'utf-\?8'; then
+  if [ "$(uname -s)" = "Darwin" ]; then
+    export LANG=en_US.UTF-8
+  else
+    export LANG=C.UTF-8
+  fi
+  export LC_ALL="$LANG"
 fi
 
 SUDO=""

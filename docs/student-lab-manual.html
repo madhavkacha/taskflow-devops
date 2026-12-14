@@ -1016,7 +1016,8 @@ ansible-playbook -i inventory.local.ini playbook-webserver.yml --ask-become-pass
 The playbook uses the <code>apt</code> and <code>service</code> modules, which only exist on Linux. On macOS, run Ansible against a Linux target instead: the EC2 instance from Practical 21, a Multipass VM (<code>brew install multipass</code>, then <code>multipass launch --name lab</code>), or a Ubuntu container. Point the inventory at that host and the playbook runs unchanged. <code>ansible-playbook --syntax-check</code> works locally on macOS for reading practice.
 </div>
 
-<p>Enter your Ubuntu password when prompted. Expected first run (trimmed):</p>
+<p>Enter your Ubuntu password when prompted. If Ansible refuses to start with <code>requires the locale encoding to be UTF-8</code>, run <code>export LANG=C.UTF-8 LC_ALL=C.UTF-8</code> once in that terminal and repeat the command; some Ubuntu installs default to <code>LANG=en_IN</code>, which is ISO-8859-1.</p>
+<p>Expected first run (trimmed):</p>
 <pre><code class="language-text">TASK [Install nginx] *************************** changed: [localhost]
 TASK [Deploy the landing page] ***************** changed: [localhost]
 TASK [Ensure nginx is enabled and running] ***** changed: [localhost]
@@ -1870,6 +1871,11 @@ Work through these in order:
 <td>Ansible: <code>requires the locale encoding to be UTF-8</code></td>
 <td>A bare SSH session has no locale</td>
 <td><code>export LANG=C.UTF-8 LC_ALL=C.UTF-8</code>, then run the playbook again</td>
+</tr>
+<tr>
+<td>Ansible: <code>bind() to 0.0.0.0:80 failed (98: Address already in use)</code></td>
+<td>Apache or another web server owns port 80</td>
+<td><code>sudo ss -ltnp 'sport = :80'</code> to see the owner; on a fresh Lubuntu that is usually <code>apache2</code>. <code>sudo systemctl disable --now apache2</code>, then rerun the playbook</td>
 </tr>
 <tr>
 <td>Ansible <code>changed=1</code> on the second run</td>

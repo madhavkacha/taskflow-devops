@@ -888,7 +888,13 @@ slide(
     "configure",
     "First run: Ansible changes the machine",
     cmd("ansible-playbook -i inventory.local.ini \\\n  playbook-webserver.yml --ask-become-pass")
-    + note("Enter your Ubuntu password when prompted.")
+    + note(
+        "Enter your Ubuntu password when prompted. If Ansible refuses to start and mentions "
+        "<code>locale encoding</code>, run <code>export LANG=C.UTF-8 LC_ALL=C.UTF-8</code> in that "
+        "terminal first, then run the playbook again. If it fails at <em>Ensure nginx is enabled and "
+        "running</em> because port 80 is in use, another web server (often <code>apache2</code> on a "
+        "college image) owns it: <code>sudo systemctl disable --now apache2</code>, then repeat."
+    )
     + callout(
         "warn",
         "On macOS?",
