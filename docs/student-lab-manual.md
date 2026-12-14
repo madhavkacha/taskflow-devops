@@ -86,6 +86,11 @@ You created these earlier in the course. **Do not create duplicates** — sign i
 These practicals create **real** cloud resources in **your** account: an S3 bucket, a security group, and in Practical 21 one **t3.micro** instance. A forgotten instance or NAT Gateway costs money. Keep the <strong>$5 budget alert</strong> from Practical 8, use one region (for example <strong>us-east-1</strong>), and run the cleanup steps at the end of Practicals 13 and 21. Never create a NAT Gateway for this lab.
 </div>
 
+<div class="callout note">
+<span class="label">Preparing before the session</span>
+If your lecturer asked you to come ready, complete <strong>the setup and Practicals 12-15</strong> at home and stop at <strong>Checkpoint 15</strong>: no AWS account is needed for that part and it costs nothing. Practical 16 (push to Docker Hub) and everything after it is done in class. Before you close the laptop, run <code>trivy image --download-db-only</code> once - it downloads the ~150 MB vulnerability database so the Practical 19 scan does not wait for it.
+</div>
+
 ### 2. Verify your AWS account (2 minutes)
 
 Run these **before** the session, in the same terminal you will use for the lab (Ubuntu, WSL2 or macOS):
@@ -787,6 +792,11 @@ Run `docker ps` and stop the container using it, or use `-p 8001:8000` and open 
 **Practice task:** add a `GET /api/info` endpoint that returns `{"name":"TaskFlow","version":...}` and one pytest test for it. Rebuild the image and prove the endpoint works inside the container.
 
 **Viva:** Why is a multi-stage build better than a single-stage build? Why should the container not run as root?
+
+<div class="callout note">
+<span class="label">Pre-lab cut line</span>
+If you are preparing before the workshop, stop here. Practical 16 and everything after it happens in class. Optional: <code>trivy image --download-db-only</code> fetches the vulnerability database now, so the Practical 19 scan is immediate.
+</div>
 
 ## <span class="num">16</span> Tag, push and pull from Docker Hub
 

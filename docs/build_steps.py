@@ -156,6 +156,14 @@ slide(
     )
     + "</div></div>"
     + callout(
+        "warn",
+        "Opening this before the workshop?",
+        "Bring the machine ready through <strong>Practical 15</strong>: setup, Terraform plan and "
+        "the built image. Finish the slide called <em>Checkpoint: a healthy, non-root "
+        "container</em>, then stop - Practical 16 onwards is done in class. Nothing before that "
+        "checkpoint needs an AWS account or costs money.",
+    )
+    + callout(
         "tip",
         "Your output will not match word for word.",
         "Container IDs, IP addresses, bucket names and timings are different on every machine. "
@@ -1221,6 +1229,16 @@ slide(
             "<code>/health</code>, <code>/ready</code> and <code>POST /api/tasks</code> work.",
             "<code>whoami</code> inside the container is <code>taskflow</code>, not <code>root</code>.",
         ]
+    )
+    + callout(
+        "warn",
+        "Pre-lab cut line: this is where you stop",
+        "If your lecturer asked you to prepare before the workshop, everything up to here is the "
+        "preparation: setup, Terraform reading and the built image. <strong>Do not start Practical "
+        "16 at home</strong> - pushing to Docker Hub and everything after it happens in class. "
+        "Optional, so the Practical 19 scan starts instantly: "
+        "<code>trivy image --download-db-only</code> fetches the ~150 MB vulnerability database "
+        "without scanning anything.",
     )
     + callout(
         "good",
