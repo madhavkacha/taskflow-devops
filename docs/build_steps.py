@@ -575,7 +575,7 @@ slide(
         "Initializing provider plugins...\n"
         "- Finding hashicorp/aws versions matching \"~> 5.0\"...\n"
         "- Installing hashicorp/aws v5.100.0...\n"
-        "- Installing hashicorp/random v3.7.2...\n"
+        "- Installing hashicorp/random v3.9.1...\n"
         "\n"
         "Terraform has created a lock file .terraform.lock.hcl to record the provider\n"
         "selections it made above.\n"
@@ -584,7 +584,10 @@ slide(
     )
     + note(
         "<code>init</code> downloads the provider plugins into <code>.terraform/</code> and writes "
-        "a lock file. Run it once per project, and again whenever you change providers."
+        "a lock file. Run it once per project, and again whenever you change providers. The patch "
+        'versions can be newer than the ones above &mdash; the "~&gt; 5.0" constraint allows '
+        "that. Terraform will suggest committing <code>.terraform.lock.hcl</code>; this project "
+        "ignores it so every student resolves the current provider."
     ),
 )
 
@@ -608,9 +611,13 @@ slide(
     )
     + callout(
         "tip",
-        "Why the plan works before AWS credentials are checked",
-        "The provider block skips credential validation, so you can practise "
-        "<code>plan</code> offline. <code>apply</code> still needs real credentials.",
+        "No AWS account yet? Plan anyway.",
+        "The provider block sets three <code>skip_</code> flags, so Terraform never calls AWS "
+        "during <code>plan</code>. It still wants some credentials before it configures the "
+        "provider: if you have not run <code>aws configure</code>, put the two example values in "
+        "front of the command (see the manual). With no credentials at all you get "
+        "<code>No valid credential sources found</code>. Nothing is created until "
+        "<code>apply</code>.",
     )
     + note(
         "Read the plan like a reviewer: every <code>+</code> is something that will be created. "
@@ -624,7 +631,7 @@ slide(
     "Checkpoint: you can explain the plan",
     checks(
         [
-            "You can point at the provider, the six resources and the four outputs.",
+            "You can point at the provider, the six resources and the seven outputs in <code>outputs.tf</code> (three have values now, the EC2 ones are <code>null</code>).",
             "<code>terraform validate</code> says <strong>Success</strong>.",
             "<code>terraform plan</code> says <strong>6 to add</strong>.",
             "No AWS resource has been created yet.",
@@ -1059,7 +1066,9 @@ slide(
     cmd("cat app/Dockerfile")
     + out(
         "FROM python:3.12-slim AS builder\n"
+        "WORKDIR /build\n"
         "COPY app/requirements.txt .\n"
+        "ENV PIP_DEFAULT_TIMEOUT=60 PIP_RETRIES=10\n"
         "RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt\n"
         "\n"
         "FROM python:3.12-slim AS runtime\n"
@@ -1079,6 +1088,7 @@ slide(
             ["<code>USER taskflow</code>", "Non-root: if the app is exploited, the attacker is not root"],
             ["<code>HEALTHCHECK</code>", "Docker and Kubernetes can tell whether the app is usable"],
             ["<code>apt-get upgrade -y</code>", "Patches OS packages, so Trivy finds fewer CVEs"],
+            ["<code>PIP_RETRIES</code>", "A slow link cannot fail the build on one dropped PyPI connection"],
         ],
     ),
 )
@@ -1741,20 +1751,29 @@ slide(
         "gitleaks detect --source . --no-git -v"
     )
     + out(
-        "Finding:     AWS_ACCESS_KEY_ID = 'AKIAZ7Q2W5X8B3N6M4P1R'\n"
-        "Secret:      AKIAZ7Q2W5X8B3N6M4P1R\n"
-        "RuleID:      generic-api-key\n"
-        "Entropy:     4.12\n"
-        "File:        app.env\n"
-        "Line:        1\n"
+        "    ○\n"
+        "    │╲\n"
+        "    │ ○\n"
+        "    ○ ░\n"
+        "    ░    gitleaks\n"
         "\n"
-        "leaks found: 1"
+        "Finding:     AWS_SECRET_ACCESS_KEY = 'kR8vN2xQ5wT9yL3mB7cF1jH6pD4sG0aE2uI5oK8'\n"
+        "Secret:      kR8vN2xQ5wT9yL3mB7cF1jH6pD4sG0aE2uI5oK8\n"
+        "RuleID:      generic-api-key\n"
+        "Entropy:     5.13\n"
+        "File:        app.env\n"
+        "Line:        2\n"
+        "Fingerprint: app.env:generic-api-key:2\n"
+        "\n"
+        "10:35AM INF scanned ~110 bytes (110 bytes) in 598ms\n"
+        "10:35AM WRN leaks found: 1"
     )
     + callout(
         "good",
         "Exit code 1 is correct here.",
-        "The scanner found something. The key is fake, but it has the shape of a real one, which "
-        "is exactly what the rule detects.",
+        "The scanner reports the <em>secret</em> line, not the key ID: the long random value is what "
+        "carries entropy. One finding, rule <code>generic-api-key</code>, and a non-zero exit code "
+        "&mdash; that is how CI stops a commit.",
     ),
 )
 
@@ -1770,13 +1789,12 @@ slide(
     + out(
         "    ○\n"
         "    │╲\n"
-        "    ○ ○\n"
+        "    │ ○\n"
         "    ○ ░\n"
         "    ░    gitleaks\n"
         "\n"
-        "Finding:     none\n"
-        "\n"
-        "no leaks found"
+        "10:36AM INF scanned ~116408 bytes (116.41 KB) in 1.11s\n"
+        "10:36AM INF no leaks found"
     )
     + callout(
         "warn",

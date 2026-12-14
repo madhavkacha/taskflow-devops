@@ -286,11 +286,13 @@ macos_setup() {
   elif [ -d "/Applications/Docker.app" ]; then
     warn "Docker Desktop is installed but not on PATH yet. Open it once, then run this script again."
   else
-    if brew install colima docker docker-compose >/dev/null 2>&1; then
-      ok "colima, docker and docker-compose installed"
+    if brew install colima docker docker-compose docker-buildx >/dev/null 2>&1; then
+      ok "colima, docker, docker-compose and docker-buildx installed"
       mkdir -p "$HOME/.docker/cli-plugins"
       ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" \
         "$HOME/.docker/cli-plugins/docker-compose" 2>/dev/null || true
+      ln -sfn "$(brew --prefix)/opt/docker-buildx/bin/docker-buildx" \
+        "$HOME/.docker/cli-plugins/docker-buildx" 2>/dev/null || true
       if colima status >/dev/null 2>&1; then
         skip "colima is already running"
       else
@@ -533,6 +535,9 @@ elif apt_install docker.io; then
   ok "docker $(version_of docker --version)"
   apt_install docker-compose-v2 || apt_install docker-compose-plugin || \
     warn "Compose plugin missing; install docker-compose-plugin from Docker's repository"
+  # Ubuntu's docker.io ships without the BuildKit plugin, so "docker build"
+  # falls back to the deprecated legacy builder and prints different output.
+  apt_install docker-buildx || warn "docker buildx missing; docker build will use the legacy builder"
   if [ "$(id -u)" -ne 0 ] && ! id -nG "$USER" 2>/dev/null | grep -qw docker; then
     $SUDO usermod -aG docker "$USER" && NEED_RELOGIN=1
   fi

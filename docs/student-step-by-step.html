@@ -531,12 +531,12 @@ enable_ec2 = false</pre></div><div class="callout tip"><span class="ico">i</span
 Initializing provider plugins...
 - Finding hashicorp/aws versions matching "~&gt; 5.0"...
 - Installing hashicorp/aws v5.100.0...
-- Installing hashicorp/random v3.7.2...
+- Installing hashicorp/random v3.9.1...
 
 Terraform has created a lock file .terraform.lock.hcl to record the provider
 selections it made above.
 
-Terraform has been successfully initialized!</pre></div><p class="lede"><code>init</code> downloads the provider plugins into <code>.terraform/</code> and writes a lock file. Run it once per project, and again whenever you change providers.</p>
+Terraform has been successfully initialized!</pre></div><p class="lede"><code>init</code> downloads the provider plugins into <code>.terraform/</code> and writes a lock file. Run it once per project, and again whenever you change providers. The patch versions can be newer than the ones above &mdash; the "~&gt; 5.0" constraint allows that. Terraform will suggest committing <code>.terraform.lock.hcl</code>; this project ignores it so every student resolves the current provider.</p>
 </section>
 <section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Validate, then plan without creating anything">
 
@@ -553,13 +553,13 @@ Terraform will perform the following actions:
       ...
     }
 
-Plan: 6 to add, 0 to change, 0 to destroy.</pre></div><div class="callout tip"><span class="ico">i</span><p><strong>Why the plan works before AWS credentials are checked</strong> The provider block skips credential validation, so you can practise <code>plan</code> offline. <code>apply</code> still needs real credentials.</p></div><p class="lede">Read the plan like a reviewer: every <code>+</code> is something that will be created. Six resources, no changes, no deletions.</p>
+Plan: 6 to add, 0 to change, 0 to destroy.</pre></div><div class="callout tip"><span class="ico">i</span><p><strong>No AWS account yet? Plan anyway.</strong> The provider block sets three <code>skip_</code> flags, so Terraform never calls AWS during <code>plan</code>. It still wants some credentials before it configures the provider: if you have not run <code>aws configure</code>, put the two example values in front of the command (see the manual). With no credentials at all you get <code>No valid credential sources found</code>. Nothing is created until <code>apply</code>.</p></div><p class="lede">Read the plan like a reviewer: every <code>+</code> is something that will be created. Six resources, no changes, no deletions.</p>
 </section>
 <section class="slide checkpoint" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Checkpoint: you can explain the plan">
 
 
 <h2>Checkpoint: you can explain the plan</h2>
-<ul class="check"><li>You can point at the provider, the six resources and the four outputs.</li><li><code>terraform validate</code> says <strong>Success</strong>.</li><li><code>terraform plan</code> says <strong>6 to add</strong>.</li><li>No AWS resource has been created yet.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>Practice task (10 minutes)</strong> Add an output called <code>bucket_domain_name</code> that returns <code>aws_s3_bucket.artifacts.bucket_domain_name</code>. Run <code>terraform plan</code> and confirm the new output appears in the <em>Changes to Outputs</em> section.</p></div>
+<ul class="check"><li>You can point at the provider, the six resources and the seven outputs in <code>outputs.tf</code> (three have values now, the EC2 ones are <code>null</code>).</li><li><code>terraform validate</code> says <strong>Success</strong>.</li><li><code>terraform plan</code> says <strong>6 to add</strong>.</li><li>No AWS resource has been created yet.</li></ul><div class="callout good"><span class="ico">✓</span><p><strong>Practice task (10 minutes)</strong> Add an output called <code>bucket_domain_name</code> that returns <code>aws_s3_bucket.artifacts.bucket_domain_name</code>. Run <code>terraform plan</code> and confirm the new output appears in the <em>Changes to Outputs</em> section.</p></div>
 </section>
 <section class="slide section" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Create real resources, then give them back">
 <div class="stage-no" aria-hidden="true">02</div>
@@ -792,7 +792,9 @@ docker rm -f taskflow 2&gt;/dev/null || true</pre></div><div class="block"><div 
 <div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 24 of 65</span></div>
 <h2>Read the Dockerfile: three ideas in ten lines</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cat app/Dockerfile</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">FROM python:3.12-slim AS builder
+WORKDIR /build
 COPY app/requirements.txt .
+ENV PIP_DEFAULT_TIMEOUT=60 PIP_RETRIES=10
 RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 
 FROM python:3.12-slim AS runtime
@@ -803,7 +805,7 @@ RUN pip install --no-index --find-links=/wheels /wheels/*.whl
 COPY app/ .
 USER taskflow
 HEALTHCHECK --interval=30s --timeout=3s CMD python -c "...urlopen('http://127.0.0.1:8000/health')..."
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:create_app()"]</pre></div><table><thead><tr><th>Line</th><th>Why it matters</th></tr></thead><tbody><tr><td><code>AS builder</code> / second <code>FROM</code></td><td>Multi-stage build keeps compilers out of the final image</td></tr><tr><td><code>USER taskflow</code></td><td>Non-root: if the app is exploited, the attacker is not root</td></tr><tr><td><code>HEALTHCHECK</code></td><td>Docker and Kubernetes can tell whether the app is usable</td></tr><tr><td><code>apt-get upgrade -y</code></td><td>Patches OS packages, so Trivy finds fewer CVEs</td></tr></tbody></table>
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:create_app()"]</pre></div><table><thead><tr><th>Line</th><th>Why it matters</th></tr></thead><tbody><tr><td><code>AS builder</code> / second <code>FROM</code></td><td>Multi-stage build keeps compilers out of the final image</td></tr><tr><td><code>USER taskflow</code></td><td>Non-root: if the app is exploited, the attacker is not root</td></tr><tr><td><code>HEALTHCHECK</code></td><td>Docker and Kubernetes can tell whether the app is usable</td></tr><tr><td><code>apt-get upgrade -y</code></td><td>Patches OS packages, so Trivy finds fewer CVEs</td></tr><tr><td><code>PIP_RETRIES</code></td><td>A slow link cannot fail the build on one dropped PyPI connection</td></tr></tbody></table>
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Build the image">
 
@@ -1115,14 +1117,22 @@ AWS_ACCESS_KEY_ID = 'AKIAZ7Q2W5X8B3N6M4P1R'
 AWS_SECRET_ACCESS_KEY = 'kR8vN2xQ5wT9yL3mB7cF1jH6pD4sG0aE2uI5oK8'
 EOF
 
-gitleaks detect --source . --no-git -v</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Finding:     AWS_ACCESS_KEY_ID = 'AKIAZ7Q2W5X8B3N6M4P1R'
-Secret:      AKIAZ7Q2W5X8B3N6M4P1R
-RuleID:      generic-api-key
-Entropy:     4.12
-File:        app.env
-Line:        1
+gitleaks detect --source . --no-git -v</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
 
-leaks found: 1</pre></div><div class="callout good"><span class="ico">✓</span><p><strong>Exit code 1 is correct here.</strong> The scanner found something. The key is fake, but it has the shape of a real one, which is exactly what the rule detects.</p></div>
+Finding:     AWS_SECRET_ACCESS_KEY = 'kR8vN2xQ5wT9yL3mB7cF1jH6pD4sG0aE2uI5oK8'
+Secret:      kR8vN2xQ5wT9yL3mB7cF1jH6pD4sG0aE2uI5oK8
+RuleID:      generic-api-key
+Entropy:     5.13
+File:        app.env
+Line:        2
+Fingerprint: app.env:generic-api-key:2
+
+10:35AM INF scanned ~110 bytes (110 bytes) in 598ms
+10:35AM WRN leaks found: 1</pre></div><div class="callout good"><span class="ico">✓</span><p><strong>Exit code 1 is correct here.</strong> The scanner reports the <em>secret</em> line, not the key ID: the long random value is what carries entropy. One finding, rule <code>generic-api-key</code>, and a non-zero exit code &mdash; that is how CI stops a commit.</p></div>
 </section>
 <section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Delete the fake key and scan the real repository">
 
@@ -1132,13 +1142,12 @@ leaks found: 1</pre></div><div class="callout good"><span class="ico">✓</span>
 cd ~/taskflow-devops
 gitleaks detect --source . --no-git -v</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">    ○
     │╲
-    ○ ○
+    │ ○
     ○ ░
     ░    gitleaks
 
-Finding:     none
-
-no leaks found</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>If you ever find a real secret,</strong> deleting the file is not enough &mdash; it stays in Git history. Revoke the key immediately, then rotate the credential or rewrite history. The lab uses fake values only.</p></div>
+10:36AM INF scanned ~116408 bytes (116.41 KB) in 1.11s
+10:36AM INF no leaks found</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>If you ever find a real secret,</strong> deleting the file is not enough &mdash; it stays in Git history. Revoke the key immediately, then rotate the credential or rewrite history. The lab uses fake values only.</p></div>
 </section>
 <section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Read the security workflow">
 

@@ -151,7 +151,7 @@ Docker is the one tool whose install differs by system. Use your block.
 **Ubuntu 22.04/24.04 and WSL2** — `./scripts/setup.sh` (step 8) installs Docker Engine and starts it. To do it by hand:
 
 ```bash
-sudo apt install -y docker.io docker-compose-v2
+sudo apt install -y docker.io docker-compose-v2 docker-buildx
 sudo service docker start
 sudo usermod -aG docker "$USER"
 ```
@@ -166,9 +166,10 @@ docker compose version
 **macOS 13+** — install Docker Desktop from <https://www.docker.com/products/docker-desktop/>, or stay on the command line with Colima:
 
 ```bash
-brew install colima docker docker-compose
+brew install colima docker docker-compose docker-buildx
 mkdir -p ~/.docker/cli-plugins
 ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose
+ln -sfn "$(brew --prefix)/opt/docker-buildx/bin/docker-buildx" ~/.docker/cli-plugins/docker-buildx
 colima start --cpu 2 --memory 4
 ```
 
@@ -437,13 +438,21 @@ Plan: 6 to add, 0 to change, 0 to destroy.
 ```
 
 <div class="callout tip">
-<span class="label">Why plan works without AWS keys</span>
-The provider block sets `skip_credentials_validation`, `skip_metadata_api_check` and `skip_requesting_account_id` to `true`. That lets you practise `plan` offline. `apply` still needs real credentials.
+<span class="label">Plan works without a working AWS account</span>
+The provider block sets `skip_credentials_validation`, `skip_metadata_api_check` and `skip_requesting_account_id` to `true`, so Terraform never calls AWS during `plan`. It still wants *some* credentials before it configures the provider, so if you have not run `aws configure` yet, repeat the plan with example values:
+
+```bash
+AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE \
+AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY \
+terraform plan
+```
+
+Without any credentials at all the plan stops with `No valid credential sources found`. Nothing is created either way; `apply` is the command that needs a real account.
 </div>
 
 ### Checkpoint 12
 
-- [ ] You can point at the provider, the 6 resources, 4 outputs and the `allowed_ssh_cidr` variable.
+- [ ] You can point at the provider, the 6 resources, the 7 outputs declared in `outputs.tf` (3 have values now, the EC2 ones stay `null`) and the `allowed_ssh_cidr` variable.
 - [ ] `terraform validate` says **Success**.
 - [ ] `terraform plan` says **6 to add**.
 - [ ] No AWS resource has been created yet.
@@ -670,7 +679,9 @@ The important lines:
 
 ```dockerfile
 FROM python:3.12-slim AS builder
+WORKDIR /build
 COPY app/requirements.txt .
+ENV PIP_DEFAULT_TIMEOUT=60 PIP_RETRIES=10
 RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 
 FROM python:3.12-slim AS runtime
@@ -692,11 +703,13 @@ Explain in one line each: **multi-stage build** keeps compilers out of the final
 docker build -f app/Dockerfile -t taskflow:1.0.0 .
 ```
 
-Expected ending:
+Expected ending (BuildKit, the default once `docker-buildx` is installed):
 
 ```text
-naming to docker.io/library/taskflow:1.0.0 done
+naming to docker.io/library/taskflow:1.0.0
 ```
+
+If you built with the legacy builder instead, the same last line reads `naming to docker.io/library/taskflow:1.0.0 done`. Either one means the image was created.
 
 Check the size:
 
@@ -1097,7 +1110,7 @@ docker run --rm -v "$PWD:/scan" zricethezav/gitleaks:latest \
   detect --source /scan --no-git -v
 ```
 
-Expected: `leaks found: 1`, rule `generic-api-key`, file `app.env`. **Exit code 1 is correct** — the scanner found something.
+Expected: `leaks found: 1`, rule `generic-api-key`, file `app.env`, and a `Fingerprint: app.env:generic-api-key:2` line. It flags the *secret* value on line 2, not the key ID. **Exit code 1 is correct** — the scanner found something.
 
 Delete the file and scan the real repository:
 

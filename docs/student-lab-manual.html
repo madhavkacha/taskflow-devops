@@ -631,7 +631,7 @@ sudo apt install -y git curl unzip jq python3 python3-pip python3-venv ansible
 <h3 id="5-install-docker">5. Install Docker</h3>
 <p>Docker is the one tool whose install differs by system. Use your block.</p>
 <p><strong>Ubuntu 22.04/24.04 and WSL2</strong> — <code>./scripts/setup.sh</code> (step 8) installs Docker Engine and starts it. To do it by hand:</p>
-<pre><code class="language-bash">sudo apt install -y docker.io docker-compose-v2
+<pre><code class="language-bash">sudo apt install -y docker.io docker-compose-v2 docker-buildx
 sudo service docker start
 sudo usermod -aG docker &quot;$USER&quot;
 </code></pre>
@@ -640,9 +640,10 @@ sudo usermod -aG docker &quot;$USER&quot;
 docker compose version
 </code></pre>
 <p><strong>macOS 13+</strong> — install Docker Desktop from <a href="https://www.docker.com/products/docker-desktop/">https://www.docker.com/products/docker-desktop/</a>, or stay on the command line with Colima:</p>
-<pre><code class="language-bash">brew install colima docker docker-compose
+<pre><code class="language-bash">brew install colima docker docker-compose docker-buildx
 mkdir -p ~/.docker/cli-plugins
 ln -sfn &quot;$(brew --prefix)/opt/docker-compose/bin/docker-compose&quot; ~/.docker/cli-plugins/docker-compose
+ln -sfn &quot;$(brew --prefix)/opt/docker-buildx/bin/docker-buildx&quot; ~/.docker/cli-plugins/docker-buildx
 colima start --cpu 2 --memory 4
 </code></pre>
 <p>Then run <code>docker run --rm hello-world</code> and <code>docker compose version</code>.</p>
@@ -889,13 +890,22 @@ Success! The configuration is valid.
 Plan: 6 to add, 0 to change, 0 to destroy.
 </code></pre>
 <div class="callout tip">
-<span class="label">Why plan works without AWS keys</span>
-The provider block sets `skip_credentials_validation`, `skip_metadata_api_check` and `skip_requesting_account_id` to `true`. That lets you practise `plan` offline. `apply` still needs real credentials.
+<span class="label">Plan works without a working AWS account</span>
+The provider block sets `skip_credentials_validation`, `skip_metadata_api_check` and `skip_requesting_account_id` to `true`, so Terraform never calls AWS during `plan`. It still wants *some* credentials before it configures the provider, so if you have not run `aws configure` yet, repeat the plan with example values:
+
+
+<pre><code class="language-bash">AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE \
+AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY \
+terraform plan
+</code></pre>
+
+
+Without any credentials at all the plan stops with `No valid credential sources found`. Nothing is created either way; `apply` is the command that needs a real account.
 </div>
 
 <h3 id="checkpoint-12">Checkpoint 12</h3>
 <ul>
-<li>[ ] You can point at the provider, the 6 resources, 4 outputs and the <code>allowed_ssh_cidr</code> variable.</li>
+<li>[ ] You can point at the provider, the 6 resources, the 7 outputs declared in <code>outputs.tf</code> (3 have values now, the EC2 ones stay <code>null</code>) and the <code>allowed_ssh_cidr</code> variable.</li>
 <li>[ ] <code>terraform validate</code> says <strong>Success</strong>.</li>
 <li>[ ] <code>terraform plan</code> says <strong>6 to add</strong>.</li>
 <li>[ ] No AWS resource has been created yet.</li>
@@ -1070,7 +1080,9 @@ docker rm -f taskflow 2&gt;/dev/null || true
 </code></pre>
 <p>The important lines:</p>
 <pre><code class="language-dockerfile">FROM python:3.12-slim AS builder
+WORKDIR /build
 COPY app/requirements.txt .
+ENV PIP_DEFAULT_TIMEOUT=60 PIP_RETRIES=10
 RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 
 FROM python:3.12-slim AS runtime
@@ -1087,9 +1099,10 @@ CMD [&quot;gunicorn&quot;, &quot;--bind&quot;, &quot;0.0.0.0:8000&quot;, &quot;-
 <h3 id="3-build">3. Build</h3>
 <pre><code class="language-bash">docker build -f app/Dockerfile -t taskflow:1.0.0 .
 </code></pre>
-<p>Expected ending:</p>
-<pre><code class="language-text">naming to docker.io/library/taskflow:1.0.0 done
+<p>Expected ending (BuildKit, the default once <code>docker-buildx</code> is installed):</p>
+<pre><code class="language-text">naming to docker.io/library/taskflow:1.0.0
 </code></pre>
+<p>If you built with the legacy builder instead, the same last line reads <code>naming to docker.io/library/taskflow:1.0.0 done</code>. Either one means the image was created.</p>
 <p>Check the size:</p>
 <pre><code class="language-bash">docker image ls taskflow
 </code></pre>
@@ -1398,7 +1411,7 @@ gitleaks detect --source . --no-git -v
 <pre><code class="language-bash">docker run --rm -v &quot;$PWD:/scan&quot; zricethezav/gitleaks:latest \
   detect --source /scan --no-git -v
 </code></pre>
-<p>Expected: <code>leaks found: 1</code>, rule <code>generic-api-key</code>, file <code>app.env</code>. <strong>Exit code 1 is correct</strong> — the scanner found something.</p>
+<p>Expected: <code>leaks found: 1</code>, rule <code>generic-api-key</code>, file <code>app.env</code>, and a <code>Fingerprint: app.env:generic-api-key:2</code> line. It flags the <em>secret</em> value on line 2, not the key ID. <strong>Exit code 1 is correct</strong> — the scanner found something.</p>
 <p>Delete the file and scan the real repository:</p>
 <pre><code class="language-bash">cd /tmp &amp;&amp; rm -rf leak-demo
 cd ~/taskflow-devops

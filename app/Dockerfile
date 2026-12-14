@@ -5,6 +5,10 @@ FROM python:3.12-slim AS builder
 
 WORKDIR /build
 COPY app/requirements.txt .
+# Slow lab and campus networks reset PyPI connections; pip gives up after 15 s
+# by default, which fails the whole build. Retry instead.
+ENV PIP_DEFAULT_TIMEOUT=60 \
+    PIP_RETRIES=10
 RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 
 # ---------- Stage 2: runtime image ----------

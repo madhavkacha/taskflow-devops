@@ -34,13 +34,14 @@ case "$(uname -s)" in
     ;;
 esac
 
+echo "TaskFlow pre-flight"
+echo "-------------------"
+
 # Ansible needs a UTF-8 locale; en_IN and bare SSH sessions are ISO-8859-1.
 if ! locale 2>/dev/null | grep -qi 'utf-\?8'; then
   warn "locale" "not UTF-8; Ansible needs it. Run: export LANG=C.UTF-8 LC_ALL=C.UTF-8"
 fi
 
-echo "TaskFlow pre-flight"
-echo "-------------------"
 check "git"        git        "Install git (sudo apt install -y git, or brew install git)"
 check "python3"    python3    "Install Python 3.10+ (apt or brew)"
 check "docker"     docker     "$DOCKER_HINT"
