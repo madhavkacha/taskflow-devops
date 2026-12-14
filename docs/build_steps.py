@@ -541,7 +541,8 @@ slide(
         "nano terraform.tfvars"
     )
     + note(
-        "Change one line: <code>allowed_ssh_cidr</code>. Save with <kbd>Ctrl+O</kbd>, "
+        "Change two lines: <code>allowed_ssh_cidr</code> and, if <code>aws configure get region</code> "
+        "is not <code>us-east-1</code>, <code>aws_region</code> as well. Save with <kbd>Ctrl+O</kbd>, "
         "<kbd>Enter</kbd>, then exit with <kbd>Ctrl+X</kbd>."
     )
     + out(
@@ -661,7 +662,9 @@ slide(
         "danger",
         "Before you type apply",
         "Check three things: <code>aws sts get-caller-identity</code> shows your IAM user, the $5 "
-        "budget alert exists, and <code>enable_ec2 = false</code> in <code>terraform.tfvars</code>.",
+        "budget alert exists, and <code>enable_ec2 = false</code> in <code>terraform.tfvars</code>. "
+        "Also confirm <code>aws configure get region</code> matches <code>aws_region</code> in "
+        "that file, or the <code>aws</code> checks later will look in the wrong region.",
     ),
 )
 
@@ -1073,7 +1076,7 @@ slide(
         "\n"
         "FROM python:3.12-slim AS runtime\n"
         "RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*\n"
-        "RUN groupadd --system taskflow && useradd --system --gid taskflow --create-home taskflow\n"
+        "RUN groupadd --gid 10001 taskflow && useradd --uid 10001 --gid 10001 --create-home taskflow\n"
         "COPY --from=builder /wheels /wheels\n"
         "RUN pip install --no-index --find-links=/wheels /wheels/*.whl\n"
         "COPY app/ .\n"
@@ -1086,6 +1089,7 @@ slide(
         [
             ["<code>AS builder</code> / second <code>FROM</code>", "Multi-stage build keeps compilers out of the final image"],
             ["<code>USER taskflow</code>", "Non-root: if the app is exploited, the attacker is not root"],
+            ["<code>--uid 10001</code>", "A number, not a name: Kubernetes cannot verify that a named user is not root"],
             ["<code>HEALTHCHECK</code>", "Docker and Kubernetes can tell whether the app is usable"],
             ["<code>apt-get upgrade -y</code>", "Patches OS packages, so Trivy finds fewer CVEs"],
             ["<code>PIP_RETRIES</code>", "A slow link cannot fail the build on one dropped PyPI connection"],
@@ -1099,20 +1103,34 @@ slide(
     "Build the image",
     cmd("docker build -f app/Dockerfile -t taskflow:1.0.0 .")
     + out(
-        "[+] Building 41.2s (16/16) FINISHED\n"
-        " => [builder 2/4] COPY app/requirements.txt .\n"
-        " => [builder 4/4] RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt\n"
-        " => [runtime 3/7] RUN groupadd --system taskflow && useradd --system ...\n"
-        " => [runtime 7/7] COPY app/ .\n"
-        " => exporting to image\n"
-        " => => naming to docker.io/library/taskflow:1.0.0\n"
-        "\n"
-        "View build details: docker-desktop://dashboard/build/..."
+        '#0 building with "default" instance using docker driver\n'
+        "#1 [internal] load build definition from Dockerfile\n"
+        "#1 DONE 0.1s\n"
+        "#6 [internal] load metadata for docker.io/library/python:3.12-slim\n"
+        "#6 DONE 0.6s\n"
+        "  ...  one #N block per Dockerfile step  ...\n"
+        "#18 exporting to image\n"
+        "#18 naming to docker.io/library/taskflow:1.0.0 0.0s done\n"
+        "#18 unpacking to docker.io/library/taskflow:1.0.0 1.7s done\n"
+        "#18 DONE 6.3s"
+    )
+    + note(
+        "That is <strong>BuildKit</strong>: every step has a <code>#N</code> id and prints "
+        "<code>DONE</code> when it finishes, and the last block names the image. The old legacy "
+        "builder prints <code>Sending build context to Docker daemon</code> and "
+        "<code>Step 7/12 : RUN ...</code> instead; if you see that, the buildx plugin is missing. On "
+        "a fast link the build takes about <strong>2 minutes</strong>; on slow campus Wi-Fi the "
+        "layer downloads are what take 10&ndash;20 minutes."
     )
     + cmd("docker image ls taskflow")
     + out(
-        "REPOSITORY   TAG       IMAGE ID       CREATED          SIZE\n"
-        "taskflow     1.0.0     3c9a1e5f2b7d   12 seconds ago   301MB"
+        "IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA\n"
+        "taskflow:1.0.0   8178baf370ad        301MB         78.3MB"
+    )
+    + note(
+        "Docker 29 prints one <code>IMAGE</code> column (<code>repo:tag</code>) and the size on "
+        "disk. Docker 27 and older print <code>REPOSITORY  TAG  IMAGE ID  CREATED  SIZE</code>; "
+        "both mean the same image."
     ),
 )
 
@@ -1122,10 +1140,10 @@ slide(
     "Run the container and watch it become healthy",
     cmd("docker run -d --name taskflow -p 8000:8000 taskflow:1.0.0\ndocker ps --filter name=taskflow")
     + out(
-        "9f2c1a7b4e10d8a3f1c7e5b2a9d4c6e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5\n"
+        "7c109a3ffdd1\n"
         "\n"
-        "CONTAINER ID   IMAGE            COMMAND                  STATUS                    PORTS                    NAMES\n"
-        "9f2c1a7b4e10   taskflow:1.0.0   \"gunicorn --bind 0.0…\"   Up 12 seconds (healthy)   0.0.0.0:8000->8000/tcp   taskflow"
+        "CONTAINER ID   IMAGE            COMMAND                  CREATED          STATUS                    PORTS                                         NAMES\n"
+        "7c109a3ffdd1   taskflow:1.0.0   \"gunicorn --bind 0.0…\"   14 seconds ago   Up 13 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   taskflow"
     )
     + note(
         "At first the status says <code>(health: starting)</code>. After a few seconds it becomes "
@@ -1180,11 +1198,12 @@ slide(
     "Read the logs, then stop and remove the container",
     cmd("docker logs taskflow\ndocker stop taskflow\ndocker rm taskflow")
     + out(
-        "[2026-12-12 10:55:20 +0000] [1] [INFO] Starting gunicorn 23.0.0\n"
-        "[2026-12-12 10:55:20 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000\n"
-        "[2026-12-12 10:55:23 +0000] [8] [INFO] Booting worker with pid: 8\n"
-        "127.0.0.1 - - \"GET /health HTTP/1.1\" 200 34\n"
-        "127.0.0.1 - - \"POST /api/tasks HTTP/1.1\" 201 102\n"
+        "[2026-12-14 05:30:49 +0000] [1] [INFO] Starting gunicorn 23.0.0\n"
+        "[2026-12-14 05:30:49 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)\n"
+        "[2026-12-14 05:30:49 +0000] [6] [INFO] Booting worker with pid: 6\n"
+        "[2026-12-14 05:30:49 +0000] [7] [INFO] Booting worker with pid: 7\n"
+        "172.17.0.1 - - [14/Dec/2026:05:31:00 +0000] \"GET /health HTTP/1.1\" 200 34 \"-\" \"curl/8.5.0\"\n"
+        "172.17.0.1 - - [14/Dec/2026:05:31:00 +0000] \"POST /api/tasks HTTP/1.1\" 201 87 \"-\" \"curl/8.5.0\"\n"
         "\n"
         "taskflow\n"
         "taskflow"
@@ -1268,9 +1287,9 @@ slide(
     + out(
         "Login Succeeded\n"
         "\n"
-        "REPOSITORY                        TAG       IMAGE ID       CREATED         SIZE\n"
-        "taskflow                          1.0.0     3c9a1e5f2b7d   5 minutes ago   301MB\n"
-        "YOUR_DOCKERHUB_USER/taskflow      1.0.0     3c9a1e5f2b7d   5 minutes ago   301MB"
+        "IMAGE                           ID             DISK USAGE   CONTENT SIZE   EXTRA\n"
+        "madhavkacha/taskflow:1.0.0      8178baf370ad        301MB         78.3MB\n"
+        "taskflow:1.0.0                  8178baf370ad        301MB         78.3MB"
     )
     + note(
         "Two names, <strong>one</strong> image ID. A tag is just a label pointing at the same image."
@@ -1699,15 +1718,26 @@ slide(
     "Scan the image with Trivy",
     cmd("cd ~/taskflow-devops\ntrivy image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0")
     + out(
-        "2026-12-12T10:58:00Z  INFO  Vulnerability scanning is enabled\n"
-        "2026-12-12T10:58:01Z  INFO  Detected OS  debian 12.5\n"
-        "2026-12-12T10:58:01Z  INFO  [debian] Detecting vulnerabilities...\n"
+        '2026-12-14T18:40:42+05:30  INFO  [vuln] Vulnerability scanning is enabled\n'
+        '2026-12-14T18:40:49+05:30  INFO  Detected OS  family="debian" version="13.8"\n'
+        '2026-12-14T18:40:49+05:30  INFO  [debian] Detecting vulnerabilities...  os_version="13" pkg_num=87\n'
         "\n"
-        "taskflow:1.0.0 (debian 12.5)\n"
-        "============================\n"
-        "Total: 0 (HIGH: 0, CRITICAL: 0)\n"
+        "Report Summary\n"
         "\n"
-        "2026-12-12T10:58:02Z  INFO  Table result includes only package scan results."
+        "┌──────────────────────────────────────────────────┬────────────┬─────────────────┐\n"
+        "│                      Target                      │    Type    │ Vulnerabilities │\n"
+        "├──────────────────────────────────────────────────┼────────────┼─────────────────┤\n"
+        "│ taskflow:1.0.0 (debian 13.8)                     │   debian   │        0        │\n"
+        "├──────────────────────────────────────────────────┼────────────┼─────────────────┤\n"
+        "│ ...flask-3.1.2.dist-info/METADATA                │ python-pkg │        0        │\n"
+        "│ ...gunicorn-23.0.0.dist-info/METADATA            │ python-pkg │        0        │\n"
+        "└──────────────────────────────────────────────────┴────────────┴─────────────────┘"
+    )
+    + note(
+        "Zero in every row means no HIGH or CRITICAL vulnerability with a fix available. Trivy "
+        "prints a <strong>Report Summary</strong> table; when nothing is found there is no CVE "
+        "table underneath it. The first run also downloads a ~150 MB vulnerability database, so "
+        "give it a minute."
     )
     + note(
         "The Dockerfile already runs <code>apt-get upgrade -y</code>, so the expected result is "
@@ -1876,21 +1906,25 @@ slide(
     "Start the cluster",
     cmd("minikube start --driver=docker --cpus=2 --memory=3500\nkubectl get nodes")
     + out(
-        "😄  minikube v1.37.0 on Ubuntu 22.04 (docker/amd64)\n"
-        "✨  Using the docker driver based on existing profile\n"
-        "🐳  Preparing Kubernetes v1.34.1 on Docker 28.5.2 ...\n"
+        "😄  minikube v1.39.0 on Ubuntu 24.04\n"
+        "✨  Using the docker driver based on user configuration\n"
+        "🐳  Preparing Kubernetes v1.37.0 on Docker 29.1.3 ...\n"
+        "🔗  Configuring CNI (Container Networking Interface) ...\n"
         "🔎  Verifying Kubernetes components...\n"
-        "🏄  Done! kubectl is now configured to use \"minikube\" cluster\n"
+        '🏄  Done! kubectl is now configured to use "minikube" cluster and "default" namespace by default\n'
         "\n"
         "NAME       STATUS   ROLES           AGE   VERSION\n"
-        "minikube   Ready    control-plane   41s   v1.34.1"
+        "minikube   Ready    control-plane   55s   v1.37.0"
     )
     + callout(
         "warn",
         "minikube start hangs or the node never becomes Ready?",
-        "Docker needs about 4 GB of memory. Docker Desktop: increase it in Settings &rarr; "
-        "Resources. Colima: <code>colima stop</code> then <code>colima start --memory 6</code>. "
-        "Then <code>minikube delete</code> and start again.",
+        "The node is a container and needs about 4 GB. On a laptop with exactly 4 GB you will see "
+        "<code>The requested memory allocation of 3500MiB does not leave room for system overhead "
+        "(total system memory: 3916MiB)</code> &mdash; the cluster still starts, so you can ignore "
+        "it, or start with <code>--memory=3000</code>. Docker Desktop: raise the memory in Settings "
+        "&rarr; Resources. Colima: <code>colima stop</code> then "
+        "<code>colima start --memory 6</code>. Then <code>minikube delete</code> and start again.",
     ),
 )
 

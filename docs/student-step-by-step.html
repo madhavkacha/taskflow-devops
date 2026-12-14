@@ -512,7 +512,7 @@ less main.tf
 <h2>Create your own terraform.tfvars</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/terraform
 cp terraform.tfvars.example terraform.tfvars
-nano terraform.tfvars</pre></div><p class="lede">Change one line: <code>allowed_ssh_cidr</code>. Save with <kbd>Ctrl+O</kbd>, <kbd>Enter</kbd>, then exit with <kbd>Ctrl+X</kbd>.</p><div class="block"><div class="block-head"><span class="tag see">The file should look like this</span></div><pre class="out">aws_region       = "us-east-1"
+nano terraform.tfvars</pre></div><p class="lede">Change two lines: <code>allowed_ssh_cidr</code> and, if <code>aws configure get region</code> is not <code>us-east-1</code>, <code>aws_region</code> as well. Save with <kbd>Ctrl+O</kbd>, <kbd>Enter</kbd>, then exit with <kbd>Ctrl+X</kbd>.</p><div class="block"><div class="block-head"><span class="tag see">The file should look like this</span></div><pre class="out">aws_region       = "us-east-1"
 allowed_ssh_cidr = "49.36.10.20/32"   # your IP from the previous slide
 
 project_name = "taskflow"
@@ -565,7 +565,7 @@ Plan: 6 to add, 0 to change, 0 to destroy.</pre></div><div class="callout tip"><
 <div class="stage-no" aria-hidden="true">02</div>
 <div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span></div>
 <h2>Create real resources, then give them back</h2>
-<p class="lede">Now you create the bucket and the security group for real. You will inspect them from the command line, take the screenshots you need, then destroy everything and check that nothing was left behind.</p><p class="chips"><span>About 40 minutes</span><span>A few cents</span><span>You finish with a clean account</span></p><div class="callout danger"><span class="ico">!</span><p><strong>Before you type apply</strong> Check three things: <code>aws sts get-caller-identity</code> shows your IAM user, the $5 budget alert exists, and <code>enable_ec2 = false</code> in <code>terraform.tfvars</code>.</p></div>
+<p class="lede">Now you create the bucket and the security group for real. You will inspect them from the command line, take the screenshots you need, then destroy everything and check that nothing was left behind.</p><p class="chips"><span>About 40 minutes</span><span>A few cents</span><span>You finish with a clean account</span></p><div class="callout danger"><span class="ico">!</span><p><strong>Before you type apply</strong> Check three things: <code>aws sts get-caller-identity</code> shows your IAM user, the $5 budget alert exists, and <code>enable_ec2 = false</code> in <code>terraform.tfvars</code>. Also confirm <code>aws configure get region</code> matches <code>aws_region</code> in that file, or the <code>aws</code> checks later will look in the wrong region.</p></div>
 </section>
 <section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Create the six resources">
 
@@ -799,38 +799,39 @@ RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 
 FROM python:3.12-slim AS runtime
 RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; rm -rf /var/lib/apt/lists/*
-RUN groupadd --system taskflow &amp;&amp; useradd --system --gid taskflow --create-home taskflow
+RUN groupadd --gid 10001 taskflow &amp;&amp; useradd --uid 10001 --gid 10001 --create-home taskflow
 COPY --from=builder /wheels /wheels
 RUN pip install --no-index --find-links=/wheels /wheels/*.whl
 COPY app/ .
 USER taskflow
 HEALTHCHECK --interval=30s --timeout=3s CMD python -c "...urlopen('http://127.0.0.1:8000/health')..."
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:create_app()"]</pre></div><table><thead><tr><th>Line</th><th>Why it matters</th></tr></thead><tbody><tr><td><code>AS builder</code> / second <code>FROM</code></td><td>Multi-stage build keeps compilers out of the final image</td></tr><tr><td><code>USER taskflow</code></td><td>Non-root: if the app is exploited, the attacker is not root</td></tr><tr><td><code>HEALTHCHECK</code></td><td>Docker and Kubernetes can tell whether the app is usable</td></tr><tr><td><code>apt-get upgrade -y</code></td><td>Patches OS packages, so Trivy finds fewer CVEs</td></tr><tr><td><code>PIP_RETRIES</code></td><td>A slow link cannot fail the build on one dropped PyPI connection</td></tr></tbody></table>
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:create_app()"]</pre></div><table><thead><tr><th>Line</th><th>Why it matters</th></tr></thead><tbody><tr><td><code>AS builder</code> / second <code>FROM</code></td><td>Multi-stage build keeps compilers out of the final image</td></tr><tr><td><code>USER taskflow</code></td><td>Non-root: if the app is exploited, the attacker is not root</td></tr><tr><td><code>--uid 10001</code></td><td>A number, not a name: Kubernetes cannot verify that a named user is not root</td></tr><tr><td><code>HEALTHCHECK</code></td><td>Docker and Kubernetes can tell whether the app is usable</td></tr><tr><td><code>apt-get upgrade -y</code></td><td>Patches OS packages, so Trivy finds fewer CVEs</td></tr><tr><td><code>PIP_RETRIES</code></td><td>A slow link cannot fail the build on one dropped PyPI connection</td></tr></tbody></table>
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Build the image">
 
 <div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 25 of 65</span></div>
 <h2>Build the image</h2>
-<div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker build -f app/Dockerfile -t taskflow:1.0.0 .</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">[+] Building 41.2s (16/16) FINISHED
- =&gt; [builder 2/4] COPY app/requirements.txt .
- =&gt; [builder 4/4] RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
- =&gt; [runtime 3/7] RUN groupadd --system taskflow &amp;&amp; useradd --system ...
- =&gt; [runtime 7/7] COPY app/ .
- =&gt; exporting to image
- =&gt; =&gt; naming to docker.io/library/taskflow:1.0.0
-
-View build details: docker-desktop://dashboard/build/...</pre></div><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker image ls taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">REPOSITORY   TAG       IMAGE ID       CREATED          SIZE
-taskflow     1.0.0     3c9a1e5f2b7d   12 seconds ago   301MB</pre></div>
+<div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker build -f app/Dockerfile -t taskflow:1.0.0 .</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">#0 building with "default" instance using docker driver
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.1s
+#6 [internal] load metadata for docker.io/library/python:3.12-slim
+#6 DONE 0.6s
+  ...  one #N block per Dockerfile step  ...
+#18 exporting to image
+#18 naming to docker.io/library/taskflow:1.0.0 0.0s done
+#18 unpacking to docker.io/library/taskflow:1.0.0 1.7s done
+#18 DONE 6.3s</pre></div><p class="lede">That is <strong>BuildKit</strong>: every step has a <code>#N</code> id and prints <code>DONE</code> when it finishes, and the last block names the image. The old legacy builder prints <code>Sending build context to Docker daemon</code> and <code>Step 7/12 : RUN ...</code> instead; if you see that, the buildx plugin is missing. On a fast link the build takes about <strong>2 minutes</strong>; on slow campus Wi-Fi the layer downloads are what take 10&ndash;20 minutes.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker image ls taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+taskflow:1.0.0   8178baf370ad        301MB         78.3MB</pre></div><p class="lede">Docker 29 prints one <code>IMAGE</code> column (<code>repo:tag</code>) and the size on disk. Docker 27 and older print <code>REPOSITORY  TAG  IMAGE ID  CREATED  SIZE</code>; both mean the same image.</p>
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Run the container and watch it become healthy">
 
 <div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 26 of 65</span></div>
 <h2>Run the container and watch it become healthy</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker run -d --name taskflow -p 8000:8000 taskflow:1.0.0
-docker ps --filter name=taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">9f2c1a7b4e10d8a3f1c7e5b2a9d4c6e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5
+docker ps --filter name=taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">7c109a3ffdd1
 
-CONTAINER ID   IMAGE            COMMAND                  STATUS                    PORTS                    NAMES
-9f2c1a7b4e10   taskflow:1.0.0   "gunicorn --bind 0.0…"   Up 12 seconds (healthy)   0.0.0.0:8000-&gt;8000/tcp   taskflow</pre></div><p class="lede">At first the status says <code>(health: starting)</code>. After a few seconds it becomes <code>(healthy)</code>. Run <code>docker ps</code> again if you were quick.</p>
+CONTAINER ID   IMAGE            COMMAND                  CREATED          STATUS                    PORTS                                         NAMES
+7c109a3ffdd1   taskflow:1.0.0   "gunicorn --bind 0.0…"   14 seconds ago   Up 13 seconds (healthy)   0.0.0.0:8000-&gt;8000/tcp, [::]:8000-&gt;8000/tcp   taskflow</pre></div><p class="lede">At first the status says <code>(health: starting)</code>. After a few seconds it becomes <code>(healthy)</code>. Run <code>docker ps</code> again if you were quick.</p>
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Test every endpoint">
 
@@ -860,11 +861,12 @@ taskflow</pre></div><div class="callout good"><span class="ico">✓</span><p><st
 <h2>Read the logs, then stop and remove the container</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker logs taskflow
 docker stop taskflow
-docker rm taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">[2026-12-12 10:55:20 +0000] [1] [INFO] Starting gunicorn 23.0.0
-[2026-12-12 10:55:20 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000
-[2026-12-12 10:55:23 +0000] [8] [INFO] Booting worker with pid: 8
-127.0.0.1 - - "GET /health HTTP/1.1" 200 34
-127.0.0.1 - - "POST /api/tasks HTTP/1.1" 201 102
+docker rm taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">[2026-12-14 05:30:49 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2026-12-14 05:30:49 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+[2026-12-14 05:30:49 +0000] [6] [INFO] Booting worker with pid: 6
+[2026-12-14 05:30:49 +0000] [7] [INFO] Booting worker with pid: 7
+172.17.0.1 - - [14/Dec/2026:05:31:00 +0000] "GET /health HTTP/1.1" 200 34 "-" "curl/8.5.0"
+172.17.0.1 - - [14/Dec/2026:05:31:00 +0000] "POST /api/tasks HTTP/1.1" 201 87 "-" "curl/8.5.0"
 
 taskflow
 taskflow</pre></div>
@@ -895,9 +897,9 @@ taskflow</pre></div>
 docker tag taskflow:1.0.0 YOUR_DOCKERHUB_USER/taskflow:1.0.0
 docker image ls | grep taskflow</pre></div><p class="lede">Use a <strong>Personal Access Token</strong> as the password if Docker Hub asks, not your account password.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Login Succeeded
 
-REPOSITORY                        TAG       IMAGE ID       CREATED         SIZE
-taskflow                          1.0.0     3c9a1e5f2b7d   5 minutes ago   301MB
-YOUR_DOCKERHUB_USER/taskflow      1.0.0     3c9a1e5f2b7d   5 minutes ago   301MB</pre></div><p class="lede">Two names, <strong>one</strong> image ID. A tag is just a label pointing at the same image.</p>
+IMAGE                           ID             DISK USAGE   CONTENT SIZE   EXTRA
+madhavkacha/taskflow:1.0.0      8178baf370ad        301MB         78.3MB
+taskflow:1.0.0                  8178baf370ad        301MB         78.3MB</pre></div><p class="lede">Two names, <strong>one</strong> image ID. A tag is just a label pointing at the same image.</p>
 </section>
 <section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Push it">
 
@@ -1089,15 +1091,20 @@ Build image and smoke test    ✓</pre></div>
 <div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 45 of 65</span></div>
 <h2>Scan the image with Trivy</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
-trivy image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">2026-12-12T10:58:00Z  INFO  Vulnerability scanning is enabled
-2026-12-12T10:58:01Z  INFO  Detected OS  debian 12.5
-2026-12-12T10:58:01Z  INFO  [debian] Detecting vulnerabilities...
+trivy image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">2026-12-14T18:40:42+05:30  INFO  [vuln] Vulnerability scanning is enabled
+2026-12-14T18:40:49+05:30  INFO  Detected OS  family="debian" version="13.8"
+2026-12-14T18:40:49+05:30  INFO  [debian] Detecting vulnerabilities...  os_version="13" pkg_num=87
 
-taskflow:1.0.0 (debian 12.5)
-============================
-Total: 0 (HIGH: 0, CRITICAL: 0)
+Report Summary
 
-2026-12-12T10:58:02Z  INFO  Table result includes only package scan results.</pre></div><p class="lede">The Dockerfile already runs <code>apt-get upgrade -y</code>, so the expected result is <strong>0 HIGH, 0 CRITICAL</strong>. If you see findings, rebuild after <code>docker pull python:3.12-slim</code>.</p>
+┌──────────────────────────────────────────────────┬────────────┬─────────────────┐
+│                      Target                      │    Type    │ Vulnerabilities │
+├──────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ taskflow:1.0.0 (debian 13.8)                     │   debian   │        0        │
+├──────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ ...flask-3.1.2.dist-info/METADATA                │ python-pkg │        0        │
+│ ...gunicorn-23.0.0.dist-info/METADATA            │ python-pkg │        0        │
+└──────────────────────────────────────────────────┴────────────┴─────────────────┘</pre></div><p class="lede">Zero in every row means no HIGH or CRITICAL vulnerability with a fix available. Trivy prints a <strong>Report Summary</strong> table; when nothing is found there is no CVE table underneath it. The first run also downloads a ~150 MB vulnerability database, so give it a minute.</p><p class="lede">The Dockerfile already runs <code>apt-get upgrade -y</code>, so the expected result is <strong>0 HIGH, 0 CRITICAL</strong>. If you see findings, rebuild after <code>docker pull python:3.12-slim</code>.</p>
 </section>
 <section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="No Trivy installed? Run it from a container">
 
@@ -1183,14 +1190,15 @@ jobs:
 <div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 50 of 65</span></div>
 <h2>Start the cluster</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">minikube start --driver=docker --cpus=2 --memory=3500
-kubectl get nodes</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">😄  minikube v1.37.0 on Ubuntu 22.04 (docker/amd64)
-✨  Using the docker driver based on existing profile
-🐳  Preparing Kubernetes v1.34.1 on Docker 28.5.2 ...
+kubectl get nodes</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">😄  minikube v1.39.0 on Ubuntu 24.04
+✨  Using the docker driver based on user configuration
+🐳  Preparing Kubernetes v1.37.0 on Docker 29.1.3 ...
+🔗  Configuring CNI (Container Networking Interface) ...
 🔎  Verifying Kubernetes components...
-🏄  Done! kubectl is now configured to use "minikube" cluster
+🏄  Done! kubectl is now configured to use "minikube" cluster and "default" namespace by default
 
 NAME       STATUS   ROLES           AGE   VERSION
-minikube   Ready    control-plane   41s   v1.34.1</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>minikube start hangs or the node never becomes Ready?</strong> Docker needs about 4 GB of memory. Docker Desktop: increase it in Settings &rarr; Resources. Colima: <code>colima stop</code> then <code>colima start --memory 6</code>. Then <code>minikube delete</code> and start again.</p></div>
+minikube   Ready    control-plane   55s   v1.37.0</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>minikube start hangs or the node never becomes Ready?</strong> The node is a container and needs about 4 GB. On a laptop with exactly 4 GB you will see <code>The requested memory allocation of 3500MiB does not leave room for system overhead (total system memory: 3916MiB)</code> &mdash; the cluster still starts, so you can ignore it, or start with <code>--memory=3000</code>. Docker Desktop: raise the memory in Settings &rarr; Resources. Colima: <code>colima stop</code> then <code>colima start --memory 6</code>. Then <code>minikube delete</code> and start again.</p></div>
 </section>
 <section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Load your local image into minikube">
 

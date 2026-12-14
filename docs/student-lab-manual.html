@@ -874,9 +874,11 @@ versions.tf
 cp terraform.tfvars.example terraform.tfvars
 nano terraform.tfvars
 </code></pre>
-<p>Change one line — put <strong>your</strong> IP with <code>/32</code>:</p>
-<pre><code class="language-hcl">allowed_ssh_cidr = &quot;49.36.10.20/32&quot;   # example only — use your own IP
+<p>Change two lines — put <strong>your</strong> IP with <code>/32</code>, and make <code>aws_region</code> the same value that <code>aws configure get region</code> prints:</p>
+<pre><code class="language-hcl">aws_region       = &quot;us-east-1&quot;          # must match: aws configure get region
+allowed_ssh_cidr = &quot;49.36.10.20/32&quot;     # example only — use your own IP
 </code></pre>
+<p>This one rule saves you a confusing hour. Terraform uses <code>aws_region</code>; every <code>aws ...</code> command in Practicals 13 and 21 uses the CLI region. If they differ, the resources are created in one region and the verification commands look in another, so <code>aws ec2 describe-security-groups</code> answers <code>InvalidGroup.NotFound</code> even though the group exists.</p>
 <p>Save with <code>Ctrl+O</code>, <code>Enter</code>, then exit with <code>Ctrl+X</code>.</p>
 <h3 id="3-initialise-and-plan">3. Initialise and plan</h3>
 <pre><code class="language-bash">terraform init
@@ -900,7 +902,7 @@ terraform plan
 </code></pre>
 
 
-Without any credentials at all the plan stops with `No valid credential sources found`. Nothing is created either way; `apply` is the command that needs a real account.
+Without any credentials at all the plan stops with an error about credentials — `No valid credential sources found`, or `failed to refresh cached credentials, no EC2 IMDS role found`. Nothing is created either way; `apply` is the command that needs a real account.
 </div>
 
 <h3 id="checkpoint-12">Checkpoint 12</h3>
@@ -962,6 +964,11 @@ aws ec2 describe-security-groups --group-ids &quot;$SG&quot; \
 <p>Verify the bucket is gone:</p>
 <pre><code class="language-bash">aws s3 ls | grep taskflow || echo &quot;Clean: no taskflow bucket&quot;
 </code></pre>
+<div class="callout warn">
+<span class="label">InvalidGroup.NotFound or NoSuchBucket, but the plan worked?</span>
+Your AWS CLI region and `aws_region` in `terraform.tfvars` disagree. Check both with `aws configure get region` and `grep aws_region terraform.tfvars`, then either set them to the same value or add `--region us-east-1` to the `aws` command. Terraform always uses `aws_region`.
+</div>
+
 <div class="callout warn">
 <span class="label">If destroy fails</span>
 The S3 bucket must be empty. Terraform created it empty, but if you uploaded a file, delete the objects first (or set `force_destroy = true` on the bucket for the demo). Never leave a bucket or security group behind "for later".
@@ -1087,7 +1094,7 @@ RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 
 FROM python:3.12-slim AS runtime
 RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; rm -rf /var/lib/apt/lists/*
-RUN groupadd --system taskflow &amp;&amp; useradd --system --gid taskflow --create-home taskflow
+RUN groupadd --gid 10001 taskflow &amp;&amp; useradd --uid 10001 --gid 10001 --create-home taskflow
 COPY --from=builder /wheels /wheels
 RUN pip install --no-index --find-links=/wheels /wheels/*.whl
 COPY app/ .
@@ -1096,6 +1103,7 @@ HEALTHCHECK ... CMD python -c &quot;...urlopen('http://127.0.0.1:8000/health')..
 CMD [&quot;gunicorn&quot;, &quot;--bind&quot;, &quot;0.0.0.0:8000&quot;, &quot;--workers&quot;, &quot;2&quot;, &quot;app:create_app()&quot;]
 </code></pre>
 <p>Explain in one line each: <strong>multi-stage build</strong> keeps compilers out of the final image; <strong>non-root user</strong> limits damage if the app is exploited; <strong>HEALTHCHECK</strong> lets Docker and Kubernetes know whether the process is usable.</p>
+<p>The user is created with a <strong>fixed numeric UID</strong> (<code>10001</code>), not an auto-assigned one. Docker is happy with the name <code>taskflow</code>, but Kubernetes is not: a Pod that sets <code>runAsNonRoot: true</code> refuses to start an image whose user is a name, because it cannot prove the name is not root. It fails with <code>container has runAsNonRoot and image has non-numeric user (taskflow), cannot verify user is non-root</code>. A number removes the doubt, which is why <code>k8s/04-deployment.yaml</code> also sets <code>runAsUser: 10001</code>.</p>
 <h3 id="3-build">3. Build</h3>
 <pre><code class="language-bash">docker build -f app/Dockerfile -t taskflow:1.0.0 .
 </code></pre>
@@ -1369,7 +1377,22 @@ trivy image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0
   -v trivy-cache:/root/.cache/trivy aquasec/trivy:latest \
   image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0
 </code></pre>
-<p>Read the table. Each row is a CVE in a package inside the image. The project Dockerfile already runs <code>apt-get upgrade -y</code>, so the expected result is <strong>no HIGH/CRITICAL findings</strong>. If you see findings, check whether a fixed version exists; rebuild after <code>docker pull python:3.12-slim</code>.</p>
+<p>Expected result: a <strong>Report Summary</strong> table with <code>0</code> in every row and no CVE table below it.</p>
+<pre><code class="language-text">2026-12-14T18:40:49+05:30  INFO  Detected OS  family=&quot;debian&quot; version=&quot;13.8&quot;
+2026-12-14T18:40:49+05:30  INFO  [debian] Detecting vulnerabilities...  os_version=&quot;13&quot; pkg_num=87
+
+Report Summary
+
+┌──────────────────────────────────────────────────┬────────────┬─────────────────┐
+│                      Target                      │    Type    │ Vulnerabilities │
+├──────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ taskflow:1.0.0 (debian 13.8)                     │   debian   │        0        │
+├──────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ ...flask-3.1.2.dist-info/METADATA                │ python-pkg │        0        │
+│ ...gunicorn-23.0.0.dist-info/METADATA            │ python-pkg │        0        │
+└──────────────────────────────────────────────────┴────────────┴─────────────────┘
+</code></pre>
+<p>The first run also downloads about 150 MB of vulnerability database, so it takes a minute. When vulnerabilities <em>are</em> found, each row underneath is a CVE in a package inside the image. The project Dockerfile already runs <code>apt-get upgrade -y</code>, so the expected result is <strong>no HIGH/CRITICAL findings</strong>. If you see findings, check whether a fixed version exists; rebuild after <code>docker pull python:3.12-slim</code>.</p>
 <p>Record in your journal:</p>
 <table>
 <thead>
@@ -1445,7 +1468,12 @@ Deleting the file is not enough — it stays in Git history. Revoke the key imme
 <pre><code class="language-bash">minikube start --driver=docker --cpus=2 --memory=3500
 kubectl get nodes
 </code></pre>
-<p>Expected: one node named <code>minikube</code> with status <code>Ready</code>.</p>
+<p>Expected: one node named <code>minikube</code> with status <code>Ready</code>, and a last line like <code>Done! kubectl is now configured to use "minikube" cluster</code>. The first start downloads a 500 MB base image and the Kubernetes images, so it takes 3-10 minutes.</p>
+<div class="callout note">
+<span class="label">On a laptop with exactly 4 GB of RAM</span>
+minikube prints <code>The requested memory allocation of 3500MiB does not leave room for system overhead (total system memory: 3916MiB)</code>. It is a warning, not a failure: the cluster still comes up and all the pods below run. If you want it quiet, start with <code>--memory=3000</code> instead.
+</div>
+
 <h3 id="2-load-the-local-image">2. Load the local image</h3>
 <p>minikube has its own image store. Load the image you built in Practical 15:</p>
 <pre><code class="language-bash">minikube image load taskflow:1.0.0
@@ -1861,14 +1889,34 @@ Work through these in order:
 <td>Re-run the Terraform install block; check <code>lsb_release -cs</code></td>
 </tr>
 <tr>
-<td><code>No valid credential sources found</code></td>
-<td>AWS CLI not configured</td>
+<td><code>No valid credential sources found</code> / <code>no EC2 IMDS role found</code></td>
+<td>AWS CLI not configured, so Terraform looked for an instance role</td>
 <td><code>aws configure</code> with the IAM user's keys; <code>aws sts get-caller-identity</code></td>
+</tr>
+<tr>
+<td><code>CreateContainerConfigError</code> on the taskflow pods</td>
+<td><code>runAsNonRoot</code> with a named image user</td>
+<td>Already fixed in this repo (numeric UID <code>10001</code>); if you edited the Dockerfile, keep the numeric IDs</td>
 </tr>
 <tr>
 <td><code>BucketAlreadyExists</code></td>
 <td>Bucket name is globally unique</td>
 <td>Change <code>project_name</code> in <code>terraform.tfvars</code>; re-plan</td>
+</tr>
+<tr>
+<td><code>InvalidGroup.NotFound</code> / <code>NoSuchBucket</code> after a successful apply</td>
+<td>CLI region differs from <code>aws_region</code></td>
+<td><code>aws configure get region</code> must match <code>aws_region</code> in <code>terraform.tfvars</code>, or add <code>--region us-east-1</code> to the command</td>
+</tr>
+<tr>
+<td><code>docker build</code> prints <code>DEPRECATED: The legacy builder</code></td>
+<td>No BuildKit plugin on Ubuntu's <code>docker.io</code></td>
+<td><code>sudo apt install -y docker-buildx</code> (setup.sh does it)</td>
+</tr>
+<tr>
+<td><code>ReadTimeoutError</code> / <code>pip</code> fails during <code>docker build</code></td>
+<td>Slow link, pip gives up after 15 s</td>
+<td>The Dockerfile sets <code>PIP_DEFAULT_TIMEOUT=60 PIP_RETRIES=10</code>; rebuild</td>
 </tr>
 <tr>
 <td><code>terraform destroy</code> fails on bucket</td>

@@ -26,8 +26,11 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # Create an unprivileged user; never run application code as root.
-RUN groupadd --system taskflow \
- && useradd --system --gid taskflow --create-home taskflow
+# The IDs are fixed numbers, not auto-assigned ones: Kubernetes refuses to start
+# a container with `runAsNonRoot: true` when the image user is a *name*, because
+# it cannot prove a name is not UID 0. A numeric UID removes the guessing.
+RUN groupadd --gid 10001 taskflow \
+ && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin taskflow
 
 WORKDIR /app
 

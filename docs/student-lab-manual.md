@@ -412,11 +412,14 @@ cp terraform.tfvars.example terraform.tfvars
 nano terraform.tfvars
 ```
 
-Change one line — put **your** IP with `/32`:
+Change two lines — put **your** IP with `/32`, and make `aws_region` the same value that `aws configure get region` prints:
 
 ```hcl
-allowed_ssh_cidr = "49.36.10.20/32"   # example only — use your own IP
+aws_region       = "us-east-1"          # must match: aws configure get region
+allowed_ssh_cidr = "49.36.10.20/32"     # example only — use your own IP
 ```
+
+This one rule saves you a confusing hour. Terraform uses `aws_region`; every `aws ...` command in Practicals 13 and 21 uses the CLI region. If they differ, the resources are created in one region and the verification commands look in another, so `aws ec2 describe-security-groups` answers `InvalidGroup.NotFound` even though the group exists.
 
 Save with `Ctrl+O`, `Enter`, then exit with `Ctrl+X`.
 
@@ -447,7 +450,7 @@ AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY \
 terraform plan
 ```
 
-Without any credentials at all the plan stops with `No valid credential sources found`. Nothing is created either way; `apply` is the command that needs a real account.
+Without any credentials at all the plan stops with an error about credentials — `No valid credential sources found`, or `failed to refresh cached credentials, no EC2 IMDS role found`. Nothing is created either way; `apply` is the command that needs a real account.
 </div>
 
 ### Checkpoint 12
@@ -538,6 +541,11 @@ Verify the bucket is gone:
 ```bash
 aws s3 ls | grep taskflow || echo "Clean: no taskflow bucket"
 ```
+
+<div class="callout warn">
+<span class="label">InvalidGroup.NotFound or NoSuchBucket, but the plan worked?</span>
+Your AWS CLI region and `aws_region` in `terraform.tfvars` disagree. Check both with `aws configure get region` and `grep aws_region terraform.tfvars`, then either set them to the same value or add `--region us-east-1` to the `aws` command. Terraform always uses `aws_region`.
+</div>
 
 <div class="callout warn">
 <span class="label">If destroy fails</span>
@@ -686,7 +694,7 @@ RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 
 FROM python:3.12-slim AS runtime
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
-RUN groupadd --system taskflow && useradd --system --gid taskflow --create-home taskflow
+RUN groupadd --gid 10001 taskflow && useradd --uid 10001 --gid 10001 --create-home taskflow
 COPY --from=builder /wheels /wheels
 RUN pip install --no-index --find-links=/wheels /wheels/*.whl
 COPY app/ .
@@ -696,6 +704,8 @@ CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:create_app()"]
 ```
 
 Explain in one line each: **multi-stage build** keeps compilers out of the final image; **non-root user** limits damage if the app is exploited; **HEALTHCHECK** lets Docker and Kubernetes know whether the process is usable.
+
+The user is created with a **fixed numeric UID** (`10001`), not an auto-assigned one. Docker is happy with the name `taskflow`, but Kubernetes is not: a Pod that sets `runAsNonRoot: true` refuses to start an image whose user is a name, because it cannot prove the name is not root. It fails with `container has runAsNonRoot and image has non-numeric user (taskflow), cannot verify user is non-root`. A number removes the doubt, which is why `k8s/04-deployment.yaml` also sets `runAsUser: 10001`.
 
 ### 3. Build
 
@@ -1078,7 +1088,25 @@ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
   image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0
 ```
 
-Read the table. Each row is a CVE in a package inside the image. The project Dockerfile already runs `apt-get upgrade -y`, so the expected result is **no HIGH/CRITICAL findings**. If you see findings, check whether a fixed version exists; rebuild after `docker pull python:3.12-slim`.
+Expected result: a **Report Summary** table with `0` in every row and no CVE table below it.
+
+```text
+2026-12-14T18:40:49+05:30  INFO  Detected OS  family="debian" version="13.8"
+2026-12-14T18:40:49+05:30  INFO  [debian] Detecting vulnerabilities...  os_version="13" pkg_num=87
+
+Report Summary
+
+┌──────────────────────────────────────────────────┬────────────┬─────────────────┐
+│                      Target                      │    Type    │ Vulnerabilities │
+├──────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ taskflow:1.0.0 (debian 13.8)                     │   debian   │        0        │
+├──────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ ...flask-3.1.2.dist-info/METADATA                │ python-pkg │        0        │
+│ ...gunicorn-23.0.0.dist-info/METADATA            │ python-pkg │        0        │
+└──────────────────────────────────────────────────┴────────────┴─────────────────┘
+```
+
+The first run also downloads about 150 MB of vulnerability database, so it takes a minute. When vulnerabilities *are* found, each row underneath is a CVE in a package inside the image. The project Dockerfile already runs `apt-get upgrade -y`, so the expected result is **no HIGH/CRITICAL findings**. If you see findings, check whether a fixed version exists; rebuild after `docker pull python:3.12-slim`.
 
 Record in your journal:
 
@@ -1161,7 +1189,12 @@ minikube start --driver=docker --cpus=2 --memory=3500
 kubectl get nodes
 ```
 
-Expected: one node named `minikube` with status `Ready`.
+Expected: one node named `minikube` with status `Ready`, and a last line like `Done! kubectl is now configured to use "minikube" cluster`. The first start downloads a 500 MB base image and the Kubernetes images, so it takes 3-10 minutes.
+
+<div class="callout note">
+<span class="label">On a laptop with exactly 4 GB of RAM</span>
+minikube prints <code>The requested memory allocation of 3500MiB does not leave room for system overhead (total system memory: 3916MiB)</code>. It is a warning, not a failure: the cluster still comes up and all the pods below run. If you want it quiet, start with <code>--memory=3000</code> instead.
+</div>
 
 ### 2. Load the local image
 
@@ -1567,8 +1600,12 @@ Work through these in order:
 | `port is already allocated` on 8000 | Another container or app uses 8000 | `docker ps`, `docker stop <name>`, or use `-p 8001:8000` |
 | `permission denied while trying to connect to /var/run/docker.sock` | User not in the `docker` group (Ubuntu/WSL2/EC2) | `sudo usermod -aG docker $USER`, then close the terminal and open a new one |
 | `terraform: command not found` | HashiCorp repo step failed | Re-run the Terraform install block; check `lsb_release -cs` |
-| `No valid credential sources found` | AWS CLI not configured | `aws configure` with the IAM user's keys; `aws sts get-caller-identity` |
+| `No valid credential sources found` / `no EC2 IMDS role found` | AWS CLI not configured, so Terraform looked for an instance role | `aws configure` with the IAM user's keys; `aws sts get-caller-identity` |
+| `CreateContainerConfigError` on the taskflow pods | `runAsNonRoot` with a named image user | Already fixed in this repo (numeric UID `10001`); if you edited the Dockerfile, keep the numeric IDs |
 | `BucketAlreadyExists` | Bucket name is globally unique | Change `project_name` in `terraform.tfvars`; re-plan |
+| `InvalidGroup.NotFound` / `NoSuchBucket` after a successful apply | CLI region differs from `aws_region` | `aws configure get region` must match `aws_region` in `terraform.tfvars`, or add `--region us-east-1` to the command |
+| `docker build` prints `DEPRECATED: The legacy builder` | No BuildKit plugin on Ubuntu's `docker.io` | `sudo apt install -y docker-buildx` (setup.sh does it) |
+| `ReadTimeoutError` / `pip` fails during `docker build` | Slow link, pip gives up after 15 s | The Dockerfile sets `PIP_DEFAULT_TIMEOUT=60 PIP_RETRIES=10`; rebuild |
 | `terraform destroy` fails on bucket | Bucket is not empty | Empty the bucket or add `force_destroy = true` |
 | Ansible asks for a password repeatedly | `--ask-become-pass` not supplied | Add `-K` or `--ask-become-pass` |
 | Ansible: `requires the locale encoding to be UTF-8` | A bare SSH session has no locale | `export LANG=C.UTF-8 LC_ALL=C.UTF-8`, then run the playbook again |
