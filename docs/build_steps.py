@@ -1628,6 +1628,15 @@ slide(
         "Create a Personal Access Token: Settings &rarr; Developer settings &rarr; Personal access "
         "tokens &rarr; Tokens (classic) &rarr; Generate new token. Scope <code>repo</code>, expiry "
         "7 days. Paste the token as the password. Never put it in a file.",
+    )
+    + callout(
+        "tip",
+        "A window called Select an account?",
+        "On Windows and macOS, Git ships with <strong>Git Credential Manager</strong>, so the first "
+        "push may open a small browser window instead of asking for a password. Pick your own "
+        "account, or <strong>Add a new account</strong>. Never pick an entry named "
+        "<code>x-access-token</code>: that is a Personal Access Token saved on the machine, not an "
+        "account.",
     ),
 )
 

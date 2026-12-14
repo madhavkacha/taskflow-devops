@@ -1014,6 +1014,13 @@ When Git asks for a password, GitHub no longer accepts your account password. Cr
 2. Note: `taskflow-lab`, expiry 7 days, scope: **repo**.
 3. Copy the token and paste it as the password. **Never put the token in a file or in the repo.**
 
+<div class="callout note">
+<span class="label">If a GitHub window asks you to select an account</span>
+On Windows and macOS, Git ships with <strong>Git Credential Manager</strong>, so the first push can open a small browser window titled <em>Select an account</em> instead of asking for a password in the terminal. Pick <strong>your own</strong> account and click Continue - no token needed on that path. If your username is not listed, choose <strong>Add a new account</strong>.
+<br><br>
+Never choose an entry called <code>x-access-token</code>. That is a Personal Access Token someone stored on the machine, not an account. On a shared computer, pick your own account and tell your lecturer so the stored token can be removed.
+</div>
+
 ### 3. Watch the pipeline
 
 Open your repository → **Actions** tab → click the latest **CI** run.
@@ -1632,6 +1639,7 @@ Work through these in order:
 | Pods `Pending` | Not enough CPU/memory | `kubectl describe pod`; reduce replicas or free RAM |
 | `kubectl apply -f k8s/` complains about Kustomization | The folder uses Kustomize | Use `kubectl apply -k k8s/` |
 | `git push` asks for a password and rejects it | GitHub removed password auth | Create a Personal Access Token (scope `repo`) and paste it as the password |
+| A window titled `Select an account` opens, with `x-access-token` in the list | Git Credential Manager found a stored credential | Pick your own account or **Add a new account**; never pick `x-access-token`; on a shared machine ask the lecturer to clear it |
 | GitHub Actions fails on `pip install` | Requirements changed or network hiccup | Re-run the job; check the log line number |
 | Trivy DB download timeout | Slow network | Re-run; the DB is cached in `trivy-cache` volume |
 | Gitleaks finds nothing in the fake file | Low-entropy fake key is allowlisted | Use the exact high-entropy fake key from Practical 19 |

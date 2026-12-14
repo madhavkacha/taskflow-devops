@@ -1336,6 +1336,13 @@ git push -u origin main
 <li>Note: <code>taskflow-lab</code>, expiry 7 days, scope: <strong>repo</strong>.</li>
 <li>Copy the token and paste it as the password. <strong>Never put the token in a file or in the repo.</strong></li>
 </ol>
+<div class="callout note">
+<span class="label">If a GitHub window asks you to select an account</span>
+On Windows and macOS, Git ships with <strong>Git Credential Manager</strong>, so the first push can open a small browser window titled <em>Select an account</em> instead of asking for a password in the terminal. Pick <strong>your own</strong> account and click Continue - no token needed on that path. If your username is not listed, choose <strong>Add a new account</strong>.
+<br><br>
+Never choose an entry called <code>x-access-token</code>. That is a Personal Access Token someone stored on the machine, not an account. On a shared computer, pick your own account and tell your lecturer so the stored token can be removed.
+</div>
+
 <h3 id="3-watch-the-pipeline">3. Watch the pipeline</h3>
 <p>Open your repository → <strong>Actions</strong> tab → click the latest <strong>CI</strong> run.</p>
 <p>The workflow has two jobs:</p>
@@ -1983,6 +1990,11 @@ Work through these in order:
 <td><code>git push</code> asks for a password and rejects it</td>
 <td>GitHub removed password auth</td>
 <td>Create a Personal Access Token (scope <code>repo</code>) and paste it as the password</td>
+</tr>
+<tr>
+<td>A window titled <code>Select an account</code> opens, with <code>x-access-token</code> in the list</td>
+<td>Git Credential Manager found a stored credential</td>
+<td>Pick your own account or <strong>Add a new account</strong>; never pick <code>x-access-token</code>; on a shared machine ask the lecturer to clear it</td>
 </tr>
 <tr>
 <td>GitHub Actions fails on <code>pip install</code></td>
