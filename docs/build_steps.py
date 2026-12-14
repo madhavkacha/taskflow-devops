@@ -158,10 +158,12 @@ slide(
     + callout(
         "warn",
         "Opening this before the workshop?",
-        "Bring the machine ready through <strong>Practical 15</strong>: setup, Terraform plan and "
-        "the built image. Finish the slide called <em>Checkpoint: a healthy, non-root "
-        "container</em>, then stop - Practical 16 onwards is done in class. Nothing before that "
-        "checkpoint needs an AWS account or costs money.",
+        "Bring the machine ready through <strong>Practical 15</strong>: setup, Terraform and the "
+        "built image. Finish the slide called <em>Checkpoint: a healthy, non-root container</em>, "
+        "then stop - Practical 16 onwards is done in class. One exception: Practical 13 creates "
+        "real AWS resources, so do it at home only if your lecturer has given you an IAM user. It "
+        "makes an empty bucket and a security group, no EC2 instance, so it costs effectively "
+        "nothing.",
     )
     + callout(
         "tip",
@@ -1234,9 +1236,10 @@ slide(
         "warn",
         "Pre-lab cut line: this is where you stop",
         "If your lecturer asked you to prepare before the workshop, everything up to here is the "
-        "preparation: setup, Terraform reading and the built image. <strong>Do not start Practical "
-        "16 at home</strong> - pushing to Docker Hub and everything after it happens in class. "
-        "Optional, so the Practical 19 scan starts instantly: "
+        "preparation: setup, Terraform and the built image. <strong>Do not start Practical 16 at "
+        "home</strong> - pushing to Docker Hub and everything after it happens in class. If you "
+        "skipped Practical 13 because AWS keys are only handed out in the lab, that is expected: "
+        "it runs in class. Optional, so the Practical 19 scan starts instantly: "
         "<code>trivy image --download-db-only</code> fetches the ~150 MB vulnerability database "
         "without scanning anything.",
     )
