@@ -155,6 +155,20 @@ li { margin: 5px 0; }
 strong { color: #0b1220; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 34px 0; }
 
+/* A wide table scrolls sideways inside its own box; the shadows at the edges
+   tell the reader there is another column, and disappear at the ends. */
+.table-wrap {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 16px 0;
+  background:
+    linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left center,
+    linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right center,
+    radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, .16), transparent) left center,
+    radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, .16), transparent) right center;
+  background-repeat: no-repeat;
+  background-size: 34px 100%, 34px 100%, 12px 100%, 12px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+.table-wrap table { margin: 0; min-width: 420px; }
 table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .9rem; background: #fff; border-radius: 10px; overflow: hidden; }
 th, td { padding: 9px 12px; border: 1px solid var(--line); vertical-align: top; text-align: left; }
 th { background: #eef3fb; color: #1e3a5f; font-weight: 700; }
@@ -244,6 +258,39 @@ code {
   .topbar { padding: 10px 18px; }
   .hero { padding: 26px 22px; }
   .hero h1 { font-size: 1.65rem; }
+}
+
+@media (max-width: 700px) {
+  body { font-size: 15.5px; }
+  .content { padding: 16px 13px 60px; }
+  .topbar { padding: 9px 12px; gap: 8px; }
+  .topbar .crumb { display: none; }
+  .hero { margin: 0 -13px 18px; padding: 20px 15px; border-radius: 0 0 14px 14px; }
+  .hero h1 { font-size: 1.34rem; }
+  .hero .lede { font-size: .95rem; }
+  h2 { font-size: 1.28rem; margin: 36px 0 12px; }
+  h3 { font-size: 1.06rem; margin: 26px 0 8px; }
+  h4 { font-size: .98rem; }
+  table { font-size: .82rem; }
+  th, td { padding: 7px 8px; }
+  pre { font-size: .76rem; padding: 12px; border-radius: 9px; }
+  .callout, .checkpoint { padding: 12px 12px; }
+  .filetree { font-size: .72rem; padding: 12px; }
+  p, li, td, th { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; }
+  .meta span { font-size: .72rem; }
+  .sidebar { padding: 11px 13px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+  .sidebar .brand { margin-bottom: 0; }
+  .sidebar .brand-mark { width: 30px; height: 30px; border-radius: 8px; }
+  .sidebar .brand-title { font-size: .92rem; }
+  .sidebar .brand-sub { font-size: .7rem; }
+  .side-search { display: none; }
+  .sidebar .side-links {
+    margin: 0; padding: 0; border-top: 0; width: 100%;
+    display: flex; flex-wrap: wrap; gap: 2px 16px;
+  }
+  .sidebar .side-links a { display: inline-block; font-size: .8rem; padding: 2px 0; }
+  .hero .badge { font-size: .72rem; }
 }
 
 /* ---------- Print ---------- */
@@ -371,6 +418,7 @@ def build(md_name: str, html_name: str, title: str, description: str, crumb: str
         extension_configs={"toc": {"toc_depth": toc_depth, "permalink": False}},
     )
     body = md.convert(source)
+    body = re.sub(r"<table>(.*?)</table>", r'<div class="table-wrap"><table>\1</table></div>', body, flags=re.S)
     toc = md.toc
 
     html_out = TEMPLATE.format(

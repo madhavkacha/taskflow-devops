@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16233c">
+<meta name="format-detection" content="telephone=no">
 <title>TaskFlow · Build log</title>
 <meta name="description" content="A click-through build log for TaskFlow: one command per slide, the output you should expect, and a working application at the end.">
 <style>
@@ -24,7 +26,7 @@ body{
   font-size:16px;line-height:1.62;
   display:flex;flex-direction:column;overflow:hidden;
 }
-button{font:inherit}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font:inherit}
 a{color:var(--brand)}
 a:hover{color:var(--accent)}
 kbd{
@@ -65,6 +67,7 @@ kbd{
 /* ---------- deck / slides ---------- */
 .deck{
   flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:28px 20px 38px;
+  touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain;
   background-color:var(--paper);
   background-image:radial-gradient(circle at 1px 1px,#d9d3c4 1px,transparent 0);
   background-size:24px 24px;
@@ -270,6 +273,11 @@ td{background:#fffdf8}
   border:1px solid #cfc7b6;font-size:.88rem;outline:none;background:#fffdf8;
 }
 .panel-head input:focus{border-color:var(--brand);box-shadow:0 0 0 3px #e5ebf3}
+.panel-close{
+  background:none;border:1px solid #cfc7b6;border-radius:5px;color:var(--muted);
+  font:inherit;font-size:.8rem;line-height:1;padding:8px 11px;cursor:pointer;min-height:34px;
+}
+.panel-close:hover{color:var(--ink);border-color:var(--brand);background:#f6f1e5}
 .panel-body{overflow-y:auto;padding:16px 18px 24px}
 .ov-group{margin:0 0 20px}
 .ov-group h4{
@@ -308,6 +316,79 @@ td{background:#fffdf8}
   .nav{padding:8px 10px;gap:8px}
   .nav-btn{padding:8px 11px;font-size:.84rem}
   .jump{max-width:150px}
+}
+
+/* ---------- phones ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 16px;border-radius:3px}
+.table-wrap table{margin:0}
+pre{overflow-wrap:anywhere}
+.slide p,.slide li,.slide td,.slide th,.slide dd,.slide dt{overflow-wrap:break-word}
+.slide p code,.slide li code{overflow-wrap:anywhere;word-break:break-word}
+.callout{min-width:0}
+.callout p{overflow-wrap:anywhere}
+
+@media (max-width:760px){
+  html,body{height:100%}
+  @supports (height:100dvh){html,body{height:100dvh}}
+  .deck{padding:14px 10px 22px;background-size:18px 18px}
+  .slide{padding:18px 14px 22px;border-radius:4px;border-top-width:3px}
+  .slide h2{font-size:1.42rem;line-height:1.22}
+  .slide.cover h2,.slide.section h2{font-size:1.75rem;padding-right:0}
+  .slide.section{min-height:0}
+  .lede{font-size:1rem;margin-bottom:14px}
+  .slide p,.slide ul,.slide ol{max-width:none}
+  pre{font-size:.8rem;line-height:1.55;padding:11px 12px}
+  .block-head{padding:6px 10px}
+  .callout{padding:10px 12px;gap:8px;font-size:.92rem}
+  .callout .ico{width:18px;height:18px;font-size:.72rem}
+  table{font-size:.85rem}
+  th,td{padding:6px 8px}
+  .table-wrap table{min-width:520px}
+  .kicker{gap:8px;margin-bottom:10px;padding-bottom:8px}
+  .stepno{font-size:.68rem}
+  .stage-no{display:none}
+  .slide.cover::after{inset:8px}
+  .chips{margin-bottom:14px}
+  .check li{font-size:.92rem}
+}
+
+@media (max-width:520px){
+  .topbar{padding:7px 10px;gap:8px;padding-top:calc(7px + env(safe-area-inset-top))}
+  .brand-mark{width:30px;height:30px;font-size:12px}
+  .brand-title{font-size:.9rem}
+  .brand-sub{display:none}
+  .tbtn{padding:8px 9px;font-size:.76rem;min-height:38px}
+  .deck{padding:10px 8px 18px}
+  .slide{padding:15px 12px 18px}
+  .slide h2{font-size:1.3rem}
+  .slide.cover h2,.slide.section h2{font-size:1.55rem}
+  .nav{flex-wrap:wrap;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  .nav-btn{flex:1 1 auto;justify-content:center;min-height:46px;padding:12px 10px;font-size:.95rem}
+  .nav-spacer{display:none}
+  .jump{display:none}
+  .overlay{padding:0}
+  .panel{height:100%;max-height:none;border-radius:0}
+  .panel-head{flex-wrap:wrap;padding:10px 12px;gap:8px}
+  .panel-head h3{font-size:1rem;order:1}
+  .panel-close{order:2;margin-left:auto}
+  .panel-head input{order:3;flex-basis:100%;width:100%;max-width:none;margin-left:0;font-size:16px;padding:10px 12px}
+  .panel-body{padding:12px 12px 20px}
+  .ov-grid{grid-template-columns:1fr;gap:6px}
+  .ov-item{font-size:.92rem;padding:10px 11px}
+  .copy{padding:6px 10px;font-size:.78rem}
+  .tag{font-size:.66rem}
+  pre{font-size:.76rem}
+  .table-wrap table{min-width:0;font-size:.76rem}
+  .table-wrap th,.table-wrap td{padding:6px 6px}
+  .table-wrap code{font-size:.9em}
+}
+
+@media (pointer:coarse){
+  .nav-btn{min-height:46px}
+  .tbtn{min-height:38px}
+  .copy{min-height:32px}
+  .ov-item{min-height:44px}
 }
 </style>
 </head>
@@ -348,7 +429,7 @@ td{background:#fffdf8}
 
 <div class="kicker"><span class="chapter">Start here</span></div>
 <h2>Before you begin: a 60-second check</h2>
-<p>You made these accounts earlier in the course. There is nothing new to create here. Just make sure you can still get into each one.</p><table><thead><tr><th>What</th><th>How you check it</th><th>If it is not ready</th></tr></thead><tbody><tr><td><strong>Your terminal</strong></td><td>The <em>Ubuntu</em> app on Windows, <em>Terminal</em> on Ubuntu and macOS</td><td>Windows: install WSL2 with <code>wsl --install -d Ubuntu-24.04</code></td></tr><tr><td><strong>Docker</strong></td><td><code>docker run --rm hello-world</code> succeeds</td><td>Start it, or run <code>./scripts/setup.sh</code> to install and start Docker Engine</td></tr><tr><td><strong>AWS account</strong></td><td><code>aws sts get-caller-identity</code> shows your IAM user</td><td>Ask the lecturer; do not use the root user</td></tr><tr><td><strong>Docker Hub</strong></td><td>You can sign in at hub.docker.com</td><td>Reset the password now, not halfway through the build</td></tr><tr><td><strong>GitHub</strong></td><td>You can sign in and see your repositories</td><td>Reset the password now</td></tr><tr><td><strong>Tools</strong></td><td><code>./scripts/preflight.sh</code> is all green</td><td>Run <code>./scripts/setup.sh</code> in the next part</td></tr></tbody></table><div class="callout warn"><span class="ico">!</span><p><strong>Do not skip this.</strong> A missing Terraform or Docker install costs 60&ndash;90 minutes of the live session. The pre-flight script exists to catch it in ten seconds.</p></div>
+<p>You made these accounts earlier in the course. There is nothing new to create here. Just make sure you can still get into each one.</p><div class="table-wrap"><table><thead><tr><th>What</th><th>How you check it</th><th>If it is not ready</th></tr></thead><tbody><tr><td><strong>Your terminal</strong></td><td>The <em>Ubuntu</em> app on Windows, <em>Terminal</em> on Ubuntu and macOS</td><td>Windows: install WSL2 with <code>wsl --install -d Ubuntu-24.04</code></td></tr><tr><td><strong>Docker</strong></td><td><code>docker run --rm hello-world</code> succeeds</td><td>Start it, or run <code>./scripts/setup.sh</code> to install and start Docker Engine</td></tr><tr><td><strong>AWS account</strong></td><td><code>aws sts get-caller-identity</code> shows your IAM user</td><td>Ask the lecturer; do not use the root user</td></tr><tr><td><strong>Docker Hub</strong></td><td>You can sign in at hub.docker.com</td><td>Reset the password now, not halfway through the build</td></tr><tr><td><strong>GitHub</strong></td><td>You can sign in and see your repositories</td><td>Reset the password now</td></tr><tr><td><strong>Tools</strong></td><td><code>./scripts/preflight.sh</code> is all green</td><td>Run <code>./scripts/setup.sh</code> in the next part</td></tr></tbody></table></div><div class="callout warn"><span class="ico">!</span><p><strong>Do not skip this.</strong> A missing Terraform or Docker install costs 60&ndash;90 minutes of the live session. The pre-flight script exists to catch it in ten seconds.</p></div>
 </section>
 <section class="slide section" data-stage="setup" data-stage-label="Set up your machine" data-title="Set up your machine">
 <div class="stage-no" aria-hidden="true">00</div>
@@ -360,7 +441,7 @@ td{background:#fffdf8}
 
 <div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 1 of 65</span></div>
 <h2>Pick the terminal you will use</h2>
-<p class="lede">The commands are the same on all three systems. Only the install differs, and the script a few steps from here does the install for you.</p><table><thead><tr><th>Your machine</th><th>Open this</th><th>Docker comes from</th><th>One thing to check</th></tr></thead><tbody><tr><td>Windows 11/10 + WSL2</td><td>Ubuntu app</td><td>Docker Engine (setup.sh) or Docker Desktop</td><td>If you use Docker Desktop, turn on WSL integration</td></tr><tr><td>Ubuntu 22.04/24.04</td><td>Terminal</td><td>Docker Engine (setup.sh)</td><td>Log out once after setup adds you to the docker group</td></tr><tr><td>macOS 13+</td><td>Terminal</td><td>Docker Desktop, or Colima (setup.sh)</td><td>Start Docker Desktop, or run <code>colima start</code></td></tr></tbody></table><div class="callout tip"><span class="ico">i</span><p><strong>Windows, but not sure WSL is installed?</strong> Run <code>wsl --list</code> in PowerShell. If Ubuntu appears, open the Ubuntu app and stay in that window for the whole build. If it does not, install it with <code>wsl --install -d Ubuntu-24.04</code>, then come back.</p></div>
+<p class="lede">The commands are the same on all three systems. Only the install differs, and the script a few steps from here does the install for you.</p><div class="table-wrap"><table><thead><tr><th>Your machine</th><th>Open this</th><th>Docker comes from</th><th>One thing to check</th></tr></thead><tbody><tr><td>Windows 11/10 + WSL2</td><td>Ubuntu app</td><td>Docker Engine (setup.sh) or Docker Desktop</td><td>If you use Docker Desktop, turn on WSL integration</td></tr><tr><td>Ubuntu 22.04/24.04</td><td>Terminal</td><td>Docker Engine (setup.sh)</td><td>Log out once after setup adds you to the docker group</td></tr><tr><td>macOS 13+</td><td>Terminal</td><td>Docker Desktop, or Colima (setup.sh)</td><td>Start Docker Desktop, or run <code>colima start</code></td></tr></tbody></table></div><div class="callout tip"><span class="ico">i</span><p><strong>Windows, but not sure WSL is installed?</strong> Run <code>wsl --list</code> in PowerShell. If Ubuntu appears, open the Ubuntu app and stay in that window for the whole build. If it does not, install it with <code>wsl --install -d Ubuntu-24.04</code>, then come back.</p></div>
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Get the project onto your machine">
 
@@ -496,7 +577,7 @@ versions.tf</pre></div><p class="lede">Five files. <code>main.tf</code> describe
 
 <div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 9 of 65</span></div>
 <h2>Read the five files and answer these questions</h2>
-<table><thead><tr><th>Question</th><th>Where to look</th><th>Answer</th></tr></thead><tbody><tr><td>Which cloud provider?</td><td><code>versions.tf</code></td><td><code>hashicorp/aws</code>, plus <code>random</code></td></tr><tr><td>Which region?</td><td><code>variables.tf</code></td><td><code>var.aws_region</code>, default <code>us-east-1</code></td></tr><tr><td>Which resources?</td><td><code>main.tf</code></td><td>S3 bucket, versioning, encryption, public-access block, random ID, security group</td></tr><tr><td>What costs money?</td><td><code>main.tf</code></td><td>S3 storage, and EC2 only when <code>enable_ec2 = true</code></td></tr><tr><td>What are the outputs?</td><td><code>outputs.tf</code></td><td>Bucket name, bucket ARN, security group ID, optional EC2 values</td></tr></tbody></table><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd"># read them without leaving the terminal
+<div class="table-wrap"><table><thead><tr><th>Question</th><th>Where to look</th><th>Answer</th></tr></thead><tbody><tr><td>Which cloud provider?</td><td><code>versions.tf</code></td><td><code>hashicorp/aws</code>, plus <code>random</code></td></tr><tr><td>Which region?</td><td><code>variables.tf</code></td><td><code>var.aws_region</code>, default <code>us-east-1</code></td></tr><tr><td>Which resources?</td><td><code>main.tf</code></td><td>S3 bucket, versioning, encryption, public-access block, random ID, security group</td></tr><tr><td>What costs money?</td><td><code>main.tf</code></td><td>S3 storage, and EC2 only when <code>enable_ec2 = true</code></td></tr><tr><td>What are the outputs?</td><td><code>outputs.tf</code></td><td>Bucket name, bucket ARN, security group ID, optional EC2 values</td></tr></tbody></table></div><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd"># read them without leaving the terminal
 less main.tf
 # press q to quit</pre></div><p class="lede">Write the answers in your journal. In the viva you will be asked to point at the provider and at the line that controls the region.</p>
 </section>
@@ -644,7 +725,7 @@ aws ec2 describe-security-groups --group-ids "$SG" \
 
 <div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 17 of 65</span></div>
 <h2>Capture the console evidence</h2>
-<p class="lede">The CLI proved it. Now take the screenshot your journal needs. AWS Console &rarr; <strong>S3</strong> &rarr; your <code>taskflow-dev</code> bucket &rarr; <strong>Properties</strong>.</p><table><thead><tr><th>Look for</th><th>Expected value</th></tr></thead><tbody><tr><td>Bucket Versioning</td><td><strong>Enabled</strong></td></tr><tr><td>Default encryption</td><td><strong>SSE-S3</strong> (AES-256)</td></tr><tr><td>Block all public access</td><td><strong>On</strong></td></tr><tr><td>ACLs disabled / Bucket owner enforced</td><td><strong>Enabled</strong></td></tr></tbody></table><div class="callout tip"><span class="ico">i</span><p><strong>One screenshot can cover three marks.</strong> Show the bucket name, versioning and encryption in the same image. Name it <code>13-bucket.png</code> and put it in your evidence folder.</p></div>
+<p class="lede">The CLI proved it. Now take the screenshot your journal needs. AWS Console &rarr; <strong>S3</strong> &rarr; your <code>taskflow-dev</code> bucket &rarr; <strong>Properties</strong>.</p><div class="table-wrap"><table><thead><tr><th>Look for</th><th>Expected value</th></tr></thead><tbody><tr><td>Bucket Versioning</td><td><strong>Enabled</strong></td></tr><tr><td>Default encryption</td><td><strong>SSE-S3</strong> (AES-256)</td></tr><tr><td>Block all public access</td><td><strong>On</strong></td></tr><tr><td>ACLs disabled / Bucket owner enforced</td><td><strong>Enabled</strong></td></tr></tbody></table></div><div class="callout tip"><span class="ico">i</span><p><strong>One screenshot can cover three marks.</strong> Show the bucket name, versioning and encryption in the same image. Name it <code>13-bucket.png</code> and put it in your evidence folder.</p></div>
 </section>
 <section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Destroy everything and prove it is gone">
 
@@ -695,7 +776,7 @@ cat inventory.local.ini</pre></div><div class="block"><div class="block-head"><s
     - name: Reload nginx
       service:
         name: nginx
-        state: reloaded</pre></div><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td><code>hosts: webservers</code></td><td>Which machines to configure</td></tr><tr><td><code>become: true</code></td><td>Use <code>sudo</code></td></tr><tr><td><code>apt</code>, <code>template</code>, <code>service</code></td><td>The tasks (modules) that do the work</td></tr><tr><td><code>notify</code> + <code>handlers</code></td><td>Reload nginx only when the page changed</td></tr></tbody></table>
+        state: reloaded</pre></div><div class="table-wrap"><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td><code>hosts: webservers</code></td><td>Which machines to configure</td></tr><tr><td><code>become: true</code></td><td>Use <code>sudo</code></td></tr><tr><td><code>apt</code>, <code>template</code>, <code>service</code></td><td>The tasks (modules) that do the work</td></tr><tr><td><code>notify</code> + <code>handlers</code></td><td>Reload nginx only when the page changed</td></tr></tbody></table></div>
 </section>
 <section class="slide step" data-stage="configure" data-stage-label="Part 3 · Configure the server" data-title="First run: Ansible changes the machine">
 
@@ -805,7 +886,7 @@ RUN pip install --no-index --find-links=/wheels /wheels/*.whl
 COPY app/ .
 USER taskflow
 HEALTHCHECK --interval=30s --timeout=3s CMD python -c "...urlopen('http://127.0.0.1:8000/health')..."
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:create_app()"]</pre></div><table><thead><tr><th>Line</th><th>Why it matters</th></tr></thead><tbody><tr><td><code>AS builder</code> / second <code>FROM</code></td><td>Multi-stage build keeps compilers out of the final image</td></tr><tr><td><code>USER taskflow</code></td><td>Non-root: if the app is exploited, the attacker is not root</td></tr><tr><td><code>--uid 10001</code></td><td>A number, not a name: Kubernetes cannot verify that a named user is not root</td></tr><tr><td><code>HEALTHCHECK</code></td><td>Docker and Kubernetes can tell whether the app is usable</td></tr><tr><td><code>apt-get upgrade -y</code></td><td>Patches OS packages, so Trivy finds fewer CVEs</td></tr><tr><td><code>PIP_RETRIES</code></td><td>A slow link cannot fail the build on one dropped PyPI connection</td></tr></tbody></table>
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:create_app()"]</pre></div><div class="table-wrap"><table><thead><tr><th>Line</th><th>Why it matters</th></tr></thead><tbody><tr><td><code>AS builder</code> / second <code>FROM</code></td><td>Multi-stage build keeps compilers out of the final image</td></tr><tr><td><code>USER taskflow</code></td><td>Non-root: if the app is exploited, the attacker is not root</td></tr><tr><td><code>--uid 10001</code></td><td>A number, not a name: Kubernetes cannot verify that a named user is not root</td></tr><tr><td><code>HEALTHCHECK</code></td><td>Docker and Kubernetes can tell whether the app is usable</td></tr><tr><td><code>apt-get upgrade -y</code></td><td>Patches OS packages, so Trivy finds fewer CVEs</td></tr><tr><td><code>PIP_RETRIES</code></td><td>A slow link cannot fail the build on one dropped PyPI connection</td></tr></tbody></table></div>
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Build the image">
 
@@ -887,7 +968,7 @@ taskflow</pre></div>
 
 <div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 30 of 65</span></div>
 <h2>Create the repository in Docker Hub</h2>
-<p class="lede">In the browser: <strong>hub.docker.com</strong> &rarr; <strong>Create repository</strong> &rarr; name <code>taskflow</code> &rarr; visibility <strong>Public</strong> &rarr; <strong>Create</strong>.</p><table><thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Name</td><td><code>taskflow</code></td><td>Becomes <code>YOUR_USER/taskflow</code></td></tr><tr><td>Visibility</td><td>Public</td><td>Free accounts can pull public images without a login</td></tr><tr><td>Description</td><td>TaskFlow DevOps capstone</td><td>Optional, but makes the page look real</td></tr></tbody></table><div class="callout tip"><span class="ico">i</span><p><strong>Write your username on paper now.</strong> Every later command uses <code>YOUR_DOCKERHUB_USER</code>. If you mistype it, you push to a repository that does not exist and get <code>denied: requested access to the resource is denied</code>.</p></div>
+<p class="lede">In the browser: <strong>hub.docker.com</strong> &rarr; <strong>Create repository</strong> &rarr; name <code>taskflow</code> &rarr; visibility <strong>Public</strong> &rarr; <strong>Create</strong>.</p><div class="table-wrap"><table><thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Name</td><td><code>taskflow</code></td><td>Becomes <code>YOUR_USER/taskflow</code></td></tr><tr><td>Visibility</td><td>Public</td><td>Free accounts can pull public images without a login</td></tr><tr><td>Description</td><td>TaskFlow DevOps capstone</td><td>Optional, but makes the page look real</td></tr></tbody></table></div><div class="callout tip"><span class="ico">i</span><p><strong>Write your username on paper now.</strong> Every later command uses <code>YOUR_DOCKERHUB_USER</code>. If you mistype it, you push to a repository that does not exist and get <code>denied: requested access to the resource is denied</code>.</p></div>
 </section>
 <section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Log in and tag the image">
 
@@ -950,7 +1031,7 @@ taskflow-hub</pre></div><div class="callout good"><span class="ico">✓</span><p
 <div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 34 of 65</span></div>
 <h2>Read the Compose file</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
-cat compose.yaml</pre></div><table><thead><tr><th>Service</th><th>Image</th><th>Port</th><th>Why</th></tr></thead><tbody><tr><td><code>web</code></td><td>built from <code>app/Dockerfile</code></td><td>8000</td><td>The Flask app</td></tr><tr><td><code>db</code></td><td><code>postgres:16-alpine</code></td><td>internal 5432</td><td>Stores tasks</td></tr><tr><td><code>adminer</code> <span class="dim">(profile tools)</span></td><td><code>adminer:4</code></td><td>8080</td><td>Database UI, off by default</td></tr></tbody></table><p class="lede">Find three details: <code>depends_on: condition: service_healthy</code>, the named volume <code>taskflow-db</code>, and the healthchecks. Those three make the stack start in the right order and survive restarts.</p>
+cat compose.yaml</pre></div><div class="table-wrap"><table><thead><tr><th>Service</th><th>Image</th><th>Port</th><th>Why</th></tr></thead><tbody><tr><td><code>web</code></td><td>built from <code>app/Dockerfile</code></td><td>8000</td><td>The Flask app</td></tr><tr><td><code>db</code></td><td><code>postgres:16-alpine</code></td><td>internal 5432</td><td>Stores tasks</td></tr><tr><td><code>adminer</code> <span class="dim">(profile tools)</span></td><td><code>adminer:4</code></td><td>8080</td><td>Database UI, off by default</td></tr></tbody></table></div><p class="lede">Find three details: <code>depends_on: condition: service_healthy</code>, the named volume <code>taskflow-db</code>, and the healthchecks. Those three make the stack start in the right order and survive restarts.</p>
 </section>
 <section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Create your local .env">
 
@@ -1024,7 +1105,7 @@ docker compose down -v       # stop and DELETE the database</pre></div><div clas
 
 <div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 40 of 65</span></div>
 <h2>Create the GitHub repository</h2>
-<p class="lede">In the browser: <strong>github.com/new</strong> &rarr; name <code>taskflow-devops</code> &rarr; Public or Private &rarr; <strong>do not</strong> add a README, <code>.gitignore</code> or licence &rarr; <strong>Create repository</strong>.</p><table><thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Repository name</td><td><code>taskflow-devops</code></td><td>Matches the folder name</td></tr><tr><td>Initialise with README</td><td><strong>No</strong></td><td>The project already has one; a second causes a merge conflict</td></tr><tr><td>Add .gitignore</td><td><strong>No</strong></td><td>The project already has one</td></tr><tr><td>Visibility</td><td>Public or Private</td><td>Private needs the token to have <code>repo</code> scope</td></tr></tbody></table>
+<p class="lede">In the browser: <strong>github.com/new</strong> &rarr; name <code>taskflow-devops</code> &rarr; Public or Private &rarr; <strong>do not</strong> add a README, <code>.gitignore</code> or licence &rarr; <strong>Create repository</strong>.</p><div class="table-wrap"><table><thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Repository name</td><td><code>taskflow-devops</code></td><td>Matches the folder name</td></tr><tr><td>Initialise with README</td><td><strong>No</strong></td><td>The project already has one; a second causes a merge conflict</td></tr><tr><td>Add .gitignore</td><td><strong>No</strong></td><td>The project already has one</td></tr><tr><td>Visibility</td><td>Public or Private</td><td>Private needs the token to have <code>repo</code> scope</td></tr></tbody></table></div>
 </section>
 <section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Connect and push your local repository">
 
@@ -1252,7 +1333,7 @@ pod/taskflow-db-6b8f9c7d4-2xk9p condition met</pre></div>
 <h2>Look inside the objects</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">kubectl describe deployment taskflow-web -n taskflow
 kubectl describe pod taskflow-pod -n taskflow
-kubectl logs -n taskflow deployment/taskflow-web --tail=20</pre></div><table><thead><tr><th>Object</th><th>What to point at</th></tr></thead><tbody><tr><td>Deployment</td><td><code>Replicas: 2 desired | 2 updated | 2 total | 2 available</code></td></tr><tr><td>ConfigMap</td><td><code>DB_HOST=taskflow-db</code>, <code>APP_VERSION=1.0.0</code></td></tr><tr><td>Secret</td><td><code>DB_PASSWORD</code>, <code>SECRET_KEY</code> (values hidden)</td></tr><tr><td>Service</td><td><code>Type: NodePort</code>, <code>Port: 80/TCP</code>, <code>NodePort: 30080</code></td></tr><tr><td>Pod</td><td>Labels, image, readiness probe</td></tr></tbody></table>
+kubectl logs -n taskflow deployment/taskflow-web --tail=20</pre></div><div class="table-wrap"><table><thead><tr><th>Object</th><th>What to point at</th></tr></thead><tbody><tr><td>Deployment</td><td><code>Replicas: 2 desired | 2 updated | 2 total | 2 available</code></td></tr><tr><td>ConfigMap</td><td><code>DB_HOST=taskflow-db</code>, <code>APP_VERSION=1.0.0</code></td></tr><tr><td>Secret</td><td><code>DB_PASSWORD</code>, <code>SECRET_KEY</code> (values hidden)</td></tr><tr><td>Service</td><td><code>Type: NodePort</code>, <code>Port: 80/TCP</code>, <code>NodePort: 30080</code></td></tr><tr><td>Pod</td><td>Labels, image, readiness probe</td></tr></tbody></table></div>
 </section>
 <section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Open TaskFlow and prove the data is in PostgreSQL">
 
@@ -1419,13 +1500,13 @@ No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</s
 
 <div class="kicker"><span class="chapter">Finish</span></div>
 <h2>The last twenty minutes</h2>
-<p>When you are called up, show five things. Open them all before your turn.</p><table><thead><tr><th>#</th><th>Show</th><th>Evidence</th></tr></thead><tbody><tr><td>1</td><td><code>terraform plan</code> says 6 to add, then <code>destroy</code> says 6 destroyed</td><td>Terminal screenshot</td></tr><tr><td>2</td><td>The second Ansible run says <code>changed=0</code></td><td>Terminal screenshot</td></tr><tr><td>3</td><td>Both containers healthy, and the task visible in <code>psql</code></td><td>Browser + terminal</td></tr><tr><td>4</td><td>A red CI run and a green CI run</td><td>GitHub Actions screenshots</td></tr><tr><td>5</td><td>TaskFlow on the EC2 public URL, then no running instances</td><td>Browser + terminal</td></tr></tbody></table><div class="callout tip"><span class="ico">i</span><p><strong>Run through it once, out loud.</strong> Open every tab and terminal you need, in the order you will use them. A calm demo takes four minutes; hunting for the right window takes fifteen.</p></div>
+<p>When you are called up, show five things. Open them all before your turn.</p><div class="table-wrap"><table><thead><tr><th>#</th><th>Show</th><th>Evidence</th></tr></thead><tbody><tr><td>1</td><td><code>terraform plan</code> says 6 to add, then <code>destroy</code> says 6 destroyed</td><td>Terminal screenshot</td></tr><tr><td>2</td><td>The second Ansible run says <code>changed=0</code></td><td>Terminal screenshot</td></tr><tr><td>3</td><td>Both containers healthy, and the task visible in <code>psql</code></td><td>Browser + terminal</td></tr><tr><td>4</td><td>A red CI run and a green CI run</td><td>GitHub Actions screenshots</td></tr><tr><td>5</td><td>TaskFlow on the EC2 public URL, then no running instances</td><td>Browser + terminal</td></tr></tbody></table></div><div class="callout tip"><span class="ico">i</span><p><strong>Run through it once, out loud.</strong> Open every tab and terminal you need, in the order you will use them. A calm demo takes four minutes; hunting for the right window takes fifteen.</p></div>
 </section>
 <section class="slide step" data-stage="finish" data-stage-label="Finish" data-title="What to hand in">
 
 <div class="kicker"><span class="chapter">Finish</span><span class="stepno">Step 65 of 65</span></div>
 <h2>What to hand in</h2>
-<table><thead><tr><th>Item</th><th>What it is</th><th>Where</th></tr></thead><tbody><tr><td>Build journal</td><td>Your answers, tables and one short reflection per part</td><td>PDF or Word</td></tr><tr><td>Evidence pack</td><td>Screenshots named <code>01-plan.png</code> through <code>10-deploy.png</code></td><td>Folder or PDF</td></tr><tr><td>Repository</td><td>Your GitHub URL, with the Actions tab green</td><td>Link in the journal</td></tr><tr><td>Image</td><td>Your Docker Hub URL</td><td>Link in the journal</td></tr><tr><td>Reflection</td><td>Half a page: what broke, what you fixed, what you would change</td><td>Journal</td></tr></tbody></table><div class="callout warn"><span class="ico">!</span><p><strong>Before you close the laptop:</strong> run <code>docker compose down -v</code>, <code>minikube stop</code>, and confirm <code>terraform destroy</code> is complete. A running instance costs marks and money.</p></div>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>What it is</th><th>Where</th></tr></thead><tbody><tr><td>Build journal</td><td>Your answers, tables and one short reflection per part</td><td>PDF or Word</td></tr><tr><td>Evidence pack</td><td>Screenshots named <code>01-plan.png</code> through <code>10-deploy.png</code></td><td>Folder or PDF</td></tr><tr><td>Repository</td><td>Your GitHub URL, with the Actions tab green</td><td>Link in the journal</td></tr><tr><td>Image</td><td>Your Docker Hub URL</td><td>Link in the journal</td></tr><tr><td>Reflection</td><td>Half a page: what broke, what you fixed, what you would change</td><td>Journal</td></tr></tbody></table></div><div class="callout warn"><span class="ico">!</span><p><strong>Before you close the laptop:</strong> run <code>docker compose down -v</code>, <code>minikube stop</code>, and confirm <code>terraform destroy</code> is complete. A running instance costs marks and money.</p></div>
 </section>
 <section class="slide section" data-stage="finish" data-stage-label="Finish" data-title="That is the whole build.">
 
@@ -1447,6 +1528,7 @@ No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</s
     <div class="panel-head">
       <h3>Every step</h3>
       <input id="ovSearch" type="search" placeholder="Search a step or a command&hellip; (Esc to close)" autocomplete="off">
+      <button class="panel-close" id="ovClose" type="button" aria-label="Close the list of steps">Close</button>
     </div>
     <div class="panel-body" id="ovBody"></div>
   </div>
@@ -1628,6 +1710,11 @@ No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</s
   prevBtn.addEventListener("click", function(){ show(index - 1); });
   nextBtn.addEventListener("click", function(){ show(index + 1); });
   document.getElementById("overviewBtn").addEventListener("click", openOverview);
+  document.getElementById("ovClose").addEventListener("click", closeOverview);
+  if (window.matchMedia && window.matchMedia("(pointer:coarse)").matches) {
+    document.getElementById("overviewBtn").textContent = "Steps";
+    ovSearch.placeholder = "Search a step or a command\u2026";
+  }
   overlay.addEventListener("click", function(e){ if (e.target === overlay) closeOverview(); });
 
   document.addEventListener("keydown", function(e){
@@ -1642,6 +1729,32 @@ No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</s
     } else if (e.key === "Home") { e.preventDefault(); show(0); }
     else if (e.key === "End") { e.preventDefault(); show(slides.length - 1); }
     else if (e.key === "o" || e.key === "O") { e.preventDefault(); openOverview(); }
+  });
+
+  /* ---------- touch: swipe left or right to change step ---------- */
+  var sx = 0, sy = 0, swipe = false;
+  deck.addEventListener("touchstart", function(e){
+    if (e.touches.length !== 1) { swipe = false; return; }
+    if (e.target.closest && e.target.closest(".table-wrap")) { swipe = false; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; swipe = true;
+  }, {passive: true});
+  deck.addEventListener("touchmove", function(e){
+    if (!swipe || !e.touches.length) return;
+    if (Math.abs(e.touches[0].clientY - sy) > 24) swipe = false;
+  }, {passive: true});
+  deck.addEventListener("touchend", function(e){
+    if (!swipe) return;
+    swipe = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    show(dx < 0 ? index + 1 : index - 1);
+  }, {passive: true});
+
+  /* ---------- deep link: editing the #sNN part moves to that step ---------- */
+  window.addEventListener("hashchange", function(){
+    var m = /#s(\d+)/.exec(location.hash);
+    if (m) show(parseInt(m[1], 10) - 1, false);
   });
 
   /* ---------- boot ---------- */

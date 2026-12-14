@@ -142,6 +142,20 @@ li { margin: 5px 0; }
 strong { color: #0b1220; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 34px 0; }
 
+/* A wide table scrolls sideways inside its own box; the shadows at the edges
+   tell the reader there is another column, and disappear at the ends. */
+.table-wrap {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 16px 0;
+  background:
+    linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left center,
+    linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right center,
+    radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, .16), transparent) left center,
+    radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, .16), transparent) right center;
+  background-repeat: no-repeat;
+  background-size: 34px 100%, 34px 100%, 12px 100%, 12px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+.table-wrap table { margin: 0; min-width: 420px; }
 table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .9rem; background: #fff; border-radius: 10px; overflow: hidden; }
 th, td { padding: 9px 12px; border: 1px solid var(--line); vertical-align: top; text-align: left; }
 th { background: #eef3fb; color: #1e3a5f; font-weight: 700; }
@@ -231,6 +245,39 @@ code {
   .topbar { padding: 10px 18px; }
   .hero { padding: 26px 22px; }
   .hero h1 { font-size: 1.65rem; }
+}
+
+@media (max-width: 700px) {
+  body { font-size: 15.5px; }
+  .content { padding: 16px 13px 60px; }
+  .topbar { padding: 9px 12px; gap: 8px; }
+  .topbar .crumb { display: none; }
+  .hero { margin: 0 -13px 18px; padding: 20px 15px; border-radius: 0 0 14px 14px; }
+  .hero h1 { font-size: 1.34rem; }
+  .hero .lede { font-size: .95rem; }
+  h2 { font-size: 1.28rem; margin: 36px 0 12px; }
+  h3 { font-size: 1.06rem; margin: 26px 0 8px; }
+  h4 { font-size: .98rem; }
+  table { font-size: .82rem; }
+  th, td { padding: 7px 8px; }
+  pre { font-size: .76rem; padding: 12px; border-radius: 9px; }
+  .callout, .checkpoint { padding: 12px 12px; }
+  .filetree { font-size: .72rem; padding: 12px; }
+  p, li, td, th { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; }
+  .meta span { font-size: .72rem; }
+  .sidebar { padding: 11px 13px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+  .sidebar .brand { margin-bottom: 0; }
+  .sidebar .brand-mark { width: 30px; height: 30px; border-radius: 8px; }
+  .sidebar .brand-title { font-size: .92rem; }
+  .sidebar .brand-sub { font-size: .7rem; }
+  .side-search { display: none; }
+  .sidebar .side-links {
+    margin: 0; padding: 0; border-top: 0; width: 100%;
+    display: flex; flex-wrap: wrap; gap: 2px 16px;
+  }
+  .sidebar .side-links a { display: inline-block; font-size: .8rem; padding: 2px 0; }
+  .hero .badge { font-size: .72rem; }
 }
 
 /* ---------- Print ---------- */
@@ -348,7 +395,7 @@ By the end you can open a browser, see TaskFlow running, add a task, restart the
 </div>
 
 <h3 id="the-8-hour-plan-2-4-hour-sessions">The 8-hour plan (2 × 4-hour sessions)</h3>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Time</th>
@@ -419,8 +466,8 @@ By the end you can open a browser, see TaskFlow running, add a task, restart the
 <td>GitHub repo ready</td>
 </tr>
 </tbody>
-</table>
-<table>
+</table></div>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Time</th>
@@ -479,7 +526,7 @@ By the end you can open a browser, see TaskFlow running, add a task, restart the
 <td>Completed checklist</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="callout warn">
 <span class="label">Do the pre-work at home</span>
 The live session is 4 hours. Installing Windows updates, WSL, Docker, Terraform and Ansible during the session will eat 60–90 minutes. Complete the <strong>accounts</strong> and <strong>software setup</strong> sections before you arrive. Run <code>./scripts/preflight.sh</code> until it is all green.
@@ -488,7 +535,7 @@ The live session is 4 hours. Installing Windows updates, WSL, Docker, Terraform 
 <h2 id="prerequisites-and-accounts-do-this-before-the-session">Prerequisites and accounts (do this before the session)</h2>
 <h3 id="1-accounts-you-already-have-from-practicals-811">1. Accounts you already have (from Practicals 8–11)</h3>
 <p>You created these earlier in the course. <strong>Do not create duplicates</strong> — sign in and verify they still work. If you lost access, recreate only the missing account.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Account</th>
@@ -513,7 +560,7 @@ The live session is 4 hours. Installing Windows updates, WSL, Docker, Terraform 
 <td><code>aws sts get-caller-identity</code> shows your <strong>IAM user</strong>, not <code>root</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="callout danger">
 <span class="label">AWS cost safety — non-negotiable</span>
 These practicals create **real** cloud resources in **your** account: an S3 bucket, a security group, and in Practical 21 one **t3.micro** instance. A forgotten instance or NAT Gateway costs money. Keep the <strong>$5 budget alert</strong> from Practical 8, use one region (for example <strong>us-east-1</strong>), and run the cleanup steps at the end of Practicals 13 and 21. Never create a NAT Gateway for this lab.
@@ -542,7 +589,7 @@ The root user can delete the whole account. Use the IAM user's access key for th
 </div>
 
 <h3 id="3-software-you-need">3. Software you need</h3>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Tool</th>
@@ -619,7 +666,7 @@ The root user can delete the whole account. Use the IAM user's access key for th
 <td>All three</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Hardware:</strong> 8 GB RAM minimum (16 GB comfortable), 25 GB free disk, virtualization enabled in BIOS (Windows and Linux). Docker and minikube together need about 4 GB RAM.</p>
 <div class="callout tip">
 <span class="label">Shortcut: one script does steps 4–6</span>
@@ -785,7 +832,7 @@ chmod +x scripts/*.sh
                           Browser :8000 / :80
 </code></pre>
 <h3 id="the-application-endpoints-you-will-test">The application endpoints you will test</h3>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Endpoint</th>
@@ -814,7 +861,7 @@ chmod +x scripts/*.sh
 <td>Prometheus-style counters (links to Practical 11)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h1 id="session-1-build-and-run-the-mini-project">Session 1 — Build and run the mini-project</h1>
 <h2 id="12-read-terraform-like-a-devops-engineer"><span class="num">12</span> Read Terraform like a DevOps engineer</h2>
@@ -834,7 +881,7 @@ variables.tf
 versions.tf
 </code></pre>
 <p>Open each file in VS Code (<code>code .</code>) or with <code>less</code>. Answer these questions in your journal:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Question</th>
@@ -869,7 +916,7 @@ versions.tf
 <td>bucket name, bucket ARN, security group ID, optional EC2 values</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="2-create-your-variable-file">2. Create your variable file</h3>
 <p>Terraform needs your public IP for SSH. Find it:</p>
 <pre><code class="language-bash">curl -s https://checkip.amazonaws.com
@@ -998,7 +1045,7 @@ The S3 bucket must be empty. Terraform created it empty, but if you uploaded a f
 cat playbook-webserver.yml
 </code></pre>
 <p>Notice the parts:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Part</th>
@@ -1027,7 +1074,7 @@ cat playbook-webserver.yml
 <td>Deferred action at the end</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="2-run-it-against-your-own-machine">2. Run it against your own machine</h3>
 <p>The <code>inventory.local.ini</code> file tells Ansible to configure <code>localhost</code> directly:</p>
 <pre><code class="language-bash">cat inventory.local.ini
@@ -1222,7 +1269,7 @@ Docker Hub free accounts have pull limits. If you see `toomanyrequests`, wait a 
 cat compose.yaml
 </code></pre>
 <p>Identify:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Service</th>
@@ -1251,7 +1298,7 @@ cat compose.yaml
 <td>Database UI</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Also find <code>depends_on: condition: service_healthy</code>, the named volume <code>taskflow-db</code>, and the healthchecks.</p>
 <h3 id="2-create-your-local-env">2. Create your local <code>.env</code></h3>
 <pre><code class="language-bash">cp .env.example .env
@@ -1417,7 +1464,7 @@ Report Summary
 </code></pre>
 <p>The first run also downloads about 150 MB of vulnerability database, so it takes a minute. When vulnerabilities <em>are</em> found, each row underneath is a CVE in a package inside the image. The project Dockerfile already runs <code>apt-get upgrade -y</code>, so the expected result is <strong>no HIGH/CRITICAL findings</strong>. If you see findings, check whether a fixed version exists; rebuild after <code>docker pull python:3.12-slim</code>.</p>
 <p>Record in your journal:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Column</th>
@@ -1442,7 +1489,7 @@ Report Summary
 <td>Your version vs the patched version</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="2-find-a-leaked-secret-with-gitleaks">2. Find a leaked secret with Gitleaks</h3>
 <p>Create a scratch folder <strong>outside the repo</strong> and plant a fake key. The key is fake, but it is high-entropy so the scanner treats it like a real one:</p>
 <pre><code class="language-bash">mkdir -p /tmp/leak-demo &amp;&amp; cd /tmp/leak-demo
@@ -1542,7 +1589,7 @@ kubectl describe pod taskflow-pod -n taskflow
 kubectl logs -n taskflow deployment/taskflow-web --tail=20
 </code></pre>
 <p>Find in the output:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Object</th>
@@ -1571,7 +1618,7 @@ kubectl logs -n taskflow deployment/taskflow-web --tail=20
 <td>labels, image, readiness probe</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="6-open-taskflow">6. Open TaskFlow</h3>
 <pre><code class="language-bash">kubectl port-forward -n taskflow svc/taskflow-web 8081:80
 </code></pre>
@@ -1716,7 +1763,7 @@ chmod 400 ~/.ssh/taskflow-key.pem
 </code></pre>
 <h3 id="3-launch-the-instance">3. Launch the instance</h3>
 <p>AWS Console → <strong>EC2 → Instances → Launch instance</strong>:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Setting</th>
@@ -1753,7 +1800,7 @@ chmod 400 ~/.ssh/taskflow-key.pem
 <td>Enabled (default)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Wait for <strong>Running</strong> and <strong>Status check = 2/2 passed</strong>, then copy the public IPv4 address.</p>
 <h3 id="4-ssh-in-and-run-the-container">4. SSH in and run the container</h3>
 <pre><code class="language-bash">ssh -i ~/.ssh/taskflow-key.pem ubuntu@YOUR_PUBLIC_IP
@@ -1804,7 +1851,7 @@ Work through these in order:
 <p><strong>Viva:</strong> Why is the container's data on a Docker volume on EC2 instead of inside the container? What is the difference between stopping and terminating an EC2 instance? What would you change to run this reliably for real users (load balancer, HTTPS, managed database, autoscaling)?</p>
 <h1 id="finish-line">Finish line</h1>
 <h2 id="final-demo-checklist-what-you-show-in-the-last-20-minutes">Final demo checklist (what you show in the last 20 minutes)</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -1864,7 +1911,7 @@ Work through these in order:
 <td>Submission</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="what-to-submit">What to submit</h2>
 <ol>
 <li><strong>GitHub repository URL</strong> with at least 4 meaningful commits (init, Docker, CI, security/K8s).</li>
@@ -1877,7 +1924,7 @@ Work through these in order:
 <li><strong>Reflection (300–400 words):</strong> Which practical was hardest? What error did you hit? How did you diagnose it? What would you change in the pipeline for a real production app?</li>
 </ol>
 <h2 id="troubleshooting-the-errors-everyone-hits">Troubleshooting: the errors everyone hits</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Symptom</th>
@@ -2042,7 +2089,7 @@ Work through these in order:
 <td>Leave <code>ami_id = ""</code> so Terraform looks it up in your region</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="command-cheat-sheet">Command cheat sheet</h2>
 <pre><code class="language-bash"># Project
 cd ~/taskflow-devops
@@ -2106,7 +2153,7 @@ aws ec2 describe-instances --filters &quot;Name=instance-state-name,Values=runni
   --query &quot;Reservations[].Instances[].InstanceId&quot; --output text
 </code></pre>
 <h2 id="glossary-say-these-in-the-viva">Glossary (say these in the viva)</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Term</th>
@@ -2199,7 +2246,7 @@ aws ec2 describe-instances --filters &quot;Name=instance-state-name,Values=runni
 <td>AWS secures the cloud; you secure what you put in it.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
     </main>
   </div>
 </div>
