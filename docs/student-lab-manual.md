@@ -473,6 +473,11 @@ terraform plan
 Without any credentials at all the plan stops with an error about credentials — `No valid credential sources found`, or `failed to refresh cached credentials, no EC2 IMDS role found`. Nothing is created either way; `apply` is the command that needs a real account.
 </div>
 
+<div class="callout tip">
+<span class="label">Names never clash, even in a shared AWS account</span>
+Keep `project_name = "taskflow"` and `environment = "dev"` exactly as they are. Terraform generates a fresh random 8-character suffix (`random_id.bucket_suffix`) for each deployment and appends it to every name AWS requires to be unique: the S3 bucket (`taskflow-dev-artifacts-<suffix>`), the security group (`taskflow-dev-sg-<suffix>`), the optional IAM role and instance profile, and the EC2 Name tag. Two students running the same commands in the same account therefore create different resources, and each `terraform destroy` removes only its own. The suffix appears as `(known after apply)` in the plan and in `bucket_name` after `apply` — never hardcode it in `terraform.tfvars`.
+</div>
+
 ### Checkpoint 12
 
 - [ ] You can point at the provider, the 6 resources, the 7 outputs declared in `outputs.tf` (3 have values now, the EC2 ones stay `null`) and the `allowed_ssh_cidr` variable.
@@ -513,6 +518,8 @@ bucket_arn        = "arn:aws:s3:::taskflow-dev-artifacts-xxxxxxxx"
 bucket_name       = "taskflow-dev-artifacts-xxxxxxxx"
 security_group_id = "sg-0123456789abcdef0"
 ```
+
+Your bucket and security group end with the same random 8-character suffix (for example `taskflow-dev-artifacts-7f3a2c9b` and `taskflow-dev-sg-7f3a2c9b`), so they are different from every other student's even when the class shares one AWS account. The commands below read the names from `terraform output`; do not copy a name from this page.
 
 ### 2. Prove the bucket is safe
 
@@ -1466,10 +1473,10 @@ curl -s "$URL/api/tasks"
 
 Take a screenshot showing the URL bar (`http://…`) and the task. That is your Practical 21 evidence.
 
-If you created a key pair and set `key_name`, you can look inside:
+If you created a key pair with a unique name (for example `taskflow-key-7f3a2c`) and set `key_name` in `terraform.tfvars`, you can look inside. Replace the `.pem` name with the file you downloaded:
 
 ```bash
-ssh -i ~/.ssh/taskflow-key.pem ubuntu@$(cd terraform && terraform output -raw instance_public_ip)
+ssh -i ~/.ssh/taskflow-key-7f3a2c.pem ubuntu@$(cd terraform && terraform output -raw instance_public_ip)
 sudo docker ps
 sudo docker exec taskflow whoami        # taskflow, not root
 sudo docker logs taskflow --tail 20
@@ -1484,7 +1491,7 @@ terraform destroy
 
 Type `yes`. Expected: `Destroy complete! Resources: 7 destroyed.`
 
-Then remove the key pair if you created one: **EC2 → Key Pairs → taskflow-key → Delete**.
+Then remove the key pair if you created one: **EC2 → Key Pairs → the key pair you created (for example `taskflow-key-7f3a2c`) → Delete**.
 
 Verify nothing is left:
 
@@ -1509,17 +1516,33 @@ cd ~/taskflow-devops/terraform
 # set enable_ec2 = false in terraform.tfvars first
 terraform apply
 terraform output security_group_id
+
+# print the group's real name for the console step below
+aws ec2 describe-security-groups \
+  --group-ids "$(terraform output -raw security_group_id)" \
+  --query "SecurityGroups[0].GroupName" --output text
 ```
+
+The last command prints a name like `taskflow-dev-sg-7f3a2c9b`. That is the group to choose in step 3 — your suffix differs from every other student's.
 
 ### 2. Create a key pair
 
-AWS Console → **EC2 → Key Pairs → Create key pair**: name `taskflow-key`, type RSA, format `.pem`. Then:
+Key pair names must be unique inside one AWS account, so do **not** use the shared example name `taskflow-key` in a class account. Generate a name with a random suffix:
+
+```bash
+KEY_NAME="taskflow-key-$(openssl rand -hex 3)"
+echo "$KEY_NAME"
+```
+
+AWS Console → **EC2 → Key Pairs → Create key pair**: use the name printed by `echo` (for example `taskflow-key-7f3a2c`), type RSA, format `.pem`. Then, in the same terminal:
 
 ```bash
 mkdir -p ~/.ssh
-mv ~/Downloads/taskflow-key.pem ~/.ssh/taskflow-key.pem
-chmod 400 ~/.ssh/taskflow-key.pem
+mv ~/Downloads/"$KEY_NAME.pem" ~/.ssh/"$KEY_NAME.pem"
+chmod 400 ~/.ssh/"$KEY_NAME.pem"
 ```
+
+Keep this terminal open: the next commands use `$KEY_NAME`. If you close it, set `KEY_NAME` again to the name you chose before continuing.
 
 ### 3. Launch the instance
 
@@ -1530,8 +1553,8 @@ AWS Console → **EC2 → Instances → Launch instance**:
 | Name | `taskflow-app` |
 | AMI | Ubuntu Server 22.04 LTS (64-bit x86) |
 | Instance type | `t3.micro` |
-| Key pair | `taskflow-key` |
-| Network settings | Existing security group `taskflow-dev-sg` |
+| Key pair | `$KEY_NAME` (the name you created, starting `taskflow-key-`) |
+| Network settings | Existing security group `taskflow-dev-sg-<your suffix>` (printed in step 1) |
 | Storage | 8 GiB gp3 |
 | Public IP | Enabled (default) |
 
@@ -1540,7 +1563,7 @@ Wait for **Running** and **Status check = 2/2 passed**, then copy the public IPv
 ### 4. SSH in and run the container
 
 ```bash
-ssh -i ~/.ssh/taskflow-key.pem ubuntu@YOUR_PUBLIC_IP
+ssh -i ~/.ssh/"$KEY_NAME.pem" ubuntu@YOUR_PUBLIC_IP
 ```
 
 On the instance:
@@ -1568,14 +1591,14 @@ curl http://localhost/health
 The repository also has `scripts/deploy-to-ec2.sh`, which performs exactly these steps from your laptop:
 
 ```bash
-./scripts/deploy-to-ec2.sh YOUR_PUBLIC_IP ~/.ssh/taskflow-key.pem YOUR_DOCKERHUB_USER/taskflow:1.0.0
+./scripts/deploy-to-ec2.sh YOUR_PUBLIC_IP ~/.ssh/"$KEY_NAME.pem" YOUR_DOCKERHUB_USER/taskflow:1.0.0
 ```
 
 Read a script before you run it — never execute code you do not understand.
 
 ### 5. Clean up
 
-Terminate the instance in the console (**Instance state → Terminate**, not Stop), delete the key pair, then run `terraform destroy`.
+Terminate the instance in the console (**Instance state → Terminate**, not Stop), delete the key pair you created (`$KEY_NAME`) in **EC2 → Key Pairs**, then run `terraform destroy`.
 
 <div class="callout warn">
 <span class="label">URL times out even though the instance is 2/2 healthy?</span>
@@ -1640,7 +1663,9 @@ Work through these in order:
 | `terraform: command not found` | HashiCorp repo step failed | Re-run the Terraform install block; check `lsb_release -cs` |
 | `No valid credential sources found` / `no EC2 IMDS role found` | AWS CLI not configured, so Terraform looked for an instance role | `aws configure` with the IAM user's keys; `aws sts get-caller-identity` |
 | `CreateContainerConfigError` on the taskflow pods | `runAsNonRoot` with a named image user | Already fixed in this repo (numeric UID `10001`); if you edited the Dockerfile, keep the numeric IDs |
-| `BucketAlreadyExists` | Bucket name is globally unique | Change `project_name` in `terraform.tfvars`; re-plan |
+| `BucketAlreadyExists` | Bucket name is globally unique and another account already owns that exact name | Do not change `project_name`: pull the latest code and re-run `terraform apply` so a new random suffix is generated. If it repeats, choose a different `project_name` in `terraform.tfvars` |
+| `InvalidGroup.Duplicate` / `EntityAlreadyExists` | A fixed security-group or IAM name already exists in the account (older checkout or a leftover from a previous run) | `terraform destroy`, remove the leftover group/role in the console, `git pull`, then apply again. Current code appends `random_id.bucket_suffix.hex` to every unique name |
+| `InvalidKeyPair.Duplicate` | You typed the shared example name `taskflow-key` | Create the key pair with a unique name such as `taskflow-key-7f3a2c` (Track B shows the command) |
 | `InvalidGroup.NotFound` / `NoSuchBucket` after a successful apply | CLI region differs from `aws_region` | `aws configure get region` must match `aws_region` in `terraform.tfvars`, or add `--region us-east-1` to the command |
 | `docker build` prints `DEPRECATED: The legacy builder` | No BuildKit plugin on Ubuntu's `docker.io` | `sudo apt install -y docker-buildx` (setup.sh does it) |
 | `ReadTimeoutError` / `pip` fails during `docker build` | Slow link, pip gives up after 15 s | The Dockerfile sets `PIP_DEFAULT_TIMEOUT=60 PIP_RETRIES=10`; rebuild |

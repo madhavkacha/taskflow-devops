@@ -1,4 +1,12 @@
 locals {
+  # One short random suffix (8 hex characters) is generated for each
+  # deployment and appended to every name that must be unique: the S3 bucket
+  # (globally unique), and the security group, IAM role, instance profile and
+  # EC2 Name tag (unique inside one AWS account). That lets the whole class
+  # run terraform apply in a shared workshop account without name clashes.
+  prefix = "${var.project_name}-${var.environment}"
+  suffix = random_id.bucket_suffix.hex
+
   common_tags = {
     Project     = var.project_name
     Environment = var.environment
@@ -9,16 +17,17 @@ locals {
 
 # ---------------------------------------------------------------------------
 # S3 bucket: stores build artefacts and demonstrates safe bucket defaults.
+# S3 bucket names are globally unique, so the random suffix is mandatory.
 # ---------------------------------------------------------------------------
 resource "random_id" "bucket_suffix" {
   byte_length = 4
 }
 
 resource "aws_s3_bucket" "artifacts" {
-  bucket = "${var.project_name}-${var.environment}-artifacts-${random_id.bucket_suffix.hex}"
+  bucket = "${local.prefix}-artifacts-${local.suffix}"
 
   tags = {
-    Name = "${var.project_name}-artifacts"
+    Name = "${local.prefix}-artifacts-${local.suffix}"
   }
 }
 
@@ -53,7 +62,9 @@ resource "aws_s3_bucket_public_access_block" "artifacts" {
 # Security group: SSH from your IP only, HTTP/8000 for the demo app.
 # ---------------------------------------------------------------------------
 resource "aws_security_group" "taskflow" {
-  name        = "${var.project_name}-${var.environment}-sg"
+  # Security group names must be unique inside a VPC (one VPC per account by
+  # default), so two students in the same account would clash on a fixed name.
+  name        = "${local.prefix}-sg-${local.suffix}"
   description = "TaskFlow demo: SSH from admin IP, HTTP and app port public"
 
   ingress {
@@ -105,7 +116,7 @@ resource "aws_security_group" "taskflow" {
   }
 
   tags = {
-    Name = "${var.project_name}-${var.environment}-sg"
+    Name = "${local.prefix}-sg-${local.suffix}"
   }
 }
 
@@ -127,7 +138,8 @@ data "aws_ssm_parameter" "ubuntu_ami" {
 resource "aws_iam_role" "ec2" {
   count = var.enable_ssm ? 1 : 0
 
-  name = "${var.project_name}-${var.environment}-ec2-role"
+  # IAM names are unique per AWS account, so keep the random suffix too.
+  name = "${local.prefix}-ec2-role-${local.suffix}"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -151,7 +163,7 @@ resource "aws_iam_role_policy_attachment" "ssm" {
 resource "aws_iam_instance_profile" "ec2" {
   count = var.enable_ssm ? 1 : 0
 
-  name = "${var.project_name}-${var.environment}-instance-profile"
+  name = "${local.prefix}-instance-profile-${local.suffix}"
   role = aws_iam_role.ec2[0].name
 }
 
@@ -177,6 +189,6 @@ resource "aws_instance" "app" {
   }
 
   tags = {
-    Name = "${var.project_name}-${var.environment}-app"
+    Name = "${local.prefix}-app-${local.suffix}"
   }
 }

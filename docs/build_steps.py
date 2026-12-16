@@ -623,6 +623,17 @@ slide(
         "This file is git-ignored.",
         "<code>terraform.tfvars</code> holds your personal values and never goes into Git. The "
         "<code>.example</code> file is the one you commit.",
+    )
+    + callout(
+        "tip",
+        "Names never clash, even in a shared account.",
+        "Keep <code>project_name = \"taskflow\"</code> and <code>environment = \"dev\"</code> as "
+        "they are. Terraform generates a fresh 8-character suffix for each deployment and adds it "
+        "to every name AWS requires to be unique: the bucket "
+        "<code>taskflow-dev-artifacts-&lt;suffix&gt;</code>, the security group "
+        "<code>taskflow-dev-sg-&lt;suffix&gt;</code>, the IAM role and profile, and the EC2 Name tag. "
+        "Two students in one AWS account never collide, and <code>destroy</code> removes only your "
+        "own resources. Never hardcode the suffix in this file.",
     ),
 )
 
@@ -756,6 +767,14 @@ slide(
         'bucket_arn        = "arn:aws:s3:::taskflow-dev-artifacts-xxxxxxxx"\n'
         'bucket_name       = "taskflow-dev-artifacts-xxxxxxxx"\n'
         'security_group_id = "sg-0123456789abcdef0"'
+    )
+    + callout(
+        "tip",
+        "Where did <code>xxxxxxxx</code> come from?",
+        "That is your random suffix. The same 8 characters appear in the security group name "
+        "<code>taskflow-dev-sg-&lt;suffix&gt;</code> and in the EC2 Name tag, so every student in a "
+        "shared AWS account gets a different set of resources. Read the real value from "
+        "<code>terraform output -raw bucket_name</code>; never type a name from this slide.",
     ),
 )
 
@@ -2357,12 +2376,14 @@ slide(
     "deploy",
     "Optional: look inside the instance over SSH",
     note(
-        "Only if you set <code>key_name</code> to a key pair you own. Create one in "
-        "<strong>EC2 &rarr; Key Pairs</strong>, save the <code>.pem</code>, then "
-        "<code>chmod 400</code> it."
+        "Only if you set <code>key_name</code> to a key pair you own. Key pair names must be unique "
+        "per AWS account, so create one in <strong>EC2 &rarr; Key Pairs</strong> with a unique name "
+        "such as <code>taskflow-key-7f3a2c</code> &mdash; not plain <code>taskflow-key</code> &mdash; "
+        "save the <code>.pem</code>, then <code>chmod 400</code> it."
     )
     + cmd(
-        'ssh -i ~/.ssh/taskflow-key.pem ubuntu@$(cd terraform && \\\n' 
+        "# replace with the .pem file you downloaded from EC2\n"
+        'ssh -i ~/.ssh/taskflow-key-7f3a2c.pem ubuntu@$(cd terraform && \\\n' 
         '  terraform output -raw instance_public_ip)\n'
         "sudo docker ps\n"
         "sudo docker exec taskflow whoami\n"
@@ -2412,7 +2433,8 @@ slide(
     + callout(
         "danger",
         "Delete the key pair too.",
-        "EC2 &rarr; Key Pairs &rarr; your key &rarr; Delete. A key pair is free, but leaving one "
+        "EC2 &rarr; Key Pairs &rarr; your key (for example <code>taskflow-key-7f3a2c</code>) "
+        "&rarr; Delete. A key pair is free, but leaving one "
         "behind is how \u201cleftover resources\u201d habits start.",
     ),
 )

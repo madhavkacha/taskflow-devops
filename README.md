@@ -90,7 +90,7 @@ cd ..
 cd terraform && terraform destroy                 # 7 destroyed
 ```
 
-The AMI is looked up automatically (`ami_id = ""`), and `key_name = ""` is enough — the app URL works without SSH. Delete any key pair you created and check the AWS console afterwards. `scripts/wait-for-app.sh` exists because `terraform apply` returns before cloud-init finishes installing Docker.
+The AMI is looked up automatically (`ami_id = ""`), and `key_name = ""` is enough — the app URL works without SSH. Every Terraform deployment appends a random 8-character suffix (`random_id.bucket_suffix`) to the names that must be unique: the S3 bucket, security group, IAM role/instance profile and EC2 Name tag. Keep `project_name = "taskflow"` and `environment = "dev"` even when the whole class shares one AWS account — resources never clash and each `terraform destroy` removes only its own. If you create an EC2 key pair for SSH, give it a unique name too (for example `taskflow-key-<random>`, not plain `taskflow-key`), then delete it and check the AWS console afterwards. `scripts/wait-for-app.sh` exists because `terraform apply` returns before cloud-init finishes installing Docker.
 
 ## Practical map
 

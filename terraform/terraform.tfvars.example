@@ -8,6 +8,11 @@ project_name = "taskflow"
 environment  = "dev"
 app_port     = 8000
 
+# Every name that must be unique (bucket, security group, IAM role, instance
+# profile) automatically gets a random 8-character suffix from random_id, e.g.
+# taskflow-dev-artifacts-7f3a2c9b. Do not hardcode a suffix here: the same
+# project_name/environment works for every student in a shared AWS account.
+
 # Practical 13: leave false - only the S3 bucket and security group are created.
 enable_ec2 = false
 

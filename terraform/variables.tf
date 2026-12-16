@@ -5,7 +5,7 @@ variable "aws_region" {
 }
 
 variable "project_name" {
-  description = "Short name used as a prefix on resources (lowercase, no spaces)."
+  description = "Short prefix on resource names (lowercase, no spaces). A random suffix is added to every name that must be unique."
   type        = string
   default     = "taskflow"
 

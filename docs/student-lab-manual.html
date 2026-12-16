@@ -982,6 +982,11 @@ terraform plan
 Without any credentials at all the plan stops with an error about credentials — `No valid credential sources found`, or `failed to refresh cached credentials, no EC2 IMDS role found`. Nothing is created either way; `apply` is the command that needs a real account.
 </div>
 
+<div class="callout tip">
+<span class="label">Names never clash, even in a shared AWS account</span>
+Keep `project_name = "taskflow"` and `environment = "dev"` exactly as they are. Terraform generates a fresh random 8-character suffix (`random_id.bucket_suffix`) for each deployment and appends it to every name AWS requires to be unique: the S3 bucket (`taskflow-dev-artifacts-<suffix>`), the security group (`taskflow-dev-sg-<suffix>`), the optional IAM role and instance profile, and the EC2 Name tag. Two students running the same commands in the same account therefore create different resources, and each `terraform destroy` removes only its own. The suffix appears as `(known after apply)` in the plan and in `bucket_name` after `apply` — never hardcode it in `terraform.tfvars`.
+</div>
+
 <h3 id="checkpoint-12">Checkpoint 12</h3>
 <ul>
 <li class="tick" data-tick="1">You can point at the provider, the 6 resources, the 7 outputs declared in <code>outputs.tf</code> (3 have values now, the EC2 ones stay <code>null</code>) and the <code>allowed_ssh_cidr</code> variable.</li>
@@ -1013,6 +1018,7 @@ bucket_arn        = &quot;arn:aws:s3:::taskflow-dev-artifacts-xxxxxxxx&quot;
 bucket_name       = &quot;taskflow-dev-artifacts-xxxxxxxx&quot;
 security_group_id = &quot;sg-0123456789abcdef0&quot;
 </code></pre>
+<p>Your bucket and security group end with the same random 8-character suffix (for example <code>taskflow-dev-artifacts-7f3a2c9b</code> and <code>taskflow-dev-sg-7f3a2c9b</code>), so they are different from every other student's even when the class shares one AWS account. The commands below read the names from <code>terraform output</code>; do not copy a name from this page.</p>
 <h3 id="2-prove-the-bucket-is-safe">2. Prove the bucket is safe</h3>
 <pre><code class="language-bash">BUCKET=$(terraform output -raw bucket_name)
 aws s3api get-bucket-versioning --bucket &quot;$BUCKET&quot;
@@ -1752,8 +1758,8 @@ curl -s -X POST &quot;$URL/api/tasks&quot; \
 curl -s &quot;$URL/api/tasks&quot;
 </code></pre>
 <p>Take a screenshot showing the URL bar (<code>http://…</code>) and the task. That is your Practical 21 evidence.</p>
-<p>If you created a key pair and set <code>key_name</code>, you can look inside:</p>
-<pre><code class="language-bash">ssh -i ~/.ssh/taskflow-key.pem ubuntu@$(cd terraform &amp;&amp; terraform output -raw instance_public_ip)
+<p>If you created a key pair with a unique name (for example <code>taskflow-key-7f3a2c</code>) and set <code>key_name</code> in <code>terraform.tfvars</code>, you can look inside. Replace the <code>.pem</code> name with the file you downloaded:</p>
+<pre><code class="language-bash">ssh -i ~/.ssh/taskflow-key-7f3a2c.pem ubuntu@$(cd terraform &amp;&amp; terraform output -raw instance_public_ip)
 sudo docker ps
 sudo docker exec taskflow whoami        # taskflow, not root
 sudo docker logs taskflow --tail 20
@@ -1763,7 +1769,7 @@ sudo docker logs taskflow --tail 20
 terraform destroy
 </code></pre>
 <p>Type <code>yes</code>. Expected: <code>Destroy complete! Resources: 7 destroyed.</code></p>
-<p>Then remove the key pair if you created one: <strong>EC2 → Key Pairs → taskflow-key → Delete</strong>.</p>
+<p>Then remove the key pair if you created one: <strong>EC2 → Key Pairs → the key pair you created (for example <code>taskflow-key-7f3a2c</code>) → Delete</strong>.</p>
 <p>Verify nothing is left:</p>
 <pre><code class="language-bash">aws ec2 describe-instances \
   --filters &quot;Name=instance-state-name,Values=running,pending,stopped&quot; \
@@ -1779,13 +1785,24 @@ aws s3 ls | grep taskflow || echo &quot;No taskflow bucket&quot;
 # set enable_ec2 = false in terraform.tfvars first
 terraform apply
 terraform output security_group_id
+
+# print the group's real name for the console step below
+aws ec2 describe-security-groups \
+  --group-ids &quot;$(terraform output -raw security_group_id)&quot; \
+  --query &quot;SecurityGroups[0].GroupName&quot; --output text
 </code></pre>
+<p>The last command prints a name like <code>taskflow-dev-sg-7f3a2c9b</code>. That is the group to choose in step 3 — your suffix differs from every other student's.</p>
 <h3 id="2-create-a-key-pair">2. Create a key pair</h3>
-<p>AWS Console → <strong>EC2 → Key Pairs → Create key pair</strong>: name <code>taskflow-key</code>, type RSA, format <code>.pem</code>. Then:</p>
-<pre><code class="language-bash">mkdir -p ~/.ssh
-mv ~/Downloads/taskflow-key.pem ~/.ssh/taskflow-key.pem
-chmod 400 ~/.ssh/taskflow-key.pem
+<p>Key pair names must be unique inside one AWS account, so do <strong>not</strong> use the shared example name <code>taskflow-key</code> in a class account. Generate a name with a random suffix:</p>
+<pre><code class="language-bash">KEY_NAME=&quot;taskflow-key-$(openssl rand -hex 3)&quot;
+echo &quot;$KEY_NAME&quot;
 </code></pre>
+<p>AWS Console → <strong>EC2 → Key Pairs → Create key pair</strong>: use the name printed by <code>echo</code> (for example <code>taskflow-key-7f3a2c</code>), type RSA, format <code>.pem</code>. Then, in the same terminal:</p>
+<pre><code class="language-bash">mkdir -p ~/.ssh
+mv ~/Downloads/&quot;$KEY_NAME.pem&quot; ~/.ssh/&quot;$KEY_NAME.pem&quot;
+chmod 400 ~/.ssh/&quot;$KEY_NAME.pem&quot;
+</code></pre>
+<p>Keep this terminal open: the next commands use <code>$KEY_NAME</code>. If you close it, set <code>KEY_NAME</code> again to the name you chose before continuing.</p>
 <h3 id="3-launch-the-instance">3. Launch the instance</h3>
 <p>AWS Console → <strong>EC2 → Instances → Launch instance</strong>:</p>
 <div class="table-wrap"><table>
@@ -1810,11 +1827,11 @@ chmod 400 ~/.ssh/taskflow-key.pem
 </tr>
 <tr>
 <td>Key pair</td>
-<td><code>taskflow-key</code></td>
+<td><code>$KEY_NAME</code> (the name you created, starting <code>taskflow-key-</code>)</td>
 </tr>
 <tr>
 <td>Network settings</td>
-<td>Existing security group <code>taskflow-dev-sg</code></td>
+<td>Existing security group <code>taskflow-dev-sg-&lt;your suffix&gt;</code> (printed in step 1)</td>
 </tr>
 <tr>
 <td>Storage</td>
@@ -1828,7 +1845,7 @@ chmod 400 ~/.ssh/taskflow-key.pem
 </table></div>
 <p>Wait for <strong>Running</strong> and <strong>Status check = 2/2 passed</strong>, then copy the public IPv4 address.</p>
 <h3 id="4-ssh-in-and-run-the-container">4. SSH in and run the container</h3>
-<pre><code class="language-bash">ssh -i ~/.ssh/taskflow-key.pem ubuntu@YOUR_PUBLIC_IP
+<pre><code class="language-bash">ssh -i ~/.ssh/&quot;$KEY_NAME.pem&quot; ubuntu@YOUR_PUBLIC_IP
 </code></pre>
 <p>On the instance:</p>
 <pre><code class="language-bash">sudo apt-get update -y
@@ -1847,11 +1864,11 @@ docker run -d --name taskflow --restart unless-stopped -p 80:8000 \
 curl http://localhost/health
 </code></pre>
 <p>The repository also has <code>scripts/deploy-to-ec2.sh</code>, which performs exactly these steps from your laptop:</p>
-<pre><code class="language-bash">./scripts/deploy-to-ec2.sh YOUR_PUBLIC_IP ~/.ssh/taskflow-key.pem YOUR_DOCKERHUB_USER/taskflow:1.0.0
+<pre><code class="language-bash">./scripts/deploy-to-ec2.sh YOUR_PUBLIC_IP ~/.ssh/&quot;$KEY_NAME.pem&quot; YOUR_DOCKERHUB_USER/taskflow:1.0.0
 </code></pre>
 <p>Read a script before you run it — never execute code you do not understand.</p>
 <h3 id="5-clean-up">5. Clean up</h3>
-<p>Terminate the instance in the console (<strong>Instance state → Terminate</strong>, not Stop), delete the key pair, then run <code>terraform destroy</code>.</p>
+<p>Terminate the instance in the console (<strong>Instance state → Terminate</strong>, not Stop), delete the key pair you created (<code>$KEY_NAME</code>) in <strong>EC2 → Key Pairs</strong>, then run <code>terraform destroy</code>.</p>
 <div class="callout warn">
 <span class="label">URL times out even though the instance is 2/2 healthy?</span>
 Work through these in order:
@@ -1995,8 +2012,18 @@ Work through these in order:
 </tr>
 <tr>
 <td><code>BucketAlreadyExists</code></td>
-<td>Bucket name is globally unique</td>
-<td>Change <code>project_name</code> in <code>terraform.tfvars</code>; re-plan</td>
+<td>Bucket name is globally unique and another account already owns that exact name</td>
+<td>Do not change <code>project_name</code>: pull the latest code and re-run <code>terraform apply</code> so a new random suffix is generated. If it repeats, choose a different <code>project_name</code> in <code>terraform.tfvars</code></td>
+</tr>
+<tr>
+<td><code>InvalidGroup.Duplicate</code> / <code>EntityAlreadyExists</code></td>
+<td>A fixed security-group or IAM name already exists in the account (older checkout or a leftover from a previous run)</td>
+<td><code>terraform destroy</code>, remove the leftover group/role in the console, <code>git pull</code>, then apply again. Current code appends <code>random_id.bucket_suffix.hex</code> to every unique name</td>
+</tr>
+<tr>
+<td><code>InvalidKeyPair.Duplicate</code></td>
+<td>You typed the shared example name <code>taskflow-key</code></td>
+<td>Create the key pair with a unique name such as <code>taskflow-key-7f3a2c</code> (Track B shows the command)</td>
 </tr>
 <tr>
 <td><code>InvalidGroup.NotFound</code> / <code>NoSuchBucket</code> after a successful apply</td>
