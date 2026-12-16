@@ -29,7 +29,6 @@ else
 fi
 
 say()  { printf '%s\n' "$*"; }
-section() { printf '\n%s%s%s\n' "$BOLD" "$*" "$NC"; }
 ok()   { printf '  %sok%s    %s\n' "$GREEN" "$NC" "$*"; }
 skip() { printf '  %s--%s    %s\n' "$BLUE" "$NC" "$*"; }
 warn() { printf '  %swarn%s  %s\n' "$YELLOW" "$NC" "$*"; }
