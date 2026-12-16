@@ -211,6 +211,23 @@ code {
 }
 .checkpoint h4 { margin: 0 0 6px; color: #166534; }
 .checkpoint ul { margin: 0; }
+
+/* Tap-to-tick checkpoint items (the Markdown "- [ ]" lines) */
+.content li.tick {
+  position: relative; list-style: none; cursor: pointer;
+  padding: 3px 0 3px 30px; -webkit-user-select: none; user-select: none;
+}
+.content li.tick::before {
+  content: ""; position: absolute; left: 2px; top: .42em; width: 15px; height: 15px;
+  border: 2px solid #a89f8d; border-radius: 3px; background: #fffdf8;
+}
+.content li.tick:hover::before { border-color: var(--brand); }
+.content li.tick:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+.content li.tick.ticked::before { border-color: #166534; background: #166534; }
+.content li.tick.ticked::after {
+  content: ""; position: absolute; left: 7px; top: calc(.42em + 3px); width: 4px; height: 8px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
 .filetree {
   background: #0b1220; color: #cbd5e1; border-radius: 12px;
   padding: 18px 20px; font-family: "Cascadia Code", Consolas, monospace;
@@ -412,6 +429,32 @@ document.querySelectorAll('pre').forEach((pre) => {
     }
   });
   pre.appendChild(button);
+});
+
+// Tap-to-tick checkpoint items
+const tickKey = 'taskflow-manual-ticks-v1';
+let tickState = {};
+try { tickState = JSON.parse(localStorage.getItem(tickKey) || '{}') || {}; } catch { tickState = {}; }
+document.querySelectorAll('li.tick').forEach((li) => {
+  const id = li.dataset.tick;
+  const setTick = (on) => {
+    li.classList.toggle('ticked', on);
+    li.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (on) tickState[id] = 1; else delete tickState[id];
+    try { localStorage.setItem(tickKey, JSON.stringify(tickState)); } catch {}
+  };
+  li.setAttribute('role', 'checkbox');
+  li.setAttribute('tabindex', '0');
+  li.setAttribute('aria-checked', 'false');
+  if (tickState[id]) setTick(true);
+  li.addEventListener('click', () => setTick(!li.classList.contains('ticked')));
+  li.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      setTick(!li.classList.contains('ticked'));
+    }
+  });
 });
 
 // Highlight the current section in the sidebar

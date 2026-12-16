@@ -2507,10 +2507,11 @@ slide(
 
 
 def main() -> None:
-    total_steps = sum(1 for s in SLIDES if s["kind"] == "step")
-    step_no = 0
+    # One numbering everywhere: the top bar's "16 / 93" and the kicker's
+    # "Step 16 of 93" are the same count, and "#s16" opens slide 16.
+    total_steps = len(SLIDES)
     parts: list[str] = []
-    for s in SLIDES:
+    for idx, s in enumerate(SLIDES):
         kind = s["kind"]
         p = s["p"]
         label = stage_label(p)
@@ -2523,11 +2524,10 @@ def main() -> None:
         kicker = ""
         stage_mark = ""
         if kind == "step":
-            step_no += 1
             kicker = (
                 '<div class="kicker">'
                 f'<span class="chapter">{label}</span>'
-                f'<span class="stepno">Step {step_no} of {total_steps}</span>'
+                f'<span class="stepno">Step {idx + 1} of {total_steps}</span>'
                 "</div>"
             )
         elif kind == "section":

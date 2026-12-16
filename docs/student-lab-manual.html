@@ -211,6 +211,23 @@ code {
 }
 .checkpoint h4 { margin: 0 0 6px; color: #166534; }
 .checkpoint ul { margin: 0; }
+
+/* Tap-to-tick checkpoint items (the Markdown "- [ ]" lines) */
+.content li.tick {
+  position: relative; list-style: none; cursor: pointer;
+  padding: 3px 0 3px 30px; -webkit-user-select: none; user-select: none;
+}
+.content li.tick::before {
+  content: ""; position: absolute; left: 2px; top: .42em; width: 15px; height: 15px;
+  border: 2px solid #a89f8d; border-radius: 3px; background: #fffdf8;
+}
+.content li.tick:hover::before { border-color: var(--brand); }
+.content li.tick:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+.content li.tick.ticked::before { border-color: #166534; background: #166534; }
+.content li.tick.ticked::after {
+  content: ""; position: absolute; left: 7px; top: calc(.42em + 3px); width: 4px; height: 8px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
 .filetree {
   background: #0b1220; color: #cbd5e1; border-radius: 12px;
   padding: 18px 20px; font-family: "Cascadia Code", Consolas, monospace;
@@ -967,10 +984,10 @@ Without any credentials at all the plan stops with an error about credentials �
 
 <h3 id="checkpoint-12">Checkpoint 12</h3>
 <ul>
-<li>[ ] You can point at the provider, the 6 resources, the 7 outputs declared in <code>outputs.tf</code> (3 have values now, the EC2 ones stay <code>null</code>) and the <code>allowed_ssh_cidr</code> variable.</li>
-<li>[ ] <code>terraform validate</code> says <strong>Success</strong>.</li>
-<li>[ ] <code>terraform plan</code> says <strong>6 to add</strong>.</li>
-<li>[ ] No AWS resource has been created yet.</li>
+<li class="tick" data-tick="1">You can point at the provider, the 6 resources, the 7 outputs declared in <code>outputs.tf</code> (3 have values now, the EC2 ones stay <code>null</code>) and the <code>allowed_ssh_cidr</code> variable.</li>
+<li class="tick" data-tick="2"><code>terraform validate</code> says <strong>Success</strong>.</li>
+<li class="tick" data-tick="3"><code>terraform plan</code> says <strong>6 to add</strong>.</li>
+<li class="tick" data-tick="4">No AWS resource has been created yet.</li>
 </ul>
 <p><strong>Practice task:</strong> add an output called <code>bucket_domain_name</code> that returns <code>aws_s3_bucket.artifacts.bucket_domain_name</code>. Run <code>terraform plan</code> and confirm the new output appears.</p>
 <p><strong>Viva:</strong> What is the difference between <code>terraform plan</code> and <code>terraform apply</code>? Why should the plan be reviewed before applying?</p>
@@ -1036,10 +1053,10 @@ The S3 bucket must be empty. Terraform created it empty, but if you uploaded a f
 
 <h3 id="checkpoint-13">Checkpoint 13</h3>
 <ul>
-<li>[ ] Console screenshot of versioning + encryption.</li>
-<li>[ ] <code>terraform output</code> values recorded.</li>
-<li>[ ] <code>terraform destroy</code> says <strong>6 destroyed</strong>.</li>
-<li>[ ] <code>aws s3 ls</code> shows no <code>taskflow</code> bucket.</li>
+<li class="tick" data-tick="5">Console screenshot of versioning + encryption.</li>
+<li class="tick" data-tick="6"><code>terraform output</code> values recorded.</li>
+<li class="tick" data-tick="7"><code>terraform destroy</code> says <strong>6 destroyed</strong>.</li>
+<li class="tick" data-tick="8"><code>aws s3 ls</code> shows no <code>taskflow</code> bucket.</li>
 </ul>
 <p><strong>Practice task:</strong> add a lifecycle rule that expires objects after 30 days, and set <code>force_destroy = true</code> on the bucket so <code>destroy</code> works even if someone uploads a file. Plan the change, then destroy.</p>
 <p><strong>Viva:</strong> Why is <code>terraform destroy</code> part of the workflow, not an afterthought? What happens to the <code>.tfstate</code> file after destroy?</p>
@@ -1124,10 +1141,10 @@ Replace the host in `inventory.ini` with your EC2 public IP and key path, then r
 
 <h3 id="checkpoint-14">Checkpoint 14</h3>
 <ul>
-<li>[ ] First run shows <code>changed=4</code> (or a similar non-zero number).</li>
-<li>[ ] Second run shows <code>changed=0</code>.</li>
-<li>[ ] <code>curl http://localhost</code> shows the Ansible-generated page.</li>
-<li>[ ] You can explain why a handler only runs when notified.</li>
+<li class="tick" data-tick="9">First run shows <code>changed=4</code> (or a similar non-zero number).</li>
+<li class="tick" data-tick="10">Second run shows <code>changed=0</code>.</li>
+<li class="tick" data-tick="11"><code>curl http://localhost</code> shows the Ansible-generated page.</li>
+<li class="tick" data-tick="12">You can explain why a handler only runs when notified.</li>
 </ul>
 <p><strong>Practice task:</strong> add a task that installs <code>curl</code> and a handler that reloads nginx only when the template changes. Run the playbook twice and capture both <code>PLAY RECAP</code> lines.</p>
 <p><strong>Viva:</strong> What does idempotency mean? Give an example of a task that is <em>not</em> idempotent and how to fix it.</p>
@@ -1209,10 +1226,10 @@ Run `docker ps` and stop the container using it, or use `-p 8001:8000` and open 
 
 <h3 id="checkpoint-15">Checkpoint 15</h3>
 <ul>
-<li>[ ] Image <code>taskflow:1.0.0</code> exists.</li>
-<li>[ ] Container becomes <code>healthy</code>.</li>
-<li>[ ] <code>/health</code>, <code>/ready</code> and <code>POST /api/tasks</code> work.</li>
-<li>[ ] <code>whoami</code> inside the container is <code>taskflow</code>, not <code>root</code>.</li>
+<li class="tick" data-tick="13">Image <code>taskflow:1.0.0</code> exists.</li>
+<li class="tick" data-tick="14">Container becomes <code>healthy</code>.</li>
+<li class="tick" data-tick="15"><code>/health</code>, <code>/ready</code> and <code>POST /api/tasks</code> work.</li>
+<li class="tick" data-tick="16"><code>whoami</code> inside the container is <code>taskflow</code>, not <code>root</code>.</li>
 </ul>
 <p><strong>Practice task:</strong> add a <code>GET /api/info</code> endpoint that returns <code>{"name":"TaskFlow","version":...}</code> and one pytest test for it. Rebuild the image and prove the endpoint works inside the container.</p>
 <p><strong>Viva:</strong> Why is a multi-stage build better than a single-stage build? Why should the container not run as root?</p>
@@ -1261,9 +1278,9 @@ Docker Hub free accounts have pull limits. If you see `toomanyrequests`, wait a 
 
 <h3 id="checkpoint-16">Checkpoint 16</h3>
 <ul>
-<li>[ ] Docker Hub shows <code>YOUR_USER/taskflow:1.0.0</code>.</li>
-<li>[ ] <code>docker pull</code> works after deleting the local tag.</li>
-<li>[ ] You can explain the difference between an image and a container.</li>
+<li class="tick" data-tick="17">Docker Hub shows <code>YOUR_USER/taskflow:1.0.0</code>.</li>
+<li class="tick" data-tick="18"><code>docker pull</code> works after deleting the local tag.</li>
+<li class="tick" data-tick="19">You can explain the difference between an image and a container.</li>
 </ul>
 <p><strong>Practice task:</strong> add a <code>latest</code> tag <strong>and</strong> a version tag, push both, then explain why production deployments should use the version tag instead of <code>latest</code>.</p>
 <p><strong>Viva:</strong> What is a registry? Why is <code>latest</code> a risky tag in production?</p>
@@ -1357,11 +1374,11 @@ Take a screenshot of the TaskFlow page with at least one task, plus `docker comp
 
 <h3 id="checkpoint-17">Checkpoint 17</h3>
 <ul>
-<li>[ ] <code>docker compose ps</code> shows <code>db</code> and <code>web</code> healthy.</li>
-<li>[ ] Smoke test passes all five checks.</li>
-<li>[ ] <code>psql</code> shows the task created through the API.</li>
-<li>[ ] Restarting <code>web</code> does not lose data.</li>
-<li>[ ] You can explain the named volume and <code>depends_on: service_healthy</code>.</li>
+<li class="tick" data-tick="20"><code>docker compose ps</code> shows <code>db</code> and <code>web</code> healthy.</li>
+<li class="tick" data-tick="21">Smoke test passes all five checks.</li>
+<li class="tick" data-tick="22"><code>psql</code> shows the task created through the API.</li>
+<li class="tick" data-tick="23">Restarting <code>web</code> does not lose data.</li>
+<li class="tick" data-tick="24">You can explain the named volume and <code>depends_on: service_healthy</code>.</li>
 </ul>
 <p><strong>Practice task:</strong> add an Adminer service under the <code>tools</code> profile (if it is not already in your file) and explain why it is not started by default. Then add a <code>restart: unless-stopped</code> policy to <code>web</code> and prove it comes back after <code>docker stop</code>.</p>
 <p><strong>Viva:</strong> Why does the web container not store data itself? What would happen if you used <code>docker compose down -v</code> in production?</p>
@@ -1433,11 +1450,11 @@ Open `.github/workflows/ci.yml`. You do not need to write it from scratch in the
 
 <h3 id="checkpoint-18">Checkpoint 18</h3>
 <ul>
-<li>[ ] Repository exists and contains <code>.github/workflows/ci.yml</code>.</li>
-<li>[ ] A green CI run with both Python versions and the Docker build.</li>
-<li>[ ] A red run caused by your deliberate test change.</li>
-<li>[ ] A final green run after the fix.</li>
-<li>[ ] You can explain what a runner, job, step and trigger are.</li>
+<li class="tick" data-tick="25">Repository exists and contains <code>.github/workflows/ci.yml</code>.</li>
+<li class="tick" data-tick="26">A green CI run with both Python versions and the Docker build.</li>
+<li class="tick" data-tick="27">A red run caused by your deliberate test change.</li>
+<li class="tick" data-tick="28">A final green run after the fix.</li>
+<li class="tick" data-tick="29">You can explain what a runner, job, step and trigger are.</li>
 </ul>
 <p><strong>Practice task:</strong> add a step that uploads the pytest output as an artifact, and add <code>pip</code> caching if it is missing. Push and download the artifact from the Actions run.</p>
 <p><strong>Viva:</strong> What is the difference between continuous integration, continuous delivery and continuous deployment? Why do we run tests in CI if they already pass locally?</p>
@@ -1530,10 +1547,10 @@ Deleting the file is not enough — it stays in Git history. Revoke the key imme
 <p>It has three jobs: <code>secret-scan</code> (Gitleaks), <code>filesystem-scan</code> (Trivy) and <code>image-scan</code> (Trivy). Open the <strong>Actions → DevSecOps</strong> run on GitHub and read the tables. The workflow starts with <code>exit-code: "0"</code> so students see the report without a red build. In production you would set <code>exit-code: "1"</code> for CRITICAL findings.</p>
 <h3 id="checkpoint-19">Checkpoint 19</h3>
 <ul>
-<li>[ ] Trivy report recorded (library, CVE, severity).</li>
-<li>[ ] Gitleaks found the fake secret and you can name the rule.</li>
-<li>[ ] Gitleaks finds nothing in the real repo.</li>
-<li>[ ] You can explain why deleting a leaked file is not enough.</li>
+<li class="tick" data-tick="30">Trivy report recorded (library, CVE, severity).</li>
+<li class="tick" data-tick="31">Gitleaks found the fake secret and you can name the rule.</li>
+<li class="tick" data-tick="32">Gitleaks finds nothing in the real repo.</li>
+<li class="tick" data-tick="33">You can explain why deleting a leaked file is not enough.</li>
 </ul>
 <p><strong>Practice task:</strong> change the Trivy step to fail the build on CRITICAL findings (<code>exit-code: "1"</code>), and add a Gitleaks pre-commit hook so the scan runs before every commit. Test the hook with the fake key, then remove it.</p>
 <p><strong>Viva:</strong> What is the difference between a vulnerability scan and a secret scan? Why is <code>--ignore-unfixed</code> useful in a student project, and when would you not use it?</p>
@@ -1652,12 +1669,12 @@ Run `kubectl describe pod -n taskflow &lt;pod-name&gt;` and read the **Events** 
 
 <h3 id="checkpoint-20">Checkpoint 20</h3>
 <ul>
-<li>[ ] <code>kubectl get nodes</code> shows <code>Ready</code>.</li>
-<li>[ ] 2 web replicas and 1 database pod are Running.</li>
-<li>[ ] ConfigMap and Secret exist and are used by the pods.</li>
-<li>[ ] The NodePort Service is reachable through <code>port-forward</code>.</li>
-<li>[ ] Deleting a web Pod creates a replacement.</li>
-<li>[ ] You can explain Pod vs Deployment vs Service.</li>
+<li class="tick" data-tick="34"><code>kubectl get nodes</code> shows <code>Ready</code>.</li>
+<li class="tick" data-tick="35">2 web replicas and 1 database pod are Running.</li>
+<li class="tick" data-tick="36">ConfigMap and Secret exist and are used by the pods.</li>
+<li class="tick" data-tick="37">The NodePort Service is reachable through <code>port-forward</code>.</li>
+<li class="tick" data-tick="38">Deleting a web Pod creates a replacement.</li>
+<li class="tick" data-tick="39">You can explain Pod vs Deployment vs Service.</li>
 </ul>
 <p><strong>Practice task:</strong> add CPU/memory requests and limits to the web container (if missing), add a HorizontalPodAutoscaler with <code>minReplicas: 2</code>, <code>maxReplicas: 5</code>, target CPU 70%, and validate it with <code>kubectl apply --dry-run=client -f</code>. Explain why HPA needs metrics-server.</p>
 <p><strong>Viva:</strong> What is the difference between a Pod and a Deployment? Why does the Service exist if the Pods have IP addresses?</p>
@@ -1848,12 +1865,12 @@ Work through these in order:
 
 <h2 id="checkpoint-21">Checkpoint 21</h2>
 <ul>
-<li>[ ] <code>terraform apply</code> created <strong>7</strong> resources and printed <code>app_url</code>.</li>
-<li>[ ] <code>wait-for-app.sh</code> printed <strong>PASS</strong> with <code>{"status":"ok"}</code>.</li>
-<li>[ ] TaskFlow opened from the public URL and you added a task (screenshot).</li>
-<li>[ ] <code>docker exec taskflow whoami</code> returns <code>taskflow</code> (if you used SSH).</li>
-<li>[ ] <code>terraform destroy</code> removed <strong>7</strong> resources.</li>
-<li>[ ] The key pair is deleted and no instance or bucket remains.</li>
+<li class="tick" data-tick="40"><code>terraform apply</code> created <strong>7</strong> resources and printed <code>app_url</code>.</li>
+<li class="tick" data-tick="41"><code>wait-for-app.sh</code> printed <strong>PASS</strong> with <code>{"status":"ok"}</code>.</li>
+<li class="tick" data-tick="42">TaskFlow opened from the public URL and you added a task (screenshot).</li>
+<li class="tick" data-tick="43"><code>docker exec taskflow whoami</code> returns <code>taskflow</code> (if you used SSH).</li>
+<li class="tick" data-tick="44"><code>terraform destroy</code> removed <strong>7</strong> resources.</li>
+<li class="tick" data-tick="45">The key pair is deleted and no instance or bucket remains.</li>
 </ul>
 <p><strong>Practice task:</strong> deploy once without a key pair (Track A) and once with <code>key_name</code> set (SSH in, restart the container with <code>sudo docker restart taskflow</code>, and confirm the task is still there). Explain which approach you would use in production and why.</p>
 <p><strong>Viva:</strong> Why is the container's data on a Docker volume on EC2 instead of inside the container? What is the difference between stopping and terminating an EC2 instance? What would you change to run this reliably for real users (load balancer, HTTPS, managed database, autoscaling)?</p>
@@ -2275,6 +2292,32 @@ document.querySelectorAll('pre').forEach((pre) => {
     }
   });
   pre.appendChild(button);
+});
+
+// Tap-to-tick checkpoint items
+const tickKey = 'taskflow-manual-ticks-v1';
+let tickState = {};
+try { tickState = JSON.parse(localStorage.getItem(tickKey) || '{}') || {}; } catch { tickState = {}; }
+document.querySelectorAll('li.tick').forEach((li) => {
+  const id = li.dataset.tick;
+  const setTick = (on) => {
+    li.classList.toggle('ticked', on);
+    li.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (on) tickState[id] = 1; else delete tickState[id];
+    try { localStorage.setItem(tickKey, JSON.stringify(tickState)); } catch {}
+  };
+  li.setAttribute('role', 'checkbox');
+  li.setAttribute('tabindex', '0');
+  li.setAttribute('aria-checked', 'false');
+  if (tickState[id]) setTick(true);
+  li.addEventListener('click', () => setTick(!li.classList.contains('ticked')));
+  li.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      setTick(!li.classList.contains('ticked'));
+    }
+  });
 });
 
 // Highlight the current section in the sidebar

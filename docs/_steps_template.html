@@ -180,12 +180,22 @@ td{background:#fffdf8}
 .check{list-style:none;padding-left:0;margin:0 0 16px}
 .check li{
   position:relative;padding:8px 0 8px 32px;border-bottom:1px dashed #e5dfd0;
-  font-size:.95rem;
+  font-size:.95rem;cursor:pointer;-webkit-user-select:none;user-select:none;
 }
 .check li:last-child{border-bottom:0}
 .check li::before{
   content:"";position:absolute;left:2px;top:12px;width:15px;height:15px;
   border:2px solid #a89f8d;border-radius:3px;background:#fffdf8;
+}
+.check li:hover::before{border-color:#0b5cff}
+.check li:focus-visible{outline:2px solid #0b5cff;outline-offset:2px;border-radius:4px}
+.check li.ticked::before{border-color:#166534;background:#166534}
+.check li.ticked::after{
+  content:"";position:absolute;left:7px;top:15px;width:4px;height:8px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+.slide.cover .check li.ticked::before,.slide.section .check li.ticked::before{
+  border-color:#22c55e;background:#22c55e;
 }
 
 /* cover + part openers */
@@ -577,6 +587,33 @@ pre{overflow-wrap:anywhere}
     for (var i = 0; i < slides.length; i++) {
       if (slides[i].getAttribute("data-stage") === p) { show(i); return; }
     }
+  });
+
+  /* ---------- tap-to-tick checklists ---------- */
+  var CHECK_KEY = "taskflow-check-v1:";
+  slides.forEach(function(s){
+    var title = s.getAttribute("data-title") || "";
+    s.querySelectorAll(".check li").forEach(function(li, i){
+      var key = CHECK_KEY + title + ":" + i;
+      li.setAttribute("role", "checkbox");
+      li.setAttribute("tabindex", "0");
+      li.setAttribute("aria-checked", "false");
+      function setTick(on){
+        li.classList.toggle("ticked", on);
+        li.setAttribute("aria-checked", on ? "true" : "false");
+        try { localStorage.setItem(key, on ? "1" : "0"); } catch(e){}
+      }
+      try { if (localStorage.getItem(key) === "1") setTick(true); } catch(e){}
+      li.addEventListener("click", function(){
+        setTick(!li.classList.contains("ticked"));
+      });
+      li.addEventListener("keydown", function(e){
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault(); e.stopPropagation();
+          setTick(!li.classList.contains("ticked"));
+        }
+      });
+    });
   });
 
   /* ---------- copy buttons ---------- */

@@ -180,12 +180,22 @@ td{background:#fffdf8}
 .check{list-style:none;padding-left:0;margin:0 0 16px}
 .check li{
   position:relative;padding:8px 0 8px 32px;border-bottom:1px dashed #e5dfd0;
-  font-size:.95rem;
+  font-size:.95rem;cursor:pointer;-webkit-user-select:none;user-select:none;
 }
 .check li:last-child{border-bottom:0}
 .check li::before{
   content:"";position:absolute;left:2px;top:12px;width:15px;height:15px;
   border:2px solid #a89f8d;border-radius:3px;background:#fffdf8;
+}
+.check li:hover::before{border-color:#0b5cff}
+.check li:focus-visible{outline:2px solid #0b5cff;outline-offset:2px;border-radius:4px}
+.check li.ticked::before{border-color:#166534;background:#166534}
+.check li.ticked::after{
+  content:"";position:absolute;left:7px;top:15px;width:4px;height:8px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+.slide.cover .check li.ticked::before,.slide.section .check li.ticked::before{
+  border-color:#22c55e;background:#22c55e;
 }
 
 /* cover + part openers */
@@ -439,13 +449,13 @@ pre{overflow-wrap:anywhere}
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Pick the terminal you will use">
 
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 1 of 66</span></div>
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 5 of 93</span></div>
 <h2>Pick the terminal you will use</h2>
 <p class="lede">The commands are the same on all three systems. Only the install differs, and the script a few steps from here does the install for you.</p><div class="table-wrap"><table><thead><tr><th>Your machine</th><th>Open this</th><th>Docker comes from</th><th>One thing to check</th></tr></thead><tbody><tr><td>Windows 11/10 + WSL2</td><td>Ubuntu app</td><td>Docker Engine (setup.sh) or Docker Desktop</td><td>If you use Docker Desktop, turn on WSL integration</td></tr><tr><td>Ubuntu 22.04/24.04</td><td>Terminal</td><td>Docker Engine (setup.sh)</td><td>Log out once after setup adds you to the docker group</td></tr><tr><td>macOS 13+</td><td>Terminal</td><td>Docker Desktop, or Colima (setup.sh)</td><td>Start Docker Desktop, or run <code>colima start</code></td></tr></tbody></table></div><div class="callout tip"><span class="ico">i</span><p><strong>Windows, but not sure WSL is installed?</strong> Run <code>wsl --list</code> in PowerShell. If Ubuntu appears, open the Ubuntu app and stay in that window for the whole build. If it does not, install it with <code>wsl --install -d Ubuntu-24.04</code>, then come back.</p></div>
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Install Git first">
 
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 2 of 66</span></div>
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 6 of 93</span></div>
 <h2>Install Git first</h2>
 <p class="lede">A fresh Ubuntu or WSL image has no Git, so <code>git clone</code> stops with <code>Command 'git' not found</code>. <code>setup.sh</code> cannot help yet: it lives inside the repository you are trying to download. This is the one install you do by hand.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">sudo apt update
 sudo apt install -y git curl
@@ -453,7 +463,7 @@ git --version</pre></div><div class="block"><div class="block-head"><span class=
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Get the project onto your machine">
 
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 3 of 66</span></div>
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 7 of 93</span></div>
 <h2>Get the project onto your machine</h2>
 <p class="lede">The project is public at <code>github.com/madhavkacha/taskflow-devops</code>. Clone it once, then work inside that folder for the rest of the build.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~
 git clone https://github.com/madhavkacha/taskflow-devops.git
@@ -466,7 +476,7 @@ Resolving deltas: 100% (96/96), done.</pre></div><div class="callout tip"><span 
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Install everything with one script">
 
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 4 of 66</span></div>
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 8 of 93</span></div>
 <h2>Install everything with one script</h2>
 <p class="lede">This is the step that saves the hour. The script checks what is already there and installs only what is missing: Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks, Docker on Linux, and the Python packages. It also creates <code>.env</code> from the example. It prints a running status line, so you can always see what it is doing and how far along it is.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">./scripts/setup.sh</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">TaskFlow setup
 ==============
@@ -502,7 +512,7 @@ Next:
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Run the pre-flight check">
 
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 5 of 66</span></div>
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 9 of 93</span></div>
 <h2>Run the pre-flight check</h2>
 <p class="lede">Ten seconds, one screen. Every line should say <code>[ OK ]</code> before you start the first part of the build. If the installer added you to the <code>docker</code> group, close this terminal, open a new one, and run it again &mdash; group changes only apply to a new login.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">./scripts/preflight.sh</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">TaskFlow pre-flight
 -------------------
@@ -525,7 +535,7 @@ All required tools are installed. You are ready.</pre></div><div class="callout 
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Prove Docker is alive">
 
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 6 of 66</span></div>
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 10 of 93</span></div>
 <h2>Prove Docker is alive</h2>
 <p class="lede">The script has installed Docker and started it. This command is the proof. If it fails, run <code>./scripts/setup.sh</code> once more and read the two lines it prints about Docker.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker run --rm hello-world</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Hello from Docker!
 This message shows that your installation appears to be working correctly.
@@ -535,7 +545,7 @@ For more examples and ideas, visit:
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Confirm the AWS account and region">
 
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 7 of 66</span></div>
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 11 of 93</span></div>
 <h2>Confirm the AWS account and region</h2>
 <p class="lede">Two parts of this build spend real money in your own account. Confirm <em>which</em> account and <em>which</em> region you are about to use before you create anything.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">aws sts get-caller-identity
 aws configure get region</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">{
@@ -547,7 +557,7 @@ us-east-1</pre></div><div class="callout danger"><span class="ico">!</span><p><s
 </section>
 <section class="slide step" data-stage="setup" data-stage-label="Set up your machine" data-title="Know what you are building">
 
-<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 8 of 66</span></div>
+<div class="kicker"><span class="chapter">Set up your machine</span><span class="stepno">Step 12 of 93</span></div>
 <h2>Know what you are building</h2>
 <div class="cols"><div><h3 style="margin-top:0">The pipeline</h3><pre class="out">git push
    |
@@ -581,7 +591,7 @@ docs/        these guides</pre></div></div><div class="callout tip"><span class=
 </section>
 <section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Open the Terraform folder and list its files">
 
-<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 9 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 15 of 93</span></div>
 <h2>Open the Terraform folder and list its files</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/terraform
 ls -1</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">main.tf
@@ -592,7 +602,7 @@ versions.tf</pre></div><p class="lede">Five files. <code>main.tf</code> describe
 </section>
 <section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Read the five files and answer these questions">
 
-<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 10 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 16 of 93</span></div>
 <h2>Read the five files and answer these questions</h2>
 <div class="table-wrap"><table><thead><tr><th>Question</th><th>Where to look</th><th>Answer</th></tr></thead><tbody><tr><td>Which cloud provider?</td><td><code>versions.tf</code></td><td><code>hashicorp/aws</code>, plus <code>random</code></td></tr><tr><td>Which region?</td><td><code>variables.tf</code></td><td><code>var.aws_region</code>, default <code>us-east-1</code></td></tr><tr><td>Which resources?</td><td><code>main.tf</code></td><td>S3 bucket, versioning, encryption, public-access block, random ID, security group</td></tr><tr><td>What costs money?</td><td><code>main.tf</code></td><td>S3 storage, and EC2 only when <code>enable_ec2 = true</code></td></tr><tr><td>What are the outputs?</td><td><code>outputs.tf</code></td><td>Bucket name, bucket ARN, security group ID, optional EC2 values</td></tr></tbody></table></div><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd"># read them without leaving the terminal
 less main.tf
@@ -600,13 +610,13 @@ less main.tf
 </section>
 <section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Find your public IP address">
 
-<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 11 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 17 of 93</span></div>
 <h2>Find your public IP address</h2>
 <p class="lede">The security group will allow SSH only from <em>your</em> address, not from the whole internet. Terraform needs that address with a <code>/32</code> suffix.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">curl -s https://checkip.amazonaws.com</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">49.36.10.20</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Do not use 0.0.0.0/0 for port 22.</strong> That opens SSH to every machine on the internet. Your own address plus <code>/32</code> means exactly one address: yours.</p></div>
 </section>
 <section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Create your own terraform.tfvars">
 
-<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 12 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 18 of 93</span></div>
 <h2>Create your own terraform.tfvars</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/terraform
 cp terraform.tfvars.example terraform.tfvars
@@ -622,7 +632,7 @@ enable_ec2 = false</pre></div><div class="callout tip"><span class="ico">i</span
 </section>
 <section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Initialise the provider">
 
-<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 13 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 19 of 93</span></div>
 <h2>Initialise the provider</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">terraform init</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Initializing the backend...
 
@@ -638,7 +648,7 @@ Terraform has been successfully initialized!</pre></div><p class="lede"><code>in
 </section>
 <section class="slide step" data-stage="plan" data-stage-label="Part 1 · Plan before you build" data-title="Validate, then plan without creating anything">
 
-<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 14 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 1 · Plan before you build</span><span class="stepno">Step 20 of 93</span></div>
 <h2>Validate, then plan without creating anything</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">terraform validate
 terraform plan</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Success! The configuration is valid.
@@ -667,7 +677,7 @@ Plan: 6 to add, 0 to change, 0 to destroy.</pre></div><div class="callout tip"><
 </section>
 <section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Create the six resources">
 
-<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 15 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 23 of 93</span></div>
 <h2>Create the six resources</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/terraform
 terraform apply</pre></div><p class="lede">Type <code>yes</code> at the prompt. It takes about 20&ndash;40 seconds.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Do you want to perform these actions?
@@ -693,7 +703,7 @@ security_group_id = "sg-0123456789abcdef0"</pre></div>
 </section>
 <section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Prove the bucket is private, versioned and encrypted">
 
-<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 16 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 24 of 93</span></div>
 <h2>Prove the bucket is private, versioned and encrypted</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">BUCKET=$(terraform output -raw bucket_name)
 aws s3api get-bucket-versioning --bucket "$BUCKET"
@@ -723,7 +733,7 @@ aws s3api get-public-access-block --bucket "$BUCKET"</pre></div><div class="bloc
 </section>
 <section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Prove the security group is restricted">
 
-<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 17 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 25 of 93</span></div>
 <h2>Prove the security group is restricted</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">SG=$(terraform output -raw security_group_id)
 aws ec2 describe-security-groups --group-ids "$SG" \
@@ -740,13 +750,13 @@ aws ec2 describe-security-groups --group-ids "$SG" \
 </section>
 <section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Capture the console evidence">
 
-<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 18 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 26 of 93</span></div>
 <h2>Capture the console evidence</h2>
 <p class="lede">The CLI proved it. Now take the screenshot your journal needs. AWS Console &rarr; <strong>S3</strong> &rarr; your <code>taskflow-dev</code> bucket &rarr; <strong>Properties</strong>.</p><div class="table-wrap"><table><thead><tr><th>Look for</th><th>Expected value</th></tr></thead><tbody><tr><td>Bucket Versioning</td><td><strong>Enabled</strong></td></tr><tr><td>Default encryption</td><td><strong>SSE-S3</strong> (AES-256)</td></tr><tr><td>Block all public access</td><td><strong>On</strong></td></tr><tr><td>ACLs disabled / Bucket owner enforced</td><td><strong>Enabled</strong></td></tr></tbody></table></div><div class="callout tip"><span class="ico">i</span><p><strong>One screenshot can cover three marks.</strong> Show the bucket name, versioning and encryption in the same image. Name it <code>13-bucket.png</code> and put it in your evidence folder.</p></div>
 </section>
 <section class="slide step" data-stage="cloud" data-stage-label="Part 2 · Create the cloud resources" data-title="Destroy everything and prove it is gone">
 
-<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 19 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 2 · Create the cloud resources</span><span class="stepno">Step 27 of 93</span></div>
 <h2>Destroy everything and prove it is gone</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">terraform destroy</pre></div><p class="lede">Type <code>yes</code>.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">aws_s3_bucket_public_access_block.artifacts: Destruction complete after 1s
 aws_s3_bucket_server_side_encryption_configuration.artifacts: Destruction complete after 1s
@@ -771,7 +781,7 @@ Destroy complete! Resources: 6 destroyed.</pre></div><div class="block"><div cla
 </section>
 <section class="slide step" data-stage="configure" data-stage-label="Part 3 · Configure the server" data-title="Read the playbook and the inventory">
 
-<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 20 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 30 of 93</span></div>
 <h2>Read the playbook and the inventory</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/ansible
 cat playbook-webserver.yml
@@ -797,7 +807,7 @@ cat inventory.local.ini</pre></div><div class="block"><div class="block-head"><s
 </section>
 <section class="slide step" data-stage="configure" data-stage-label="Part 3 · Configure the server" data-title="First run: Ansible changes the machine">
 
-<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 21 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 31 of 93</span></div>
 <h2>First run: Ansible changes the machine</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">ansible-playbook -i inventory.local.ini \
   playbook-webserver.yml --ask-become-pass</pre></div><p class="lede">Enter your Ubuntu password when prompted. If Ansible refuses to start and mentions <code>locale encoding</code>, run <code>export LANG=C.UTF-8 LC_ALL=C.UTF-8</code> in that terminal first, then run the playbook again. If it fails at <em>Ensure nginx is enabled and running</em> because port 80 is in use, another web server (often <code>apache2</code> on a college image) owns it: <code>sudo systemctl disable --now apache2</code>, then repeat.</p><div class="callout warn"><span class="ico">!</span><p><strong>On macOS?</strong> The playbook uses <code>apt</code> and <code>service</code>, which only exist on Linux. Run it against a Linux host instead: the EC2 instance from the deploy part, a Multipass VM (<code>brew install multipass</code>, <code>multipass launch --name lab</code>), or an Ubuntu container. <code>ansible-playbook --syntax-check playbook-webserver.yml</code> still works locally.</p></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">PLAY [Configure the TaskFlow web server] ******
@@ -828,7 +838,7 @@ localhost : ok=7 changed=4 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0<
 </section>
 <section class="slide step" data-stage="configure" data-stage-label="Part 3 · Configure the server" data-title="Second run: the same command changes nothing">
 
-<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 22 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 32 of 93</span></div>
 <h2>Second run: the same command changes nothing</h2>
 <p class="lede">Run the <strong>exact same command</strong>. Do not edit anything. This is the proof of idempotency.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">ansible-playbook -i inventory.local.ini \
   playbook-webserver.yml --ask-become-pass</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">TASK [Update apt cache (at most once per hour)] ******
@@ -851,7 +861,7 @@ localhost : ok=6 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0<
 </section>
 <section class="slide step" data-stage="configure" data-stage-label="Part 3 · Configure the server" data-title="See the page and shut the machine down later">
 
-<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 23 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 3 · Configure the server</span><span class="stepno">Step 33 of 93</span></div>
 <h2>See the page and shut the machine down later</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">curl -s http://localhost | head -20</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">&lt;!doctype html&gt;
 &lt;html lang="en"&gt;
@@ -876,7 +886,7 @@ localhost : ok=6 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0<
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Free port 8000 first">
 
-<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 24 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 36 of 93</span></div>
 <h2>Free port 8000 first</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 docker compose down
@@ -887,7 +897,7 @@ docker rm -f taskflow 2&gt;/dev/null || true</pre></div><div class="block"><div 
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Read the Dockerfile: three ideas in ten lines">
 
-<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 25 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 37 of 93</span></div>
 <h2>Read the Dockerfile: three ideas in ten lines</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cat app/Dockerfile</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">FROM python:3.12-slim AS builder
 WORKDIR /build
@@ -907,7 +917,7 @@ CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:create_app()"]
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Build the image">
 
-<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 26 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 38 of 93</span></div>
 <h2>Build the image</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker build -f app/Dockerfile -t taskflow:1.0.0 .</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">#0 building with "default" instance using docker driver
 #1 [internal] load build definition from Dockerfile
@@ -923,7 +933,7 @@ taskflow:1.0.0   8178baf370ad        301MB         78.3MB</pre></div><p class="l
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Run the container and watch it become healthy">
 
-<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 27 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 39 of 93</span></div>
 <h2>Run the container and watch it become healthy</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker run -d --name taskflow -p 8000:8000 taskflow:1.0.0
 docker ps --filter name=taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">7c109a3ffdd1
@@ -933,7 +943,7 @@ CONTAINER ID   IMAGE            COMMAND                  CREATED          STATUS
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Test every endpoint">
 
-<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 28 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 40 of 93</span></div>
 <h2>Test every endpoint</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">curl http://localhost:8000/health
 curl http://localhost:8000/ready
@@ -947,7 +957,7 @@ curl http://localhost:8000/api/tasks</pre></div><div class="block"><div class="b
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Prove it is not running as root">
 
-<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 29 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 41 of 93</span></div>
 <h2>Prove it is not running as root</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker exec taskflow whoami
 docker inspect --format '{{.Config.User}}' taskflow:1.0.0</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">taskflow
@@ -955,7 +965,7 @@ taskflow</pre></div><div class="callout good"><span class="ico">✓</span><p><st
 </section>
 <section class="slide step" data-stage="container" data-stage-label="Part 4 · Package the application" data-title="Read the logs, then stop and remove the container">
 
-<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 30 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 4 · Package the application</span><span class="stepno">Step 42 of 93</span></div>
 <h2>Read the logs, then stop and remove the container</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker logs taskflow
 docker stop taskflow
@@ -983,13 +993,13 @@ taskflow</pre></div>
 </section>
 <section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Create the repository in Docker Hub">
 
-<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 31 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 45 of 93</span></div>
 <h2>Create the repository in Docker Hub</h2>
 <p class="lede">In the browser: <strong>hub.docker.com</strong> &rarr; <strong>Create repository</strong> &rarr; name <code>taskflow</code> &rarr; visibility <strong>Public</strong> &rarr; <strong>Create</strong>.</p><div class="table-wrap"><table><thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Name</td><td><code>taskflow</code></td><td>Becomes <code>YOUR_USER/taskflow</code></td></tr><tr><td>Visibility</td><td>Public</td><td>Free accounts can pull public images without a login</td></tr><tr><td>Description</td><td>TaskFlow DevOps capstone</td><td>Optional, but makes the page look real</td></tr></tbody></table></div><div class="callout tip"><span class="ico">i</span><p><strong>Write your username on paper now.</strong> Every later command uses <code>YOUR_DOCKERHUB_USER</code>. If you mistype it, you push to a repository that does not exist and get <code>denied: requested access to the resource is denied</code>.</p></div>
 </section>
 <section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Log in and tag the image">
 
-<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 32 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 46 of 93</span></div>
 <h2>Log in and tag the image</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker login
 docker tag taskflow:1.0.0 YOUR_DOCKERHUB_USER/taskflow:1.0.0
@@ -1001,7 +1011,7 @@ taskflow:1.0.0                  8178baf370ad        301MB         78.3MB</pre></
 </section>
 <section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Push it">
 
-<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 33 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 47 of 93</span></div>
 <h2>Push it</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker push YOUR_DOCKERHUB_USER/taskflow:1.0.0</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">The push refers to repository [docker.io/YOUR_DOCKERHUB_USER/taskflow]
 6dfc8f3e86e8: Pushed
@@ -1015,7 +1025,7 @@ real	0m37.868s</pre></div><p class="lede">Five <code>Pushed</code> lines: one pe
 </section>
 <section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Delete the local copy and pull it back">
 
-<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 34 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 48 of 93</span></div>
 <h2>Delete the local copy and pull it back</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker rmi YOUR_DOCKERHUB_USER/taskflow:1.0.0
 docker pull YOUR_DOCKERHUB_USER/taskflow:1.0.0
@@ -1045,14 +1055,14 @@ taskflow-hub</pre></div><div class="callout good"><span class="ico">✓</span><p
 </section>
 <section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Read the Compose file">
 
-<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 35 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 51 of 93</span></div>
 <h2>Read the Compose file</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 cat compose.yaml</pre></div><div class="table-wrap"><table><thead><tr><th>Service</th><th>Image</th><th>Port</th><th>Why</th></tr></thead><tbody><tr><td><code>web</code></td><td>built from <code>app/Dockerfile</code></td><td>8000</td><td>The Flask app</td></tr><tr><td><code>db</code></td><td><code>postgres:16-alpine</code></td><td>internal 5432</td><td>Stores tasks</td></tr><tr><td><code>adminer</code> <span class="dim">(profile tools)</span></td><td><code>adminer:4</code></td><td>8080</td><td>Database UI, off by default</td></tr></tbody></table></div><p class="lede">Find three details: <code>depends_on: condition: service_healthy</code>, the named volume <code>taskflow-db</code>, and the healthchecks. Those three make the stack start in the right order and survive restarts.</p>
 </section>
 <section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Create your local .env">
 
-<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 36 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 52 of 93</span></div>
 <h2>Create your local .env</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cp .env.example .env</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">POSTGRES_DB=taskflow
 POSTGRES_USER=taskflow
@@ -1062,7 +1072,7 @@ SECRET_KEY=local-dev-only</pre></div><div class="callout warn"><span class="ico"
 </section>
 <section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Start the stack and check the health">
 
-<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 37 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 53 of 93</span></div>
 <h2>Start the stack and check the health</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker compose up -d --build
 docker compose ps</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">[+] Building 38.4s (16/16) FINISHED
@@ -1077,7 +1087,7 @@ taskflow-web-1   taskflow:1.0.0      web       Up 16 seconds (healthy)   0.0.0.0
 </section>
 <section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Run the end-to-end smoke test">
 
-<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 38 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 54 of 93</span></div>
 <h2>Run the end-to-end smoke test</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">./scripts/smoke-test.sh http://localhost:8000</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Smoke testing http://localhost:8000
 PASS  GET /health -&gt; {"status":"ok","version":"1.0.0"}
@@ -1089,7 +1099,7 @@ All checks passed for http://localhost:8000</pre></div><p class="lede">Five chec
 </section>
 <section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Prove PostgreSQL is really storing the data">
 
-<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 39 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 55 of 93</span></div>
 <h2>Prove PostgreSQL is really storing the data</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker compose exec db psql -U taskflow -d taskflow \
   -c "SELECT id, title, done FROM tasks;"</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out"> id |      title      | done
@@ -1101,7 +1111,7 @@ curl -s http://localhost:8000/api/tasks</pre></div><div class="block"><div class
 </section>
 <section class="slide step" data-stage="stack" data-stage-label="Part 6 · Run the full stack" data-title="Optional: open Adminer, then stop the stack">
 
-<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 40 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 6 · Run the full stack</span><span class="stepno">Step 56 of 93</span></div>
 <h2>Optional: open Adminer, then stop the stack</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker compose --profile tools up -d adminer</pre></div><p class="lede">Open <code>http://localhost:8080</code>. System <code>PostgreSQL</code>, Server <code>db</code>, Username <code>taskflow</code>, Password <code>taskflow_dev_password</code>, Database <code>taskflow</code>. You should see the <code>tasks</code> table.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker compose down          # stop, keep the data
 docker compose down -v       # stop and DELETE the database</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Know which one you are typing.</strong> <code>down</code> keeps the named volume. <code>down -v</code> deletes it, which is what you want only when you are resetting the lab.</p></div>
@@ -1120,13 +1130,13 @@ docker compose down -v       # stop and DELETE the database</pre></div><div clas
 </section>
 <section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Create the GitHub repository">
 
-<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 41 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 59 of 93</span></div>
 <h2>Create the GitHub repository</h2>
 <p class="lede">In the browser: <strong>github.com/new</strong> &rarr; name <code>taskflow-devops</code> &rarr; Public or Private &rarr; <strong>do not</strong> add a README, <code>.gitignore</code> or licence &rarr; <strong>Create repository</strong>.</p><div class="table-wrap"><table><thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Repository name</td><td><code>taskflow-devops</code></td><td>Matches the folder name</td></tr><tr><td>Initialise with README</td><td><strong>No</strong></td><td>The project already has one; a second causes a merge conflict</td></tr><tr><td>Add .gitignore</td><td><strong>No</strong></td><td>The project already has one</td></tr><tr><td>Visibility</td><td>Public or Private</td><td>Private needs the token to have <code>repo</code> scope</td></tr></tbody></table></div>
 </section>
 <section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Connect and push your local repository">
 
-<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 42 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 60 of 93</span></div>
 <h2>Connect and push your local repository</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 git remote add origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
@@ -1142,7 +1152,7 @@ branch 'main' set up to track 'origin/main'.</pre></div><div class="callout warn
 </section>
 <section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Watch the pipeline run">
 
-<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 43 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 61 of 93</span></div>
 <h2>Watch the pipeline run</h2>
 <p class="lede">In the browser: your repository &rarr; <strong>Actions</strong> tab &rarr; the latest <strong>CI</strong> run.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">CI  #1  feat: initial commit
 
@@ -1152,7 +1162,7 @@ Build image and smoke test    ✓  1m 41s</pre></div><p class="lede">Open the <c
 </section>
 <section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Break the build on purpose">
 
-<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 44 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 62 of 93</span></div>
 <h2>Break the build on purpose</h2>
 <p class="lede">Open <code>app/tests/test_app.py</code> and change one assertion from <code>"version": "test"</code> to <code>"version": "BROKEN"</code>.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">git add app/tests/test_app.py
 git commit -m "test: deliberately break the health assertion"
@@ -1163,7 +1173,7 @@ To https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
 </section>
 <section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Fix it and get back to green">
 
-<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 45 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 63 of 93</span></div>
 <h2>Fix it and get back to green</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">git add app/tests/test_app.py
 git commit -m "test: restore the health assertion"
@@ -1190,7 +1200,7 @@ Build image and smoke test    ✓</pre></div>
 </section>
 <section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Scan the image with Trivy">
 
-<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 46 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 66 of 93</span></div>
 <h2>Scan the image with Trivy</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 trivy image --severity HIGH,CRITICAL --ignore-unfixed taskflow:1.0.0</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">2026-12-14T18:40:42+05:30  INFO  [vuln] Vulnerability scanning is enabled
@@ -1210,7 +1220,7 @@ Report Summary
 </section>
 <section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="No Trivy installed? Run it from a container">
 
-<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 47 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 67 of 93</span></div>
 <h2>No Trivy installed? Run it from a container</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
   -v trivy-cache:/root/.cache/trivy aquasec/trivy:latest \
@@ -1218,7 +1228,7 @@ Report Summary
 </section>
 <section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Plant a fake secret and catch it with Gitleaks">
 
-<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 48 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 68 of 93</span></div>
 <h2>Plant a fake secret and catch it with Gitleaks</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">mkdir -p /tmp/leak-demo &amp;&amp; cd /tmp/leak-demo
 cat &gt; app.env &lt;&lt;'EOF'
@@ -1245,7 +1255,7 @@ Fingerprint: app.env:generic-api-key:2
 </section>
 <section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Delete the fake key and scan the real repository">
 
-<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 49 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 69 of 93</span></div>
 <h2>Delete the fake key and scan the real repository</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd /tmp &amp;&amp; rm -rf leak-demo
 cd ~/taskflow-devops
@@ -1260,7 +1270,7 @@ gitleaks detect --source . --no-git -v</pre></div><div class="block"><div class=
 </section>
 <section class="slide step" data-stage="secure" data-stage-label="Part 8 · Scan for problems" data-title="Read the security workflow">
 
-<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 50 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 8 · Scan for problems</span><span class="stepno">Step 70 of 93</span></div>
 <h2>Read the security workflow</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cat .github/workflows/security.yml</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">name: DevSecOps
 
@@ -1289,7 +1299,7 @@ jobs:
 </section>
 <section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Start the cluster">
 
-<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 51 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 73 of 93</span></div>
 <h2>Start the cluster</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">minikube start --driver=docker --cpus=2 --memory=3500
 kubectl get nodes</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">😄  minikube v1.39.0 on Ubuntu 24.04
@@ -1304,14 +1314,14 @@ minikube   Ready    control-plane   55s   v1.37.0</pre></div><div class="callout
 </section>
 <section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Load your local image into minikube">
 
-<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 52 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 74 of 93</span></div>
 <h2>Load your local image into minikube</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">minikube image load taskflow:1.0.0
 minikube image ls | grep taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">docker.io/library/taskflow:1.0.0</pre></div><p class="lede">minikube has its own image store, separate from Docker Desktop. Loading the image here is what prevents <code>ImagePullBackOff</code> later.</p><div class="callout tip"><span class="ico">i</span><p><strong>The name must match kustomization.yaml.</strong> It rewrites the Deployment image, and its default is <code>taskflow:1.0.0</code> &mdash; the name you just loaded. If you change <code>newName</code> to your Docker Hub user, load that name instead.</p></div>
 </section>
 <section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Apply the manifests">
 
-<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 53 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 75 of 93</span></div>
 <h2>Apply the manifests</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 kubectl apply -k k8s/</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">namespace/taskflow created
@@ -1326,7 +1336,7 @@ pod/taskflow-pod created</pre></div><div class="callout warn"><span class="ico">
 </section>
 <section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Wait for the rollout and inspect the objects">
 
-<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 54 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 76 of 93</span></div>
 <h2>Wait for the rollout and inspect the objects</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">kubectl get all -n taskflow
 kubectl rollout status deployment/taskflow-web -n taskflow --timeout=180s
@@ -1346,7 +1356,7 @@ pod/taskflow-db-6b8f9c7d4-2xk9p condition met</pre></div>
 </section>
 <section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Look inside the objects">
 
-<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 55 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 77 of 93</span></div>
 <h2>Look inside the objects</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">kubectl describe deployment taskflow-web -n taskflow
 kubectl describe pod taskflow-pod -n taskflow
@@ -1354,7 +1364,7 @@ kubectl logs -n taskflow deployment/taskflow-web --tail=20</pre></div><div class
 </section>
 <section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Open TaskFlow and prove the data is in PostgreSQL">
 
-<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 56 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 78 of 93</span></div>
 <h2>Open TaskFlow and prove the data is in PostgreSQL</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">kubectl port-forward -n taskflow svc/taskflow-web 8081:80</pre></div><p class="lede">Leave this terminal running. Open <code>http://localhost:8081</code>, add a task, then use a second terminal for the database query.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">kubectl exec -n taskflow deploy/taskflow-db -- \
   psql -U taskflow -d taskflow -c "SELECT id, title FROM tasks;"</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out"> id |     title
@@ -1364,7 +1374,7 @@ kubectl logs -n taskflow deployment/taskflow-web --tail=20</pre></div><div class
 </section>
 <section class="slide step" data-stage="cluster" data-stage-label="Part 9 · Run it on Kubernetes" data-title="Prove self-healing, then clean up">
 
-<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 57 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 9 · Run it on Kubernetes</span><span class="stepno">Step 79 of 93</span></div>
 <h2>Prove self-healing, then clean up</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">kubectl delete pod -n taskflow -l app.kubernetes.io/name=taskflow-web
 kubectl get pods -n taskflow -w</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">pod "taskflow-web-7d9c5f8b6-4m2nq" deleted
@@ -1394,7 +1404,7 @@ secret "taskflow-secret" deleted
 </section>
 <section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Confirm the account and region one more time">
 
-<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 58 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 82 of 93</span></div>
 <h2>Confirm the account and region one more time</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">aws sts get-caller-identity
 aws configure get region</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">{
@@ -1406,7 +1416,7 @@ us-east-1</pre></div><div class="callout warn"><span class="ico">!</span><p><str
 </section>
 <section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Point Terraform at your image">
 
-<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 59 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 83 of 93</span></div>
 <h2>Point Terraform at your image</h2>
 <p class="lede">Open <code>terraform/terraform.tfvars</code> and change three lines. Leave <code>ami_id</code> empty: Terraform looks up the latest Ubuntu 22.04 AMI for your region automatically.</p><div class="block"><div class="block-head"><span class="tag see">terraform.tfvars</span></div><pre class="out">enable_ec2 = true
 app_image  = "YOUR_DOCKERHUB_USER/taskflow:1.0.0"   # the image you pushed earlier
@@ -1416,7 +1426,7 @@ enable_ssm = false                                   # true adds an IAM role (ne
 </section>
 <section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Plan: expect seven resources">
 
-<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 60 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 84 of 93</span></div>
 <h2>Plan: expect seven resources</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/terraform
 terraform plan</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Terraform will perform the following actions:
@@ -1433,7 +1443,7 @@ Plan: 7 to add, 0 to change, 0 to destroy.</pre></div><div class="callout warn">
 </section>
 <section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Apply and read the outputs">
 
-<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 61 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 85 of 93</span></div>
 <h2>Apply and read the outputs</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">terraform apply</pre></div><p class="lede">Type <code>yes</code>. The instance is created in about 15 seconds.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">aws_security_group.taskflow: Creation complete after 3s
 aws_s3_bucket.artifacts: Creation complete after 3s
@@ -1453,7 +1463,7 @@ ssh_command        = null</pre></div>
 </section>
 <section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="The app is not ready yet: wait for it">
 
-<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 62 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 86 of 93</span></div>
 <h2>The app is not ready yet: wait for it</h2>
 <p class="lede"><code>apply</code> returns as soon as AWS creates the instance. cloud-init still has to install Docker, pull your image and start the container. That usually takes 1&ndash;4 minutes.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
 ./scripts/wait-for-app.sh "$(cd terraform &amp;&amp; terraform output -raw app_url)" 600</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Waiting up to 600s for http://13.232.145.189/health
@@ -1463,7 +1473,7 @@ PASS: http://13.232.145.189 is live
 </section>
 <section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Open it and prove it works">
 
-<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 63 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 87 of 93</span></div>
 <h2>Open it and prove it works</h2>
 <p class="lede">Open the <code>app_url</code> in your browser. You should see the TaskFlow page, add a task, and see it in the list. Take a screenshot that shows the URL bar.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">URL=$(cd terraform &amp;&amp; terraform output -raw app_url)
 curl -s "$URL/health"
@@ -1478,7 +1488,7 @@ curl -s "$URL/api/tasks"</pre></div><div class="block"><div class="block-head"><
 </section>
 <section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Optional: look inside the instance over SSH">
 
-<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 64 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 88 of 93</span></div>
 <h2>Optional: look inside the instance over SSH</h2>
 <p class="lede">Only if you set <code>key_name</code> to a key pair you own. Create one in <strong>EC2 &rarr; Key Pairs</strong>, save the <code>.pem</code>, then <code>chmod 400</code> it.</p><div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">ssh -i ~/.ssh/taskflow-key.pem ubuntu@$(cd terraform &amp;&amp; \
   terraform output -raw instance_public_ip)
@@ -1493,7 +1503,7 @@ taskflow
 </section>
 <section class="slide step" data-stage="deploy" data-stage-label="Part 10 · Ship it to AWS" data-title="Destroy now, not later">
 
-<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 65 of 66</span></div>
+<div class="kicker"><span class="chapter">Part 10 · Ship it to AWS</span><span class="stepno">Step 89 of 93</span></div>
 <h2>Destroy now, not later</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops/terraform
 terraform destroy</pre></div><p class="lede">Type <code>yes</code>.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">aws_instance.app[0]: Destruction complete after 32s
@@ -1521,7 +1531,7 @@ No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</s
 </section>
 <section class="slide step" data-stage="finish" data-stage-label="Finish" data-title="What to hand in">
 
-<div class="kicker"><span class="chapter">Finish</span><span class="stepno">Step 66 of 66</span></div>
+<div class="kicker"><span class="chapter">Finish</span><span class="stepno">Step 92 of 93</span></div>
 <h2>What to hand in</h2>
 <div class="table-wrap"><table><thead><tr><th>Item</th><th>What it is</th><th>Where</th></tr></thead><tbody><tr><td>Build journal</td><td>Your answers, tables and one short reflection per part</td><td>PDF or Word</td></tr><tr><td>Evidence pack</td><td>Screenshots named <code>01-plan.png</code> through <code>10-deploy.png</code></td><td>Folder or PDF</td></tr><tr><td>Repository</td><td>Your GitHub URL, with the Actions tab green</td><td>Link in the journal</td></tr><tr><td>Image</td><td>Your Docker Hub URL</td><td>Link in the journal</td></tr><tr><td>Reflection</td><td>Half a page: what broke, what you fixed, what you would change</td><td>Journal</td></tr></tbody></table></div><div class="callout warn"><span class="ico">!</span><p><strong>Before you close the laptop:</strong> run <code>docker compose down -v</code>, <code>minikube stop</code>, and confirm <code>terraform destroy</code> is complete. A running instance costs marks and money.</p></div>
 </section>
@@ -1695,6 +1705,33 @@ No taskflow bucket</pre></div><div class="callout danger"><span class="ico">!</s
     for (var i = 0; i < slides.length; i++) {
       if (slides[i].getAttribute("data-stage") === p) { show(i); return; }
     }
+  });
+
+  /* ---------- tap-to-tick checklists ---------- */
+  var CHECK_KEY = "taskflow-check-v1:";
+  slides.forEach(function(s){
+    var title = s.getAttribute("data-title") || "";
+    s.querySelectorAll(".check li").forEach(function(li, i){
+      var key = CHECK_KEY + title + ":" + i;
+      li.setAttribute("role", "checkbox");
+      li.setAttribute("tabindex", "0");
+      li.setAttribute("aria-checked", "false");
+      function setTick(on){
+        li.classList.toggle("ticked", on);
+        li.setAttribute("aria-checked", on ? "true" : "false");
+        try { localStorage.setItem(key, on ? "1" : "0"); } catch(e){}
+      }
+      try { if (localStorage.getItem(key) === "1") setTick(true); } catch(e){}
+      li.addEventListener("click", function(){
+        setTick(!li.classList.contains("ticked"));
+      });
+      li.addEventListener("keydown", function(e){
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault(); e.stopPropagation();
+          setTick(!li.classList.contains("ticked"));
+        }
+      });
+    });
   });
 
   /* ---------- copy buttons ---------- */
