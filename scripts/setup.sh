@@ -194,6 +194,15 @@ fi
 
 SUDO=""
 NEED_RELOGIN=0
+# When the student starts the script with "sudo ./scripts/setup.sh" the files
+# it creates (.venv, .env) must still belong to the student, not to root.
+if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+  REAL_USER="$SUDO_USER"
+  REAL_GROUP="$(id -gn "$SUDO_USER")"
+else
+  REAL_USER="$(id -un)"
+  REAL_GROUP="$(id -gn)"
+fi
 if [ "$CHECK_ONLY" = 0 ] && [ "$IS_MAC" = 0 ]; then
   if [ "$(id -u)" -ne 0 ]; then
     if ! have sudo; then
@@ -227,6 +236,12 @@ apt_install() {
     warn "Could not install: $*"
     return 1
   }
+}
+
+fix_owner() {
+  if [ "$(id -u)" -eq 0 ] && [ "$REAL_USER" != "root" ]; then
+    chown -R "$REAL_USER:$REAL_GROUP" "$@" 2>/dev/null || true
+  fi
 }
 
 # Every download retries: lab Wi-Fi drops connections, and a half-downloaded
@@ -522,7 +537,8 @@ if [ "$SKIP_K8S" = 1 ]; then
   skip "skipped with --skip-k8s"
 else
   if have kubectl; then
-    skip "kubectl $(version_of kubectl version --client 2>/dev/null || echo installed)"
+    KUBECTL_VER="$(version_of kubectl version --client 2>/dev/null || true)"
+    skip "kubectl ${KUBECTL_VER:-installed}"
   elif [ "$CHECK_ONLY" = 1 ]; then
     bad "kubectl is not installed"
   else
@@ -641,8 +657,8 @@ elif apt_install docker.io; then
   # Ubuntu's docker.io ships without the BuildKit plugin, so "docker build"
   # falls back to the deprecated legacy builder and prints different output.
   apt_install docker-buildx || warn "docker buildx missing; docker build will use the legacy builder"
-  if [ "$(id -u)" -ne 0 ] && ! id -nG "$USER" 2>/dev/null | grep -qw docker; then
-    $SUDO usermod -aG docker "$USER" && NEED_RELOGIN=1
+  if ! id -nG "$REAL_USER" 2>/dev/null | grep -qw docker; then
+    $SUDO usermod -aG docker "$REAL_USER" && NEED_RELOGIN=1
   fi
   if start_docker_daemon; then
     ok "Docker daemon started"
@@ -676,6 +692,7 @@ else
   if [ ! -f ".env" ] && [ -f ".env.example" ]; then
     cp .env.example .env && ok "created .env from .env.example (local values only)"
   fi
+  fix_owner .venv .env
   chmod +x scripts/*.sh 2>/dev/null || true
 fi
 
