@@ -670,7 +670,7 @@ The root user can delete the whole account. Use the IAM user's access key for th
 <p><strong>Hardware:</strong> 8 GB RAM minimum (16 GB comfortable), 25 GB free disk, virtualization enabled in BIOS (Windows and Linux). Docker and minikube together need about 4 GB RAM.</p>
 <div class="callout tip">
 <span class="label">Shortcut: one script does steps 4–6</span>
-If you already have a Linux terminal, skip the long install blocks. Clone the repository (step 8), run <code>./scripts/setup.sh</code>, then come back to step 7 to configure AWS. On Ubuntu and WSL2 the script installs Docker Engine and starts it. On macOS it uses Homebrew and installs Colima when no Docker is running. Either way it also adds Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks and the Python packages, creates <code>.env</code>, and prints your public IP. It is safe to run more than once. The manual keeps the long route so you can see what was installed and repair it by hand.
+The script cannot install itself, so you still need <b>Git</b> to clone the repository. On a fresh Ubuntu or WSL2 image install it first: <code>sudo apt update &amp;&amp; sudo apt install -y git curl</code> (macOS already has Git; <code>git --version</code> confirms it). Then clone the repository (step 8), run <code>./scripts/setup.sh</code>, and come back to step 7 to configure AWS. On Ubuntu and WSL2 the script installs Docker Engine and starts it. On macOS it uses Homebrew and installs Colima when no Docker is running. Either way it also adds Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks and the Python packages, creates <code>.env</code>, and prints your public IP. It is safe to run more than once. The manual keeps the long route so you can see what was installed and repair it by hand.
 </div>
 
 <h3 id="4-install-wsl2-and-ubuntu-windows-only">4. Install WSL2 and Ubuntu (Windows only)</h3>
@@ -781,7 +781,15 @@ Use the college Linux server (ask for an account) or a lab PC. Docker needs admi
 </code></pre>
 <p>If you see <code>root</code>, stop and configure the IAM user instead.</p>
 <h3 id="8-get-the-project-and-run-the-pre-flight-check">8. Get the project and run the pre-flight check</h3>
-<p>The project is public at <a href="https://github.com/madhavkacha/taskflow-devops">https://github.com/madhavkacha/taskflow-devops</a>. Clone it:</p>
+<p>The project is public at <a href="https://github.com/madhavkacha/taskflow-devops">https://github.com/madhavkacha/taskflow-devops</a>. First check that Git is installed. A fresh Ubuntu or WSL2 image ships without it, and <code>git clone</code> then stops with <code>Command 'git' not found</code>:</p>
+<pre><code class="language-bash">git --version        # expected: git version 2.34.1 (or newer)
+</code></pre>
+<p>If that says <code>command not found</code>, install Git and curl once:</p>
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt install -y git curl
+git --version
+</code></pre>
+<p>On macOS Git is already present; if it is not, <code>git --version</code> offers to install the Xcode Command Line Tools (or run <code>brew install git</code>).</p>
+<p>Now clone the repository and run the pre-flight check:</p>
 <pre><code class="language-bash">cd ~
 git clone https://github.com/madhavkacha/taskflow-devops.git
 cd taskflow-devops

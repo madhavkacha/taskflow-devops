@@ -59,6 +59,81 @@ done
 FAILED=0
 STARTED_AT=$(date +%s)
 
+# ---------- progress -------------------------------------------------------
+# Long apt and curl runs used to print nothing for minutes, which looks like a
+# hang. Every slow command now runs under a spinner that names the step, shows
+# how much of the eight sections is done and how many seconds have elapsed.
+TOTAL_SECTIONS=8
+SECTION_N=0
+SECTION_PCT=0
+SPINNER=0
+if [ -t 1 ] && [ "${TERM:-dumb}" != "dumb" ] && [ -z "${NO_SPINNER:-}" ]; then
+  SPINNER=1
+fi
+STEP_LOG=""
+SPIN_PID=""
+
+elapsed_human() {
+  local s=$(( $(date +%s) - STARTED_AT ))
+  printf '%dm %02ds' $((s / 60)) $((s % 60))
+}
+
+cleanup_progress() {
+  if [ -n "$SPIN_PID" ]; then
+    kill "$SPIN_PID" 2>/dev/null
+    SPIN_PID=""
+  fi
+  [ -n "$STEP_LOG" ] && rm -f "$STEP_LOG"
+  [ "$SPINNER" = 1 ] && printf '\r\033[K'
+}
+trap cleanup_progress EXIT
+trap 'exit 130' INT TERM
+
+# section "Base packages"  ->  [1/8] Base packages  (0% done, 0m 00s elapsed)
+# and closes the previous section with its share of the work finished.
+section() {
+  if [ "$SECTION_N" -gt 0 ]; then
+    say "  ${GREEN}${BOLD}${SECTION_N}/${TOTAL_SECTIONS} done${NC}  ($(( SECTION_N * 100 / TOTAL_SECTIONS ))% complete, $(elapsed_human) elapsed)"
+  fi
+  SECTION_N=$((SECTION_N + 1))
+  SECTION_PCT=$(( (SECTION_N - 1) * 100 / TOTAL_SECTIONS ))
+  say ""
+  say "${BOLD}[${SECTION_N}/${TOTAL_SECTIONS}] ${1}${NC}  (${SECTION_PCT}% done, $(elapsed_human) elapsed)"
+}
+
+# Run one slow command with a live status line:
+#   run_step "what it is doing" command [args...]
+# Output is captured to a log and only shown when the command fails.
+run_step() {
+  local label="$1"; shift
+  local started=$SECONDS rc=0 i=0 pid
+  local frames=('|' '/' '-' '\')
+  STEP_LOG="$(mktemp)"
+  if [ "$SPINNER" = 1 ]; then
+    "$@" >"$STEP_LOG" 2>&1 </dev/null &
+    pid=$!
+    SPIN_PID=$pid
+    while kill -0 "$pid" 2>/dev/null; do
+      printf '\r\033[K  %s  [%d%%] %s (%ds)' "${frames[$((i % 4))]}" "$SECTION_PCT" "$label" $((SECONDS - started))
+      i=$((i + 1))
+      sleep 0.25
+    done
+    wait "$pid"; rc=$?
+    SPIN_PID=""
+    printf '\r\033[K'
+  else
+    say "  ...   [${SECTION_PCT}%] $label"
+    "$@" >"$STEP_LOG" 2>&1 </dev/null
+    rc=$?
+  fi
+  if [ "$rc" -ne 0 ]; then
+    say "  ${RED}miss${NC}  $label failed after $((SECONDS - started))s. Last lines:"
+    tail -n 12 "$STEP_LOG" 2>/dev/null | sed 's/^/          /'
+  fi
+  rm -f "$STEP_LOG"; STEP_LOG=""
+  return "$rc"
+}
+
 # ---------- environment ---------------------------------------------------
 if [ ! -f "compose.yaml" ] || [ ! -d "app" ]; then
   say "${RED}Run this from the project root:${NC} cd ~/taskflow-devops && ./scripts/setup.sh"
@@ -104,6 +179,7 @@ say "=============="
 say "System : $DISTRO ($ARCH_RAW)$( [ "$IS_WSL" = 1 ] && echo ' - WSL2')"
 say "Folder : $(pwd)"
 [ "$CHECK_ONLY" = 1 ] && say "Mode   : check only - nothing will be installed"
+[ "$CHECK_ONLY" = 0 ] && say "Plan   : 8 steps, about 10 minutes on a fresh machine. Ctrl-C is safe; run it again to resume."
 
 # Ansible refuses to run without a UTF-8 locale. A bare SSH session, and a
 # plain LANG=en_IN desktop, both count as ISO-8859-1 even though the charset
@@ -140,14 +216,15 @@ export DEBIAN_FRONTEND
 # ---------- helpers -------------------------------------------------------
 apt_update() {
   [ "$APT_UPDATED" = 1 ] && return 0
-  $SUDO apt-get update -qq || warn "apt-get update had errors; carrying on"
+  run_step "apt-get update: refreshing the package lists" $SUDO apt-get update -qq \
+    || warn "apt-get update had errors; carrying on"
   APT_UPDATED=1
 }
 APT_UPDATED=0
 
 apt_install() {
   apt_update
-  $SUDO apt-get install -y -qq "$@" >/dev/null || {
+  run_step "installing with apt: $*" $SUDO apt-get install -y -qq "$@" || {
     warn "Could not install: $*"
     return 1
   }
@@ -157,37 +234,38 @@ apt_install() {
 # kubectl is worse than a slow one. --speed-limit aborts a stalled transfer.
 CURL="curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 20 --speed-limit 1024 --speed-time 90"
 
-# Download a binary (or an archive) into /usr/local/bin.
+# Download a binary into /usr/local/bin. The third argument is the label shown
+# on the progress line while the download runs.
 install_from_url() {
-  local url="$1" dest="$2" tmp
+  local url="$1" dest="$2" label="${3:-downloading $(basename "$dest")}" tmp
   tmp="$(mktemp)"
-  if ! $CURL "$url" -o "$tmp"; then
-    rm -f "$tmp"
-    return 1
-  fi
-  chmod +x "$tmp"
-  $SUDO install -m 0755 "$tmp" "$dest" || { rm -f "$tmp"; return 1; }
+  run_step "$label" _install_from_url "$url" "$dest" "$tmp" && return 0
   rm -f "$tmp"
+  return 1
+}
+_install_from_url() {
+  local url="$1" dest="$2" tmp="$3"
+  $CURL "$url" -o "$tmp" || return 1
+  chmod +x "$tmp"
+  $SUDO install -m 0755 "$tmp" "$dest" || return 1
+  rm -f "$tmp"
+  return 0
 }
 
 install_from_tar() {
-  local url="$1" member="$2" tmpdir archive
+  local url="$1" member="$2" label="${3:-downloading $2}" tmpdir archive
   tmpdir="$(mktemp -d)"
   archive="$(mktemp)"
-  if ! $CURL "$url" -o "$archive"; then
-    rm -rf "$tmpdir" "$archive"
-    return 1
-  fi
-  if ! tar -xzf "$archive" -C "$tmpdir" "$member"; then
-    rm -rf "$tmpdir" "$archive"
-    return 1
-  fi
-  rm -f "$archive"
-  $SUDO install -m 0755 "$tmpdir/$member" "/usr/local/bin/$member" || {
-    rm -rf "$tmpdir"
-    return 1
-  }
-  rm -rf "$tmpdir"
+  run_step "$label" _install_from_tar "$url" "$member" "$tmpdir" "$archive" && { rm -rf "$tmpdir" "$archive"; return 0; }
+  rm -rf "$tmpdir" "$archive"
+  return 1
+}
+_install_from_tar() {
+  local url="$1" member="$2" tmpdir="$3" archive="$4"
+  $CURL "$url" -o "$archive" || return 1
+  tar -xzf "$archive" -C "$tmpdir" "$member" || return 1
+  $SUDO install -m 0755 "$tmpdir/$member" "/usr/local/bin/$member" || return 1
+  return 0
 }
 
 # Start Docker Engine on Linux and WSL2. Works with systemd, with the init
@@ -218,7 +296,7 @@ brew_ensure() {
     bad "$label is not installed"
     return 1
   fi
-  if brew install "$pkg" >/dev/null 2>&1; then
+  if run_step "brew install $pkg ($label)" brew install "$pkg"; then
     ok "$label installed with Homebrew"
   else
     bad "$label could not be installed with Homebrew"
@@ -237,22 +315,22 @@ macos_setup() {
     return 1
   fi
 
-  section "[1/8] Base packages"
+  section "Base packages"
   brew_ensure git git "git"
   brew_ensure curl curl "curl"
   brew_ensure jq jq "jq"
   brew_ensure python3 python "python3"
 
-  section "[2/8] Ansible"
+  section "Ansible"
   brew_ensure ansible-playbook ansible "ansible"
 
-  section "[3/8] Terraform"
+  section "Terraform"
   brew_ensure terraform terraform "terraform"
 
-  section "[4/8] AWS CLI v2"
+  section "AWS CLI v2"
   brew_ensure aws awscli "AWS CLI v2"
 
-  section "[5/8] kubectl and minikube"
+  section "kubectl and minikube"
   if [ "$SKIP_K8S" = 1 ]; then
     skip "skipped with --skip-k8s"
   else
@@ -260,11 +338,11 @@ macos_setup() {
     brew_ensure minikube minikube "minikube"
   fi
 
-  section "[6/8] Trivy and Gitleaks"
+  section "Trivy and Gitleaks"
   brew_ensure trivy trivy "trivy"
   brew_ensure gitleaks gitleaks "gitleaks"
 
-  section "[7/8] Docker"
+  section "Docker"
   if [ "$SKIP_DOCKER" = 1 ]; then
     skip "skipped with --skip-docker"
   elif have docker && docker info >/dev/null 2>&1; then
@@ -286,7 +364,7 @@ macos_setup() {
   elif [ -d "/Applications/Docker.app" ]; then
     warn "Docker Desktop is installed but not on PATH yet. Open it once, then run this script again."
   else
-    if brew install colima docker docker-compose docker-buildx >/dev/null 2>&1; then
+    if run_step "brew install colima, docker and plugins (large)" brew install colima docker docker-compose docker-buildx; then
       ok "colima, docker, docker-compose and docker-buildx installed"
       mkdir -p "$HOME/.docker/cli-plugins"
       ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" \
@@ -296,8 +374,7 @@ macos_setup() {
       if colima status >/dev/null 2>&1; then
         skip "colima is already running"
       else
-        warn "Starting colima (the first run downloads a small VM, give it a minute)"
-        if colima start --cpu 2 --memory 4 >/dev/null 2>&1; then
+        if run_step "starting colima (the first run downloads a small VM)" colima start --cpu 2 --memory 4; then
           ok "colima started"
         else
           bad "colima could not start; run 'colima start' by hand and try again"
@@ -317,6 +394,7 @@ finish() {
   elapsed=$(( $(date +%s) - STARTED_AT ))
   say ""
   say "------------------------------------------------------------------"
+  say "Progress: ${SECTION_N}/${TOTAL_SECTIONS} steps  ·  $(( SECTION_N * 100 / TOTAL_SECTIONS ))%  ·  $(elapsed_human) elapsed"
   if [ "$FAILED" -eq 0 ]; then
     say "${GREEN}${BOLD}Setup finished.${NC} Everything needed is in place. ($(printf '%02d:%02d' $((elapsed / 60)) $((elapsed % 60))))"
   else
@@ -341,7 +419,8 @@ finish() {
 
   if [ "$RUN_PREFLIGHT" = 1 ] && [ "$CHECK_ONLY" = 0 ] && [ "$NEED_RELOGIN" = 0 ]; then
     if [ -x "scripts/preflight.sh" ]; then
-      section "Pre-flight check"
+      say ""
+      say "${BOLD}Pre-flight check${NC}"
       ./scripts/preflight.sh || true
     fi
   elif [ "$RUN_PREFLIGHT" = 1 ] && [ "$NEED_RELOGIN" = 1 ]; then
@@ -350,12 +429,42 @@ finish() {
   fi
 }
 
+# ---------- long steps run under run_step --------------------------------
+_add_hashicorp_repo() {
+  $CURL https://apt.releases.hashicorp.com/gpg \
+    | $SUDO gpg --dearmor --yes -o /usr/share/keyrings/hashicorp-archive-keyring.gpg 2>/dev/null || return 1
+  echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" \
+    | $SUDO tee /etc/apt/sources.list.d/hashicorp.list >/dev/null || return 1
+  return 0
+}
+
+_add_trivy_repo() {
+  $CURL https://aquasecurity.github.io/trivy-repo/deb/public.key \
+    | $SUDO gpg --dearmor --yes -o /usr/share/keyrings/trivy.gpg 2>/dev/null || return 1
+  echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" \
+    | $SUDO tee /etc/apt/sources.list.d/trivy.list >/dev/null || return 1
+  return 0
+}
+
+_install_aws_cli() {
+  local tmpdir="$1"
+  $CURL "https://awscli.amazonaws.com/awscli-exe-linux-${ARCH_RAW}.zip" -o "$tmpdir/awscliv2.zip" || return 1
+  unzip -q -o "$tmpdir/awscliv2.zip" -d "$tmpdir" || return 1
+  $SUDO "$tmpdir/aws/install" --update >/dev/null || return 1
+  return 0
+}
+
+_install_python_packages() {
+  .venv/bin/pip install --quiet --upgrade pip >/dev/null 2>&1 || true
+  .venv/bin/pip install --quiet -r app/requirements.txt -r app/requirements-dev.txt markdown >/dev/null 2>&1
+}
+
 # ---------- start ---------------------------------------------------------
 if [ "$IS_MAC" = 1 ]; then
   macos_setup
 else
 
-section "[1/8] Base packages"
+section "Base packages"
 BASE=(git curl wget unzip jq ca-certificates gnupg lsb-release apt-transport-https python3 python3-pip python3-venv)
 if [ "$CHECK_ONLY" = 1 ]; then
   for tool in git curl unzip jq python3 pip3; do
@@ -365,7 +474,7 @@ else
   apt_install "${BASE[@]}" && ok "git, curl, unzip, jq, python3 and friends"
 fi
 
-section "[2/8] Ansible"
+section "Ansible"
 if have ansible-playbook; then
   skip "ansible-playbook $(version_of ansible-playbook --version)"
 elif [ "$CHECK_ONLY" = 1 ]; then
@@ -374,7 +483,7 @@ else
   apt_install ansible && ok "$(version_of ansible-playbook --version)"
 fi
 
-section "[3/8] Terraform"
+section "Terraform"
 if have terraform; then
   skip "terraform $(version_of terraform version)"
 elif [ "$CHECK_ONLY" = 1 ]; then
@@ -383,10 +492,8 @@ else
   if ! apt_install gnupg software-properties-common; then
     bad "could not install the Terraform prerequisites"
   else
-    $CURL https://apt.releases.hashicorp.com/gpg \
-      | $SUDO gpg --dearmor --yes -o /usr/share/keyrings/hashicorp-archive-keyring.gpg 2>/dev/null
-    echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" \
-      | $SUDO tee /etc/apt/sources.list.d/hashicorp.list >/dev/null
+    run_step "adding the HashiCorp apt repository" _add_hashicorp_repo \
+      || bad "could not add the HashiCorp apt repository"
     APT_UPDATED=0
     if apt_install terraform; then
       ok "terraform $(version_of terraform version)"
@@ -396,16 +503,14 @@ else
   fi
 fi
 
-section "[4/8] AWS CLI v2"
+section "AWS CLI v2"
 if have aws; then
   skip "$(version_of aws --version)"
 elif [ "$CHECK_ONLY" = 1 ]; then
   bad "aws is not installed"
 else
   tmpdir="$(mktemp -d)"
-  if $CURL "https://awscli.amazonaws.com/awscli-exe-linux-${ARCH_RAW}.zip" -o "$tmpdir/awscliv2.zip" \
-     && unzip -q -o "$tmpdir/awscliv2.zip" -d "$tmpdir" \
-     && $SUDO "$tmpdir/aws/install" --update >/dev/null; then
+  if run_step "downloading and installing AWS CLI v2 (~70 MB)" _install_aws_cli "$tmpdir"; then
     ok "$(version_of aws --version)"
   else
     bad "AWS CLI v2 could not be installed"
@@ -413,7 +518,7 @@ else
   rm -rf "$tmpdir"
 fi
 
-section "[5/8] kubectl and minikube"
+section "kubectl and minikube"
 if [ "$SKIP_K8S" = 1 ]; then
   skip "skipped with --skip-k8s"
 else
@@ -424,7 +529,8 @@ else
   else
     K8S_VERSION="$(curl -fsSL https://dl.k8s.io/release/stable.txt || true)"
     if [ -n "$K8S_VERSION" ] && install_from_url \
-        "https://dl.k8s.io/release/${K8S_VERSION}/bin/linux/${ARCH_GO}/kubectl" /usr/local/bin/kubectl; then
+        "https://dl.k8s.io/release/${K8S_VERSION}/bin/linux/${ARCH_GO}/kubectl" /usr/local/bin/kubectl \
+        "downloading kubectl ${K8S_VERSION} (~50 MB)"; then
       ok "kubectl $K8S_VERSION"
     else
       bad "kubectl could not be installed"
@@ -438,7 +544,7 @@ else
   else
     if install_from_url \
         "https://storage.googleapis.com/minikube/releases/latest/minikube-linux-${ARCH_AMD64}" \
-        /usr/local/bin/minikube; then
+        /usr/local/bin/minikube "downloading minikube (~130 MB)"; then
       ok "minikube $(version_of minikube version | sed 's/^minikube version: //')"
     else
       bad "minikube could not be installed"
@@ -446,17 +552,15 @@ else
   fi
 fi
 
-section "[6/8] Trivy and Gitleaks"
+section "Trivy and Gitleaks"
 if have trivy; then
   skip "trivy $(version_of trivy --version)"
 elif [ "$CHECK_ONLY" = 1 ]; then
   bad "trivy is not installed"
 else
   if apt_install wget apt-transport-https gnupg lsb-release; then
-    $CURL https://aquasecurity.github.io/trivy-repo/deb/public.key \
-      | $SUDO gpg --dearmor --yes -o /usr/share/keyrings/trivy.gpg 2>/dev/null
-    echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" \
-      | $SUDO tee /etc/apt/sources.list.d/trivy.list >/dev/null
+    run_step "adding the Trivy apt repository" _add_trivy_repo \
+      || warn "could not add the Trivy repository; using the release binary"
     APT_UPDATED=0
     if apt_install trivy; then
       ok "trivy $(version_of trivy --version)"
@@ -470,7 +574,7 @@ else
       esac
       if install_from_tar \
           "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-${TRIVY_ARCH}.tar.gz" \
-          trivy; then
+          trivy "downloading Trivy ${TRIVY_VERSION} (~75 MB)"; then
         ok "trivy $(version_of trivy --version)"
       else
         bad "trivy could not be installed (the Docker fallback still works)"
@@ -487,14 +591,14 @@ elif [ "$CHECK_ONLY" = 1 ]; then
 else
   if install_from_tar \
       "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${ARCH_X64}.tar.gz" \
-      gitleaks; then
+      gitleaks "downloading Gitleaks ${GITLEAKS_VERSION} (~15 MB)"; then
     ok "gitleaks $(version_of gitleaks version)"
   else
     bad "gitleaks ${GITLEAKS_VERSION} could not be downloaded (change GITLEAKS_VERSION?)"
   fi
 fi
 
-section "[7/8] Docker"
+section "Docker"
 if [ "$SKIP_DOCKER" = 1 ]; then
   skip "skipped with --skip-docker"
 elif have docker && docker info >/dev/null 2>&1; then
@@ -552,20 +656,19 @@ fi
 
 fi
 
-section "[8/8] Project environment"
+section "Project environment"
 if [ "$CHECK_ONLY" = 1 ]; then
   [ -x ".venv/bin/python" ] && ok "Python virtual environment (.venv)" \
     || bad "Python virtual environment (.venv) is missing"
 else
   if [ ! -x ".venv/bin/python" ]; then
-    python3 -m venv .venv && ok "created .venv" || bad "could not create .venv"
+    run_step "creating the Python virtual environment (.venv)" python3 -m venv .venv \
+      && ok "created .venv" || bad "could not create .venv"
   else
     skip ".venv already exists"
   fi
   if [ -x ".venv/bin/pip" ]; then
-    .venv/bin/pip install --quiet --upgrade pip >/dev/null 2>&1 || true
-    if .venv/bin/pip install --quiet \
-        -r app/requirements.txt -r app/requirements-dev.txt markdown >/dev/null 2>&1; then
+    if run_step "installing Python packages for the app, tests and docs (~40 MB)" _install_python_packages; then
       ok "Python packages for the app, tests and documentation"
     else
       warn "Some Python packages could not be installed (offline?). The lab can still run."

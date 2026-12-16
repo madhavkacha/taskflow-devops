@@ -39,6 +39,14 @@ taskflow-devops/
 
 ## Quick start (Ubuntu, WSL2 or macOS)
 
+On a **fresh Ubuntu or WSL2 image Git is not installed yet** — `git clone` stops with `Command 'git' not found`. Install Git and curl once before cloning:
+
+```bash
+sudo apt update && sudo apt install -y git curl
+```
+
+On macOS Git comes with the Xcode Command Line Tools (`git --version` offers to install them if missing). Then:
+
 ```bash
 git clone https://github.com/madhavkacha/taskflow-devops.git taskflow-devops
 cd taskflow-devops

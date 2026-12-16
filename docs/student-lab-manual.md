@@ -133,7 +133,7 @@ The root user can delete the whole account. Use the IAM user's access key for th
 
 <div class="callout tip">
 <span class="label">Shortcut: one script does steps 4–6</span>
-If you already have a Linux terminal, skip the long install blocks. Clone the repository (step 8), run <code>./scripts/setup.sh</code>, then come back to step 7 to configure AWS. On Ubuntu and WSL2 the script installs Docker Engine and starts it. On macOS it uses Homebrew and installs Colima when no Docker is running. Either way it also adds Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks and the Python packages, creates <code>.env</code>, and prints your public IP. It is safe to run more than once. The manual keeps the long route so you can see what was installed and repair it by hand.
+The script cannot install itself, so you still need <b>Git</b> to clone the repository. On a fresh Ubuntu or WSL2 image install it first: <code>sudo apt update &amp;&amp; sudo apt install -y git curl</code> (macOS already has Git; <code>git --version</code> confirms it). Then clone the repository (step 8), run <code>./scripts/setup.sh</code>, and come back to step 7 to configure AWS. On Ubuntu and WSL2 the script installs Docker Engine and starts it. On macOS it uses Homebrew and installs Colima when no Docker is running. Either way it also adds Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks and the Python packages, creates <code>.env</code>, and prints your public IP. It is safe to run more than once. The manual keeps the long route so you can see what was installed and repair it by hand.
 </div>
 
 ### 4. Install WSL2 and Ubuntu (Windows only)
@@ -288,7 +288,22 @@ If you see `root`, stop and configure the IAM user instead.
 
 ### 8. Get the project and run the pre-flight check
 
-The project is public at <https://github.com/madhavkacha/taskflow-devops>. Clone it:
+The project is public at <https://github.com/madhavkacha/taskflow-devops>. First check that Git is installed. A fresh Ubuntu or WSL2 image ships without it, and `git clone` then stops with `Command 'git' not found`:
+
+```bash
+git --version        # expected: git version 2.34.1 (or newer)
+```
+
+If that says `command not found`, install Git and curl once:
+
+```bash
+sudo apt update && sudo apt install -y git curl
+git --version
+```
+
+On macOS Git is already present; if it is not, `git --version` offers to install the Xcode Command Line Tools (or run `brew install git`).
+
+Now clone the repository and run the pre-flight check:
 
 ```bash
 cd ~

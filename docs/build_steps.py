@@ -263,6 +263,35 @@ slide(
 slide(
     "step",
     "setup",
+    "Install Git first",
+    note(
+        "A fresh Ubuntu or WSL image has no Git, so <code>git clone</code> stops with "
+        "<code>Command 'git' not found</code>. <code>setup.sh</code> cannot help yet: it lives "
+        "inside the repository you are trying to download. This is the one install you do by hand."
+    )
+    + cmd(
+        "sudo apt update\n"
+        "sudo apt install -y git curl\n"
+        "git --version"
+    )
+    + out("git version 2.34.1")
+    + callout(
+        "tip",
+        "On macOS?",
+        "Git is already there. Run <code>git --version</code>; if the Xcode Command Line Tools are "
+        "missing, macOS offers to install them. With Homebrew: <code>brew install git</code>.",
+    )
+    + callout(
+        "warn",
+        "Why is curl in that list too?",
+        "A minimal Ubuntu image often ships without <code>curl</code>, and every download in "
+        "<code>setup.sh</code> uses it. Installing it now costs one word and avoids a surprise later.",
+    ),
+)
+
+slide(
+    "step",
+    "setup",
     "Get the project onto your machine",
     note(
         "The project is public at <code>github.com/madhavkacha/taskflow-devops</code>. Clone it once, then work inside that folder "
@@ -296,7 +325,8 @@ slide(
     note(
         "This is the step that saves the hour. The script checks what is already there and installs "
         "only what is missing: Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks, "
-        "Docker on Linux, and the Python packages. It also creates <code>.env</code> from the example."
+        "Docker on Linux, and the Python packages. It also creates <code>.env</code> from the example. "
+        "It prints a running status line, so you can always see what it is doing and how far along it is."
     )
     + cmd("./scripts/setup.sh")
     + out(
@@ -304,16 +334,25 @@ slide(
         "==============\n"
         "System : Ubuntu 24.04.1 LTS (x86_64)\n"
         "Folder : /home/you/taskflow-devops\n"
+        "Plan   : 8 steps, about 10 minutes on a fresh machine. Ctrl-C is safe; run it again to resume.\n"
         "\n"
-        "[1/8] Base packages\n"
+        "The script needs sudo for the package installs. You will be asked once.\n"
+        "[sudo] password for you:\n"
+        "\n"
+        "[1/8] Base packages  (0% done, 0m 00s elapsed)\n"
         "  ok    git, curl, unzip, jq, python3 and friends\n"
+        "  1/8 done  (12% complete, 0m 11s elapsed)\n"
         "\n"
-        "[2/8] Ansible\n"
-        "  ok    ansible-playbook [core 2.17.14]\n"
+        "[2/8] Ansible  (12% done, 0m 11s elapsed)\n"
+        "  ok    ansible-playbook [core 2.10.8]\n"
+        "  2/8 done  (25% complete, 1m 02s elapsed)\n"
         "\n"
+        "[3/8] Terraform  (25% done, 1m 02s elapsed)\n"
         "...\n"
         "\n"
-        "Setup finished. Everything needed is in place. (06:42)\n"
+        "Progress: 8/8 steps  ·  100%  ·  9m 41s elapsed\n"
+        "------------------------------------------------------------------\n"
+        "Setup finished. Everything needed is in place. (09:41)\n"
         "\n"
         "Your public IP (needed for terraform.tfvars):\n"
         "  49.36.10.20\n"
@@ -322,6 +361,14 @@ slide(
         "  1. ./scripts/preflight.sh        check everything in ten seconds\n"
         "  2. aws configure                 paste your IAM user's access key\n"
         "  3. aws sts get-caller-identity   make sure it is not root"
+    )
+    + callout(
+        "tip",
+        "What the spinner is telling you",
+        "While apt or a download runs, one line updates in place: "
+        "<code>| [25%] installing with apt: ansible (42s)</code>. The percentage is how many of "
+        "the eight steps are finished; the seconds are time spent on the current command. A fresh "
+        "Ubuntu 22.04 machine takes about 10 minutes. Ctrl-C is safe: run it again and it resumes.",
     )
     + callout(
         "tip",
