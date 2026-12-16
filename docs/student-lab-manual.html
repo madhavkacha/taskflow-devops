@@ -1248,11 +1248,28 @@ If you are preparing before the workshop, stop here. Practical 16 and everything
 <div class="meta"><span>25 minutes</span><span>CO5</span><span>Docker Hub account required</span></div>
 
 <p><strong>Goal:</strong> publish the image so EC2, Kubernetes or a teammate can pull it without your laptop.</p>
-<h3 id="1-create-the-repository">1. Create the repository</h3>
-<p>In <a href="https://hub.docker.com">https://hub.docker.com</a>, click <strong>Create repository</strong>. Name it <code>taskflow</code>, visibility <strong>Public</strong>. Remember your username.</p>
+<h3 id="1-sign-in-and-create-the-repository">1. Sign in and create the repository</h3>
+<ol>
+<li>Open <a href="https://hub.docker.com">https://hub.docker.com</a> and click <strong>Sign in</strong> (or <strong>Sign up</strong> if you have not created the free account yet). On a shared lab computer, sign out when you finish.</li>
+<li>Click <strong>Create repository</strong>, name it <code>taskflow</code>, visibility <strong>Public</strong>. Remember your username exactly.</li>
+</ol>
 <h3 id="2-log-in-and-tag">2. Log in and tag</h3>
 <pre><code class="language-bash">docker login
-docker tag taskflow:1.0.0 YOUR_DOCKERHUB_USER/taskflow:1.0.0
+# Username: YOUR_DOCKERHUB_USER
+# Password: &lt;paste your Personal Access Token; input is hidden&gt;
+</code></pre>
+<p>Expected:</p>
+<pre><code class="language-text">Login Succeeded
+</code></pre>
+<p>Use a <strong>Personal Access Token</strong> as the password, not your Docker Hub account password (Docker Hub rejects the account password when two-factor authentication is on). To create one while signed in at hub.docker.com:</p>
+<ol>
+<li>Click your avatar → <strong>Account settings</strong> → <strong>Personal access tokens</strong> → <strong>Generate new token</strong>.</li>
+<li>Description: <code>taskflow-lab</code>; access permissions: <strong>Read &amp; Write</strong>; expiry: 7 or 30 days.</li>
+<li>Click <strong>Generate</strong>, copy the token, and paste it at the <code>Password:</code> prompt. The input is hidden. A token is a secret: never put it in a file, <code>.env</code>, <code>terraform.tfvars</code>, or the repository.</li>
+</ol>
+<p>Docker stores the login in <code>~/.docker/config.json</code> on your machine. On a shared computer, run <code>docker logout</code> when you finish the lab.</p>
+<p>Then tag the image and check:</p>
+<pre><code class="language-bash">docker tag taskflow:1.0.0 YOUR_DOCKERHUB_USER/taskflow:1.0.0
 docker image ls | grep taskflow
 </code></pre>
 <p>Expected: two tags pointing at the same image ID.</p>
@@ -1394,31 +1411,37 @@ Take a screenshot of the TaskFlow page with at least one task, plus `docker comp
 
 <p><strong>Goal:</strong> push the project to GitHub, watch CI run lint + tests + Docker build, break a test on purpose, see the red X, then fix it and get green.</p>
 <p><strong>New idea — CI:</strong> every push triggers a fresh machine that installs dependencies, runs tests and builds the image. If it passes there, you have evidence the code works outside your laptop.</p>
-<h3 id="1-create-the-github-repository">1. Create the GitHub repository</h3>
+<h3 id="1-sign-in-and-create-the-github-repository">1. Sign in and create the GitHub repository</h3>
 <ol>
+<li>Open <a href="https://github.com/login">https://github.com/login</a> and sign in with your own GitHub account (or create a free account first). On a shared lab computer, sign out when you finish.</li>
 <li>Open <a href="https://github.com/new">https://github.com/new</a>.</li>
 <li>Name: <code>taskflow-devops</code>. Visibility: Public or Private.</li>
 <li>Do <strong>not</strong> initialise with a README, <code>.gitignore</code> or licence (the project already has them).</li>
 <li>Click <strong>Create repository</strong>.</li>
 </ol>
-<h3 id="2-push-your-local-repo">2. Push your local repo</h3>
-<p>The project is already a Git repository with one commit. Connect it to GitHub:</p>
+<h3 id="2-log-in-with-git-and-push-your-local-repo">2. Log in with Git and push your local repo</h3>
+<p>The project is already a Git repository with one commit. You cloned it, so <code>origin</code> already points at the lecturer's public repository. Point <code>origin</code> at <strong>your</strong> new repository with <code>set-url</code> (not <code>add</code>), and set your Git identity once on this machine so <code>git commit</code> knows who you are:</p>
 <pre><code class="language-bash">cd ~/taskflow-devops
-git remote add origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
+git config --global user.name &quot;Your Name&quot;
+git config --global user.email &quot;you@example.com&quot;
+git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
+git remote -v
 git branch -M main
 git push -u origin main
 </code></pre>
-<p>When Git asks for a password, GitHub no longer accepts your account password. Create a <strong>Personal Access Token</strong>:</p>
-<ol>
-<li>GitHub → <strong>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</strong>.</li>
-<li>Note: <code>taskflow-lab</code>, expiry 7 days, scope: <strong>repo</strong>.</li>
-<li>Copy the token and paste it as the password. <strong>Never put the token in a file or in the repo.</strong></li>
-</ol>
-<div class="callout note">
-<span class="label">If a GitHub window asks you to select an account</span>
-On Windows and macOS, Git ships with <strong>Git Credential Manager</strong>, so the first push can open a small browser window titled <em>Select an account</em> instead of asking for a password in the terminal. Pick <strong>your own</strong> account and click Continue - no token needed on that path. If your username is not listed, choose <strong>Add a new account</strong>.
-<br><br>
-Never choose an entry called <code>x-access-token</code>. That is a Personal Access Token someone stored on the machine, not an account. On a shared computer, pick your own account and tell your lecturer so the stored token can be removed.
+<p>Replace <code>Your Name</code> and <code>you@example.com</code> with your GitHub name and the email on your GitHub account, and <code>YOUR_GITHUB_USER</code> with your GitHub username. <code>git remote -v</code> must show your repository for both <code>fetch</code> and <code>push</code>. Without the two <code>git config</code> lines, the <code>git commit</code> commands in steps 4 and 5 stop with <code>Author identity unknown</code>.</p>
+<p><strong>GitHub login during <code>git push</code>:</strong> GitHub no longer accepts your account password. One of these two login paths appears:</p>
+<ul>
+<li><strong>Browser window (Git Credential Manager, usual on Windows and macOS):</strong> the first push opens a window titled <em>Select an account</em> or a browser sign-in page. Pick <strong>your own</strong> account and click Continue. If your username is not listed, choose <strong>Add a new account</strong>. No token is needed on this path.</li>
+<li><strong>Terminal prompts <code>Username for 'https://github.com':</code> and <code>Password for 'https://YOUR_GITHUB_USER@github.com':</code></strong> (common on minimal Ubuntu): type your GitHub username, then paste a <strong>Personal Access Token</strong> as the password:
+  1. GitHub → avatar → <strong>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</strong>.
+  2. Note: <code>taskflow-lab</code>, expiry 7 days, scope: <strong>repo</strong>.
+  3. Click <strong>Generate new token</strong>, copy it, and paste it at the <code>Password:</code> prompt (input is hidden). The push then runs.
+  4. <strong>Never put the token in a file or in the repo.</strong> Git Credential Manager stores it in your OS keychain or Windows Credential Manager; on a shared computer, remove it afterwards.</li>
+</ul>
+<div class="callout warn">
+<span class="label">Never choose x-access-token</span>
+If a GitHub window titled <em>Select an account</em> opens, pick <strong>your own</strong> account or <strong>Add a new account</strong>. Never choose an entry called `x-access-token`: that is a Personal Access Token someone stored on the machine, not an account. On a shared computer, tell your lecturer so the stored token can be removed.
 </div>
 
 <h3 id="3-watch-the-pipeline">3. Watch the pipeline</h3>
@@ -2086,9 +2109,29 @@ Work through these in order:
 <td>Use <code>kubectl apply -k k8s/</code></td>
 </tr>
 <tr>
+<td><code>docker login</code> fails with <code>unauthorized: incorrect username or password</code></td>
+<td>Typed your email or Docker Hub account password instead of username + token</td>
+<td>Use your Docker Hub <strong>username</strong> and a <strong>Personal Access Token</strong> with <strong>Read &amp; Write</strong> access (Practical 16 shows how)</td>
+</tr>
+<tr>
+<td><code>docker push</code> fails with <code>denied: requested access to the resource is denied</code></td>
+<td>Image tag username/repository does not match your account, or the <code>taskflow</code> repository was not created</td>
+<td>Create the public <code>taskflow</code> repository in Docker Hub, tag <code>YOUR_DOCKERHUB_USER/taskflow:1.0.0</code>, and log in with the same username</td>
+</tr>
+<tr>
 <td><code>git push</code> asks for a password and rejects it</td>
-<td>GitHub removed password auth</td>
-<td>Create a Personal Access Token (scope <code>repo</code>) and paste it as the password</td>
+<td>GitHub removed account-password auth</td>
+<td>Enter your GitHub username, and paste a Personal Access Token (scope <code>repo</code>) as the password</td>
+</tr>
+<tr>
+<td><code>git commit</code> fails with <code>Author identity unknown</code> or <code>Please tell me who you are</code></td>
+<td>Git name/email not configured on this machine</td>
+<td><code>git config --global user.name "Your Name"</code>, <code>git config --global user.email "you@example.com"</code>, then commit again</td>
+</tr>
+<tr>
+<td><code>git remote add origin</code> fails with <code>remote origin already exists</code></td>
+<td>The clone already has <code>origin</code> pointing at the lecturer's repo</td>
+<td>Use <code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code> (Practical 18)</td>
 </tr>
 <tr>
 <td>A window titled <code>Select an account</code> opens, with <code>x-access-token</code> in the list</td>

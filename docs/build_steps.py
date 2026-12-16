@@ -1341,9 +1341,10 @@ slide(
     "publish",
     "Create the repository in Docker Hub",
     note(
-        "In the browser: <strong>hub.docker.com</strong> &rarr; <strong>Create repository</strong> "
+        "First sign in at <strong>hub.docker.com</strong> with your Docker Hub account (click "
+        "<strong>Sign in</strong>, or create the free account). Then: <strong>Create repository</strong> "
         "&rarr; name <code>taskflow</code> &rarr; visibility <strong>Public</strong> &rarr; "
-        "<strong>Create</strong>."
+        "<strong>Create</strong>. On a shared computer, sign out when you finish."
     )
     + table(
         ["Field", "Value", "Why"],
@@ -1371,16 +1372,25 @@ slide(
         "docker tag taskflow:1.0.0 YOUR_DOCKERHUB_USER/taskflow:1.0.0\n"
         "docker image ls | grep taskflow"
     )
-    + note(
-        "Use a <strong>Personal Access Token</strong> as the password if Docker Hub asks, not your "
-        "account password."
-    )
     + out(
+        "Username: YOUR_DOCKERHUB_USER\n"
+        "Password:\n"
         "Login Succeeded\n"
         "\n"
         "IMAGE                           ID             DISK USAGE   CONTENT SIZE   EXTRA\n"
         "madhavkacha/taskflow:1.0.0      8178baf370ad        301MB         78.3MB\n"
         "taskflow:1.0.0                  8178baf370ad        301MB         78.3MB"
+    )
+    + callout(
+        "warn",
+        "Docker Hub login: use a Personal Access Token, not your password.",
+        "At <code>Username:</code> type your Docker Hub username. At <code>Password:</code> paste a "
+        "Personal Access Token (input is hidden): hub.docker.com &rarr; avatar &rarr; "
+        "<strong>Account settings</strong> &rarr; <strong>Personal access tokens</strong> &rarr; "
+        "<strong>Generate new token</strong> &rarr; description <code>taskflow-lab</code>, access "
+        "<strong>Read &amp; Write</strong>, expiry 7 or 30 days. Docker saves the login in "
+        "<code>~/.docker/config.json</code>; on a shared computer run <code>docker logout</code> at "
+        "the end. Never put the token in a file or the repo.",
     )
     + note(
         "Two names, <strong>one</strong> image ID. A tag is just a label pointing at the same image."
@@ -1657,9 +1667,11 @@ slide(
     "pipeline",
     "Create the GitHub repository",
     note(
-        "In the browser: <strong>github.com/new</strong> &rarr; name <code>taskflow-devops</code> "
-        "&rarr; Public or Private &rarr; <strong>do not</strong> add a README, "
-        "<code>.gitignore</code> or licence &rarr; <strong>Create repository</strong>."
+        "First sign in at <strong>github.com/login</strong> with your own GitHub account (or create "
+        "the free account). Then in the browser: <strong>github.com/new</strong> &rarr; name "
+        "<code>taskflow-devops</code> &rarr; Public or Private &rarr; <strong>do not</strong> add a "
+        "README, <code>.gitignore</code> or licence &rarr; <strong>Create repository</strong>. On a "
+        "shared computer, sign out when you finish."
     )
     + table(
         ["Setting", "Value", "Why"],
@@ -1678,7 +1690,10 @@ slide(
     "Connect and push your local repository",
     cmd(
         "cd ~/taskflow-devops\n"
-        "git remote add origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git\n"
+        'git config --global user.name "Your Name"       # once per machine\n'
+        'git config --global user.email "you@example.com"\n'
+        "git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git\n"
+        "git remote -v\n"
         "git branch -M main\n"
         "git push -u origin main"
     )
@@ -1694,19 +1709,23 @@ slide(
     )
     + callout(
         "warn",
-        "GitHub no longer accepts your account password.",
-        "Create a Personal Access Token: Settings &rarr; Developer settings &rarr; Personal access "
-        "tokens &rarr; Tokens (classic) &rarr; Generate new token. Scope <code>repo</code>, expiry "
-        "7 days. Paste the token as the password. Never put it in a file.",
+        "GitHub login during the first push.",
+        "GitHub never accepts your account password in the terminal. If a browser window titled "
+        "<strong>Select an account</strong> opens, pick your own account and click Continue. If the "
+        "terminal asks <code>Username for 'https://github.com':</code>, type your GitHub username; "
+        "at <code>Password:</code> paste a <strong>Personal Access Token</strong> (GitHub &rarr; "
+        "Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Tokens (classic) "
+        "&rarr; Generate new token; scope <code>repo</code>, expiry 7 days). Never put the token in "
+        "a file or the repo. The <code>git config</code> lines set your author identity for the "
+        "commits in the next steps; <code>set-url</code> replaces the lecturer's <code>origin</code> "
+        "with yours &mdash; <code>git remote -v</code> must show your repository for fetch and push.",
     )
     + callout(
         "tip",
-        "A window called Select an account?",
-        "On Windows and macOS, Git ships with <strong>Git Credential Manager</strong>, so the first "
-        "push may open a small browser window instead of asking for a password. Pick your own "
-        "account, or <strong>Add a new account</strong>. Never pick an entry named "
-        "<code>x-access-token</code>: that is a Personal Access Token saved on the machine, not an "
-        "account.",
+        "Never pick x-access-token.",
+        "Git Credential Manager stores credentials on the machine. If a <em>Select an account</em> "
+        "window lists <code>x-access-token</code>, do not choose it: that is a token saved by "
+        "someone else, not an account. Pick your own account or <strong>Add a new account</strong>.",
     ),
 )
 

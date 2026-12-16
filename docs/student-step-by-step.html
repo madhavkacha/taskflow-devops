@@ -995,7 +995,7 @@ taskflow</pre></div>
 
 <div class="kicker"><span class="chapter">Part 5 · Publish the image</span><span class="stepno">Step 45 of 93</span></div>
 <h2>Create the repository in Docker Hub</h2>
-<p class="lede">In the browser: <strong>hub.docker.com</strong> &rarr; <strong>Create repository</strong> &rarr; name <code>taskflow</code> &rarr; visibility <strong>Public</strong> &rarr; <strong>Create</strong>.</p><div class="table-wrap"><table><thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Name</td><td><code>taskflow</code></td><td>Becomes <code>YOUR_USER/taskflow</code></td></tr><tr><td>Visibility</td><td>Public</td><td>Free accounts can pull public images without a login</td></tr><tr><td>Description</td><td>TaskFlow DevOps capstone</td><td>Optional, but makes the page look real</td></tr></tbody></table></div><div class="callout tip"><span class="ico">i</span><p><strong>Write your username on paper now.</strong> Every later command uses <code>YOUR_DOCKERHUB_USER</code>. If you mistype it, you push to a repository that does not exist and get <code>denied: requested access to the resource is denied</code>.</p></div>
+<p class="lede">First sign in at <strong>hub.docker.com</strong> with your Docker Hub account (click <strong>Sign in</strong>, or create the free account). Then: <strong>Create repository</strong> &rarr; name <code>taskflow</code> &rarr; visibility <strong>Public</strong> &rarr; <strong>Create</strong>. On a shared computer, sign out when you finish.</p><div class="table-wrap"><table><thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Name</td><td><code>taskflow</code></td><td>Becomes <code>YOUR_USER/taskflow</code></td></tr><tr><td>Visibility</td><td>Public</td><td>Free accounts can pull public images without a login</td></tr><tr><td>Description</td><td>TaskFlow DevOps capstone</td><td>Optional, but makes the page look real</td></tr></tbody></table></div><div class="callout tip"><span class="ico">i</span><p><strong>Write your username on paper now.</strong> Every later command uses <code>YOUR_DOCKERHUB_USER</code>. If you mistype it, you push to a repository that does not exist and get <code>denied: requested access to the resource is denied</code>.</p></div>
 </section>
 <section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Log in and tag the image">
 
@@ -1003,11 +1003,13 @@ taskflow</pre></div>
 <h2>Log in and tag the image</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">docker login
 docker tag taskflow:1.0.0 YOUR_DOCKERHUB_USER/taskflow:1.0.0
-docker image ls | grep taskflow</pre></div><p class="lede">Use a <strong>Personal Access Token</strong> as the password if Docker Hub asks, not your account password.</p><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Login Succeeded
+docker image ls | grep taskflow</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Username: YOUR_DOCKERHUB_USER
+Password:
+Login Succeeded
 
 IMAGE                           ID             DISK USAGE   CONTENT SIZE   EXTRA
 madhavkacha/taskflow:1.0.0      8178baf370ad        301MB         78.3MB
-taskflow:1.0.0                  8178baf370ad        301MB         78.3MB</pre></div><p class="lede">Two names, <strong>one</strong> image ID. A tag is just a label pointing at the same image.</p>
+taskflow:1.0.0                  8178baf370ad        301MB         78.3MB</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>Docker Hub login: use a Personal Access Token, not your password.</strong> At <code>Username:</code> type your Docker Hub username. At <code>Password:</code> paste a Personal Access Token (input is hidden): hub.docker.com &rarr; avatar &rarr; <strong>Account settings</strong> &rarr; <strong>Personal access tokens</strong> &rarr; <strong>Generate new token</strong> &rarr; description <code>taskflow-lab</code>, access <strong>Read &amp; Write</strong>, expiry 7 or 30 days. Docker saves the login in <code>~/.docker/config.json</code>; on a shared computer run <code>docker logout</code> at the end. Never put the token in a file or the repo.</p></div><p class="lede">Two names, <strong>one</strong> image ID. A tag is just a label pointing at the same image.</p>
 </section>
 <section class="slide step" data-stage="publish" data-stage-label="Part 5 · Publish the image" data-title="Push it">
 
@@ -1132,14 +1134,17 @@ docker compose down -v       # stop and DELETE the database</pre></div><div clas
 
 <div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 59 of 93</span></div>
 <h2>Create the GitHub repository</h2>
-<p class="lede">In the browser: <strong>github.com/new</strong> &rarr; name <code>taskflow-devops</code> &rarr; Public or Private &rarr; <strong>do not</strong> add a README, <code>.gitignore</code> or licence &rarr; <strong>Create repository</strong>.</p><div class="table-wrap"><table><thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Repository name</td><td><code>taskflow-devops</code></td><td>Matches the folder name</td></tr><tr><td>Initialise with README</td><td><strong>No</strong></td><td>The project already has one; a second causes a merge conflict</td></tr><tr><td>Add .gitignore</td><td><strong>No</strong></td><td>The project already has one</td></tr><tr><td>Visibility</td><td>Public or Private</td><td>Private needs the token to have <code>repo</code> scope</td></tr></tbody></table></div>
+<p class="lede">First sign in at <strong>github.com/login</strong> with your own GitHub account (or create the free account). Then in the browser: <strong>github.com/new</strong> &rarr; name <code>taskflow-devops</code> &rarr; Public or Private &rarr; <strong>do not</strong> add a README, <code>.gitignore</code> or licence &rarr; <strong>Create repository</strong>. On a shared computer, sign out when you finish.</p><div class="table-wrap"><table><thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Repository name</td><td><code>taskflow-devops</code></td><td>Matches the folder name</td></tr><tr><td>Initialise with README</td><td><strong>No</strong></td><td>The project already has one; a second causes a merge conflict</td></tr><tr><td>Add .gitignore</td><td><strong>No</strong></td><td>The project already has one</td></tr><tr><td>Visibility</td><td>Public or Private</td><td>Private needs the token to have <code>repo</code> scope</td></tr></tbody></table></div>
 </section>
 <section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Connect and push your local repository">
 
 <div class="kicker"><span class="chapter">Part 7 · Automate the build</span><span class="stepno">Step 60 of 93</span></div>
 <h2>Connect and push your local repository</h2>
 <div class="block"><div class="block-head"><span class="tag run">Type this</span><button class="copy" type="button">Copy</button></div><pre class="cmd">cd ~/taskflow-devops
-git remote add origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
+git config --global user.name "Your Name"       # once per machine
+git config --global user.email "you@example.com"
+git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
+git remote -v
 git branch -M main
 git push -u origin main</pre></div><div class="block"><div class="block-head"><span class="tag see">You should see</span></div><pre class="out">Enumerating objects: 96, done.
 Counting objects: 100% (96/96), done.
@@ -1148,7 +1153,7 @@ Compressing objects: 100% (78/78), done.
 Writing objects: 100% (96/96), 82.41 KiB | 4.12 MiB/s, done.
 To https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
  * [new branch]      main -&gt; main
-branch 'main' set up to track 'origin/main'.</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>GitHub no longer accepts your account password.</strong> Create a Personal Access Token: Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Tokens (classic) &rarr; Generate new token. Scope <code>repo</code>, expiry 7 days. Paste the token as the password. Never put it in a file.</p></div><div class="callout tip"><span class="ico">i</span><p><strong>A window called Select an account?</strong> On Windows and macOS, Git ships with <strong>Git Credential Manager</strong>, so the first push may open a small browser window instead of asking for a password. Pick your own account, or <strong>Add a new account</strong>. Never pick an entry named <code>x-access-token</code>: that is a Personal Access Token saved on the machine, not an account.</p></div>
+branch 'main' set up to track 'origin/main'.</pre></div><div class="callout warn"><span class="ico">!</span><p><strong>GitHub login during the first push.</strong> GitHub never accepts your account password in the terminal. If a browser window titled <strong>Select an account</strong> opens, pick your own account and click Continue. If the terminal asks <code>Username for 'https://github.com':</code>, type your GitHub username; at <code>Password:</code> paste a <strong>Personal Access Token</strong> (GitHub &rarr; Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Tokens (classic) &rarr; Generate new token; scope <code>repo</code>, expiry 7 days). Never put the token in a file or the repo. The <code>git config</code> lines set your author identity for the commits in the next steps; <code>set-url</code> replaces the lecturer's <code>origin</code> with yours &mdash; <code>git remote -v</code> must show your repository for fetch and push.</p></div><div class="callout tip"><span class="ico">i</span><p><strong>Never pick x-access-token.</strong> Git Credential Manager stores credentials on the machine. If a <em>Select an account</em> window lists <code>x-access-token</code>, do not choose it: that is a token saved by someone else, not an account. Pick your own account or <strong>Add a new account</strong>.</p></div>
 </section>
 <section class="slide step" data-stage="pipeline" data-stage-label="Part 7 · Automate the build" data-title="Watch the pipeline run">
 
