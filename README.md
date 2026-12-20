@@ -2,13 +2,14 @@
 
 One small application taken through the whole DevOps lifecycle: **Terraform → Ansible → Docker → Docker Hub → Compose → GitHub Actions → DevSecOps → Kubernetes → AWS EC2**.
 
-This repository is the tested reference project for **BCA (Hons) Semester VIII, DevOps with Cloud Technologies (2320103481), Practicals 12–21**.
+This repository is the tested reference project for **BCA (Hons) Semester VIII, DevOps with Cloud Technologies (2320103481), Practicals 12–21**. It also includes a separate practice track of ten Amazon S3 practicals with Terraform (S3 Practical 01–10).
 
 > **New to DevOps?** Open the HTML guide, not this file:
 >
 > - [`docs/student-step-by-step.html`](docs/student-step-by-step.html) — the click-through build log: one command per slide, the expected output, then Next
 > - [`docs/student-lab-manual.html`](docs/student-lab-manual.html) — every command, expected output, checkpoint and practice task
-> - [`docs/index.html`](docs/index.html) — landing page that links both student documents
+> - [`docs/s3-student-guide.html`](docs/s3-student-guide.html) — ten extra task-based AWS S3 practicals with Terraform (no solutions included; starter folders in [`s3-practicals/`](s3-practicals/))
+> - [`docs/index.html`](docs/index.html) — landing page that links all the student documents
 >
 > The HTML files are standalone: open them in any browser, no server needed.
 
@@ -34,7 +35,8 @@ taskflow-devops/
 ├── .github/workflows/        ci.yml (lint/test/build/smoke), security.yml (Gitleaks/Trivy)
 ├── scripts/                  setup.sh, preflight.sh, smoke-test.sh, wait-for-app.sh, deploy-to-ec2.sh, ec2-user-data.sh
 ├── docs/                     HTML guides, source Markdown, deck builder
-└── practice/                 task sheets, evidence log, reflection template
+├── practice/                 task sheets, evidence log, reflection template
+└── s3-practicals/            AWS S3 starter folders (S3 Practical 01–10) and README
 ```
 
 ## Quick start (Ubuntu, WSL2 or macOS)
@@ -107,6 +109,25 @@ The AMI is looked up automatically (`ami_id = ""`), and `key_name = ""` is enoug
 | 20 | Kubernetes | minikube Deployment/Service/ConfigMap/Secret | 2 web replicas + 1 Postgres pod |
 | 21 | AWS EC2 | Terraform + cloud-init deploy, public URL, cleanup | screenshot + zero running resources |
 
+## Extra practice: AWS S3 with Terraform (S3 Practical 01–10)
+
+A separate practice track of **ten standalone, task-based Amazon S3 practicals** lives in [`s3-practicals/`](s3-practicals/). They are numbered S3 Practical 01–10 so they never collide with capstone Practicals 12–21, and each is an independent Terraform root module that progresses from a private encrypted bucket to a WORM vault:
+
+| S3 Practical | Practical | Level | Terraform resources |
+|---|---|---|---|
+| 01 | Private encrypted bucket baseline | Basic | 5 |
+| 02 | Versioning and accidental-delete recovery | Basic | 7 |
+| 03 | Customer-managed KMS encryption | Intermediate | 7 |
+| 04 | Least-privilege bucket policy and TLS deny | Intermediate | 7 |
+| 05 | Lifecycle policies for cost control | Intermediate | 7 |
+| 06 | Server access logging to a hardened log bucket | Intermediate | 12 |
+| 07 | Event notifications to an encrypted SQS queue | Intermediate | 8 |
+| 08 | Cross-region replication with dual providers | Advanced | 14 |
+| 09 | Private static website with CloudFront OAC | Advanced | 10 |
+| 10 | Object Lock and WORM vault with Governance retention | Advanced | 7 |
+
+Follow the requirements, step-by-step tasks and hints, expected output, verification commands, checkpoints and cleanup in **[`docs/s3-student-guide.html`](docs/s3-student-guide.html)**, starting with its "Before you start" section. The public guide deliberately contains **no Terraform solutions** — you write `main.tf` and `outputs.tf` in each starter folder yourself. Every practical uses its own random-suffixed resource names so a whole class can work in one shared AWS account without collisions. Destroy each practical after its verification: KMS keys, CloudFront, replication and stored objects can cost money if left behind (Practical 03's KMS key is scheduled for deletion with the 7-day minimum window, and Practical 10's Governance-mode Object Lock needs the bypass option described in its cleanup steps).
+
 ## Tested evidence
 
 Recorded on Windows 11 + WSL2 Ubuntu, Docker 29.10.1, December 2026.
@@ -130,6 +151,7 @@ Recorded on Windows 11 + WSL2 Ubuntu, Docker 29.10.1, December 2026.
 
 - Terraform creates **real AWS resources**. Set a $5 budget alert first.
 - `enable_ec2 = false` by default: Practical 13 costs cents and creates no server.
+- The S3 practicals also create real AWS resources: follow each practical's destroy/cleanup steps before moving on.
 - Always finish with `terraform destroy`, terminate EC2 instances (stop is not enough) and check `aws s3 ls`.
 - Never commit `.env`, `terraform.tfvars`, `*.pem` or AWS credentials. `.gitignore` covers them; Gitleaks enforces it.
 
@@ -147,6 +169,7 @@ or simply `make docs`. That writes `docs/student-lab-manual.html`, `docs/index.h
 `docs/student-step-by-step.html` (the lecturer guide is built only if its source is present).
 The deck's shell (CSS and navigation) lives in `docs/_steps_template.html`; its
 content is the ordered `slide(...)` calls in `docs/build_steps.py`.
+The S3 practicals' student guide (`docs/s3-student-guide.html`) is committed as ready-to-read HTML; its sources and build script are lecturer-only and not part of this repository.
 
 ## Licence and reuse
 

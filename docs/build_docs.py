@@ -501,8 +501,8 @@ def main() -> None:
         "index.md",
         "index.html",
         "TaskFlow · Start here",
-        "Choose the click-through build log or the student lab manual for the TaskFlow DevOps capstone (Practicals 12–21).",
-        "TaskFlow · Practicals 12–21",
+        "Choose the TaskFlow DevOps capstone guides (Practicals 12–21) or the AWS S3 with Terraform student guide (S3 Practical 01–10).",
+        "TaskFlow · Practicals 12–21 + S3 Practicals 01–10",
         student_links,
         '<a class="btn primary" href="student-step-by-step.html">Start step-by-step</a> '
         '<a class="btn" href="student-lab-manual.html">Open the manual</a>',
