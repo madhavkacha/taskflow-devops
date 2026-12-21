@@ -1,4 +1,0 @@
-aws_region     = "ap-south-1"
-replica_region = "us-east-1"
-project_name   = "taskflow"
-environment    = "lab"

@@ -1,0 +1,9 @@
+# Practical 08 starter — your Ansible playbook goes here.
+#
+# Follow the tasks in docs/workshop-student-guide.html#lab-08-tasks.
+# Requirements:
+#   - one play targeting the webservers group with become: true
+#   - variables app_name and app_environment
+#   - a handler that restarts nginx
+#   - tasks that install nginx, deploy templates/index.html.j2 and ensure
+#     nginx is enabled and running (idempotent on the second run)

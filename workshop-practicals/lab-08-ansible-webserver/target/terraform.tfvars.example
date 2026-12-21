@@ -1,0 +1,8 @@
+aws_region   = "ap-south-1"
+project_name = "taskflow"
+environment  = "lab"
+
+# Set these two values for your own run (or export TF_VAR_key_name and
+# TF_VAR_admin_cidr before running Terraform):
+#   key_name   = "taskflow-lab08-ab12cd34"
+#   admin_cidr = "203.0.113.10/32"

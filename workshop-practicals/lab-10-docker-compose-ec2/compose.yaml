@@ -1,0 +1,9 @@
+# Practical 10 starter — write your Compose file here.
+#
+# Follow the tasks in docs/workshop-student-guide.html#lab-10-tasks.
+# You need two services on the default Compose network:
+#   web: builds ./app, publishes 8082:8000, receives the POSTGRES_* values
+#        and DB_HOST=db, waits for the database healthcheck, restarts unless-stopped
+#   db:  postgres:16-alpine, gets the POSTGRES_* values, stores data in the
+#        named volume taskflow-db-data, has a pg_isready healthcheck, and does
+#        not publish a host port

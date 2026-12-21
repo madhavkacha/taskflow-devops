@@ -488,6 +488,7 @@ def main() -> None:
         '<a href="index.html">Start here</a>'
         '<a href="student-step-by-step.html">Step-by-step guide</a>'
         '<a href="student-lab-manual.html">Student lab manual</a>'
+        '<a href="workshop-student-guide.html">Workshop practicals</a>'
         '<a href="../README.md">Project README</a>'
     )
     lecturer_links = (
@@ -501,8 +502,8 @@ def main() -> None:
         "index.md",
         "index.html",
         "TaskFlow · Start here",
-        "Choose the TaskFlow DevOps capstone guides (Practicals 12–21) or the AWS S3 with Terraform student guide (S3 Practical 01–10).",
-        "TaskFlow · Practicals 12–21 + S3 Practicals 01–10",
+        "Choose the TaskFlow DevOps capstone guides (Practicals 12–21) or the AWS workshop student guide (Practical 01–10: VPC, EC2, S3, Ansible, Docker, Compose).",
+        "TaskFlow · Practicals 12–21 + AWS Workshop Practicals 01–10",
         student_links,
         '<a class="btn primary" href="student-step-by-step.html">Start step-by-step</a> '
         '<a class="btn" href="student-lab-manual.html">Open the manual</a>',

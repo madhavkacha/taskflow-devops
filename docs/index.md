@@ -1,11 +1,11 @@
 <div class="hero">
-  <div class="kicker">TaskFlow · Practicals 12–21 &amp; AWS S3 Practicals 01–10</div>
+  <div class="kicker">TaskFlow · Practicals 12–21 &amp; AWS Workshop Practicals 01–10</div>
   <h1>Start here</h1>
-  <p>Standalone HTML guides for the TaskFlow DevOps capstone: a click-through build log that gives you one command per screen, and a lab manual you can follow command by command. For extra practice, a third guide walks through ten task-based Amazon S3 practicals with Terraform, from a private encrypted bucket to a WORM vault.</p>
+  <p>Standalone HTML guides for the TaskFlow DevOps capstone: a click-through build log that gives you one command per screen, and a lab manual you can follow command by command. For extra practice, a third guide walks through ten task-based AWS workshop practicals: VPC and EC2 with Terraform, S3 security from a private bucket to a WORM vault, Ansible, Docker, Docker Compose and a container deployed on EC2.</p>
   <div class="badges">
     <span class="badge">8 hours total</span>
     <span class="badge">2 &times; 4-hour sessions</span>
-    <span class="badge">10 extra S3 practicals</span>
+    <span class="badge">10 extra workshop practicals</span>
     <span class="badge">Beginner friendly</span>
     <span class="badge">Every command tested</span>
   </div>
@@ -17,20 +17,27 @@
 |---|---|
 | **[Step-by-step guide](student-step-by-step.html)** | One command per slide, the output to expect, then click Next. The fastest way through the build in the live session |
 | **[Student lab manual](student-lab-manual.html)** | Accounts and software setup, the 8-hour schedule, all ten practicals with commands and expected output, checkpoints, practice tasks, troubleshooting, submission checklist |
-| **[AWS S3 with Terraform — student guide](s3-student-guide.html)** | Ten separate, task-based Amazon S3 practicals (S3 Practical 01–10, Basic → Advanced). Each has requirements, step-by-step tasks with hints, expected output, verification commands, checkpoints and cleanup — and deliberately **no Terraform solutions**, so you write the configuration yourself |
+| **[AWS workshop — student guide](workshop-student-guide.html)** | Ten separate, task-based workshop practicals (Practical 01–10, Basic → Advanced): VPC, EC2 web server, S3 security, CloudFront, Object Lock, Ansible, Docker, Docker Hub, Compose and a container on EC2. Each has requirements, step-by-step tasks with hints, expected output, verification commands, checkpoints and cleanup — and deliberately **no solutions**, so you write the configuration yourself |
 
 <div class="callout tip">
 <span class="label">Before the session</span>
 Read <strong>Prerequisites and accounts</strong> in the student manual. A fresh Ubuntu or WSL2 image has no Git yet, so install it first with <code>sudo apt update &amp;&amp; sudo apt install -y git curl</code> (macOS already has Git), then clone the project and run <code>./scripts/setup.sh</code>. It works on Ubuntu, WSL2 and macOS, installs Terraform, the AWS CLI, Ansible, kubectl, minikube, Trivy, Gitleaks, Docker Engine on Linux, and the Python packages in one go. Finish with <code>./scripts/preflight.sh</code> until every line is <code>[ OK ]</code>. That half hour saves about an hour of live debugging.
 </div>
 
-## AWS S3 with Terraform: ten extra practicals
+## AWS workshop: ten extra practicals
 
-Alongside the capstone are **ten independent, task-based Amazon S3 practicals**, numbered **S3 Practical 01–10**. They run from a private encrypted bucket (Basic) through lifecycle, logging, events, replication and CloudFront (Intermediate/Advanced) to Object Lock and a WORM vault (Advanced). Each practical is its own Terraform root module with a starter folder in [`s3-practicals/`](https://github.com/madhavkacha/taskflow-devops/tree/main/s3-practicals) (see also its [`README.md`](https://github.com/madhavkacha/taskflow-devops/blob/main/s3-practicals/README.md)) and uses random-suffixed resource names, so a whole class can work in one shared AWS account without collisions.
+Alongside the capstone are **ten independent, task-based AWS workshop practicals**, numbered **Practical 01–10**. They follow the workshop syllabus units on cloud networking (VPC, subnets and public IP allocation), web-server deployment on EC2, AWS S3 security, configuration management with Ansible (idempotency), Docker containers and Dockerfiles, Docker Hub tag/push/pull, Docker Compose with a database, and running a Docker container on EC2.
 
-**[Open the AWS S3 with Terraform student guide](s3-student-guide.html)**
+- **01–02 (Basic, Terraform):** build a VPC with public and private subnets, routing and auto-assigned public IPs, then launch an EC2 web server that serves a page on its automatic public IP.
+- **03–07 (Intermediate → Advanced, Terraform):** private versioned S3 bucket, KMS encryption with a least-privilege policy, lifecycle and access logging, a private CloudFront site with Origin Access Control, and an Object Lock WORM vault.
+- **08 (Intermediate, Ansible + EC2):** configure nginx with a playbook, template and handler, then prove idempotency with `changed=0` on the second run.
+- **09–10 (Intermediate → Advanced, Docker):** write a non-root, health-checked Dockerfile, push and pull through Docker Hub, run a web + PostgreSQL Compose stack with a persistent volume, then deploy a container to EC2 with a CLI user-data script.
 
-The public guide deliberately contains **no complete Terraform code**: it gives you the scenario, requirements, task-by-task hints, expected output, verification commands and cleanup, and you write `main.tf` and `outputs.tf` yourself. Work through its "Before you start" section first: it covers the tools, AWS permissions, cost and safety rules, and the Terraform conventions shared by all ten practicals.
+Each practical has a starter folder in [`workshop-practicals/`](https://github.com/madhavkacha/taskflow-devops/tree/main/workshop-practicals) (see also its [`README.md`](https://github.com/madhavkacha/taskflow-devops/blob/main/workshop-practicals/README.md)) and uses random-suffixed resource names, so a whole class can work in one shared AWS account without collisions.
+
+**[Open the AWS workshop student guide](workshop-student-guide.html)**
+
+The public guide deliberately contains **no complete solutions**: it gives you the scenario, requirements, task-by-task hints, expected output, verification commands and cleanup, and you write the implementation yourself. Work through its "Before you start" section first: it covers the tools, AWS and Docker permissions, cost and safety rules, and the conventions shared by all ten practicals. The older S3-only link `s3-student-guide.html` now redirects to this guide.
 
 ## What you will build
 
@@ -60,7 +67,8 @@ taskflow-devops/
 ├── .github/        CI and security workflows
 ├── scripts/        setup, preflight, smoke test, EC2 deploy
 ├── docs/           the guides and this page
-└── practice/       task sheets and templates
+├── practice/       task sheets and templates
+└── workshop-practicals/   starter folders for Practicals 01–10
 ```
 
 See [`README.md`](../README.md) for the quick start, the practical map and the tested evidence table.

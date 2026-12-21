@@ -1,0 +1,5 @@
+# Copy this file to inventory.ini and replace the example IP address with:
+#   terraform -chdir=target output -raw public_ip
+# Keep the private key path matching the key you created for Practical 08.
+[webservers]
+taskflow-web ansible_host=203.0.113.10 ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/taskflow-lab08.pem ansible_python_interpreter=/usr/bin/python3

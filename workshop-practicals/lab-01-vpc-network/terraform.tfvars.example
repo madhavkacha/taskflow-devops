@@ -1,0 +1,4 @@
+aws_region   = "ap-south-1"
+project_name = "taskflow"
+environment  = "lab"
+enable_nat_gateway = false
