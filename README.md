@@ -8,7 +8,7 @@ This repository is the tested reference project for **BCA (Hons) Semester VIII, 
 >
 > - [`docs/student-step-by-step.html`](docs/student-step-by-step.html) — the click-through build log: one command per slide, the expected output, then Next
 > - [`docs/student-lab-manual.html`](docs/student-lab-manual.html) — every command, expected output, checkpoint and practice task
-> - [`docs/workshop-student-guide.html`](docs/workshop-student-guide.html) — ten extra task-based AWS workshop practicals: VPC and EC2 with Terraform, S3 security, Ansible, Docker and Compose (no solutions included; starter folders in [`workshop-practicals/`](workshop-practicals/))
+> - [`docs/workshop-student-guide.html`](docs/workshop-student-guide.html) — ten extra task-based AWS workshop practicals: VPC and EC2 with Terraform, S3 security, Ansible, Docker and Compose (no solutions included; starter folders in [`workshop-practicals/`](workshop-practicals/) carry the full tested structure with each learner decision marked `<CHANGES NEEDED>`)
 > - [`docs/index.html`](docs/index.html) — landing page that links all the student documents
 >
 > The HTML files are standalone: open them in any browser, no server needed.
@@ -126,7 +126,7 @@ A separate practice track of **ten standalone, task-based workshop practicals** 
 | 09 | Docker fundamentals: containerise the TaskFlow app and publish it to Docker Hub | Docker | Intermediate | — |
 | 10 | Docker Compose web + PostgreSQL stack and container deployment on EC2 | Compose, EC2, AWS CLI | Advanced | — |
 
-Follow the requirements, step-by-step tasks and hints, expected output, verification commands, checkpoints and cleanup in **[`docs/workshop-student-guide.html`](docs/workshop-student-guide.html)**, starting with its "Before you start" section. The public guide deliberately contains **no solutions** — you write `main.tf` and `outputs.tf`, the Ansible playbook, the Dockerfile and the Compose file yourself. Every Terraform practical uses random-suffixed resource names so a whole class can work in one shared AWS account without collisions. Destroy each practical after its verification: running EC2 instances, KMS keys, CloudFront distributions and stored objects can cost money if left behind. The Docker Hub push/pull step in Practical 09 needs your own free Docker Hub account and access token.
+Follow the requirements, step-by-step tasks and hints, expected output, verification commands, checkpoints and cleanup in **[`docs/workshop-student-guide.html`](docs/workshop-student-guide.html)**, starting with its "Before you start" section. The public guide deliberately contains **no solutions**. Each starter file in [`workshop-practicals/`](workshop-practicals/) is the complete, tested structure of that practical with the values you are meant to work out replaced by a literal `<CHANGES NEEDED>` marker and a hint that names its task — for example `map_public_ip_on_launch = <CHANGES NEEDED>   # T3: automatic public IPv4 on launch`. You supply those values, so the decisions stay yours while the scaffolding does not get in the way. Every Terraform practical uses random-suffixed resource names so a whole class can work in one shared AWS account without collisions. Destroy each practical after its verification: running EC2 instances, KMS keys, CloudFront distributions and stored objects can cost money if left behind. The Docker Hub push/pull step in Practical 09 needs your own free Docker Hub account and access token.
 
 ## Tested evidence
 

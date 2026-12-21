@@ -1,9 +1,43 @@
-# Practical 08 starter — your Ansible playbook goes here.
+# Practical 08 - Configuration management with Ansible: idempotent nginx deployment (starter)
 #
-# Follow the tasks in docs/workshop-student-guide.html#lab-08-tasks.
-# Requirements:
-#   - one play targeting the webservers group with become: true
-#   - variables app_name and app_environment
-#   - a handler that restarts nginx
-#   - tasks that install nginx, deploy templates/index.html.j2 and ensure
-#     nginx is enabled and running (idempotent on the second run)
+# Every <CHANGES NEEDED> value is yours to supply; the rest is the tested structure.
+# Instructions: docs/workshop-student-guide.html#lab-08-tasks
+# Starter folder: workshop-practicals/lab-08-ansible-webserver/
+
+---
+- name: Configure the TaskFlow web server
+  hosts: webservers
+  become: true
+
+  vars:
+    app_name: <CHANGES NEEDED>          # T5: the product name
+    app_environment: <CHANGES NEEDED>   # T5: the environment label
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: <CHANGES NEEDED>         # T5: what a handler must do to the service
+
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: <CHANGES NEEDED>         # T5: package state for an installed service
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Deploy the TaskFlow landing page
+      ansible.builtin.template:
+        src: <CHANGES NEEDED>           # T5: path to the Jinja2 template
+        dest: /var/www/html/index.html
+        owner: root
+        group: root
+        mode: "0644"
+      notify: <CHANGES NEEDED>          # T5: the handler that restarts nginx
+
+    - name: Ensure nginx is enabled and running
+      ansible.builtin.service:
+        name: nginx
+        state: <CHANGES NEEDED>         # T5: service state
+        enabled: <CHANGES NEEDED>       # T5: start it at boot

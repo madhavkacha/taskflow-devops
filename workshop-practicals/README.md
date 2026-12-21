@@ -6,11 +6,30 @@ are in the student guide:
 
 **[Open the AWS workshop student guide](../docs/workshop-student-guide.html)**
 
-> This folder intentionally contains **no solutions**. The Terraform practicals provide
-> only provider config, variables and comment-only `main.tf` / `outputs.tf` starters.
-> Practical 08 provides the ready-made Ansible target and an empty playbook. Practical 09
-> provides the Python app and an empty Dockerfile. Practical 10 provides the app plus
-> comment-only `compose.yaml` and `ec2/user-data.sh`. You write the implementation.
+## How the starters work
+
+Every starter file is the **complete tested structure** of that practical with the
+values you are meant to work out replaced by a literal `<CHANGES NEEDED>` marker and a
+short hint. Nothing else is missing, so you never fight the scaffolding:
+
+```hcl
+resource "aws_subnet" "public" {
+  count = <CHANGES NEEDED>   # T3: how many public subnets the requirements ask for
+
+  vpc_id                  = aws_vpc.this.id
+  cidr_block              = <CHANGES NEEDED>   # T3: carve /24 ranges out of the VPC range with cidrsubnet
+  map_public_ip_on_launch = <CHANGES NEEDED>   # T3: the attribute that gives instances a public IPv4 automatically
+}
+```
+
+Replace every marker, then run the practical's own commands. While any marker remains,
+`terraform fmt`, `terraform validate`, `docker build` or `ansible-playbook` fail on
+purpose — that is your progress signal, not a bug.
+
+> This folder intentionally contains **no working solution**. Each practical's
+> `main.tf` / `outputs.tf`, playbook, Dockerfile, Compose file and user-data script
+> stop at the decisions the practical teaches. The complete validated files are in the
+> lecturer guide only.
 
 ## Practicals
 
@@ -34,6 +53,7 @@ Run from the repository root (`taskflow-devops/`):
 ```bash
 cd workshop-practicals/lab-01-vpc-network
 cp terraform.tfvars.example terraform.tfvars   # optional: defaults already match the guide
+# replace every <CHANGES NEEDED> in main.tf and outputs.tf
 terraform init
 terraform fmt
 terraform validate
@@ -60,20 +80,25 @@ Practicals 08, 09 and 10 have their own commands (`ansible-playbook`, `docker bu
 ## What is in each starter folder
 
 ```text
-lab-0[1-7]-*/
+lab-0[1-7]-*
   versions.tf                 # Terraform + AWS/random provider config (ready to use)
-  variables.tf                # aws_region, project_name, environment
+  variables.tf                # aws_region, project_name, environment (ready to use)
   terraform.tfvars.example    # example values; copy to terraform.tfvars only if changing defaults
-  main.tf                     # starter notes: your resources go here
-  outputs.tf                  # starter notes: declare the required outputs here
+  main.tf                     # full resource structure with <CHANGES NEEDED> values
+  outputs.tf                  # every required output, each value left for you
 lab-06-s3-cloudfront-site/website/   # index.html and error.html for the CloudFront site
 lab-08-ansible-webserver/
   target/                     # complete Terraform target (VPC, subnet, EC2) - do not rewrite
-  ansible.cfg, inventory.ini.example, playbook.yml (starter), templates/ (you create)
+  ansible.cfg, inventory.ini.example
+  playbook.yml                # full play with <CHANGES NEEDED> module arguments
+  templates/index.html.j2     # full page with <CHANGES NEEDED> variables
 lab-09-docker-fundamentals/
-  app/app.py, .dockerignore, Dockerfile (starter)
+  app/app.py, .dockerignore
+  Dockerfile                  # full instruction set with <CHANGES NEEDED> arguments
 lab-10-docker-compose-ec2/
-  app/ (complete Flask + Dockerfile), .env.example, compose.yaml (starter), ec2/user-data.sh (starter)
+  app/ (complete Flask + Dockerfile), .env.example
+  compose.yaml                # both services with <CHANGES NEEDED> settings
+  ec2/user-data.sh            # full script with <CHANGES NEEDED> commands
 ```
 
 Every Terraform practical builds its names from an 8-character random suffix

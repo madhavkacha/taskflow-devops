@@ -1,9 +1,49 @@
-# Practical 10 starter — write your Compose file here.
+# Practical 10 - Docker Compose web + PostgreSQL stack and container deployment on EC2 (starter)
 #
-# Follow the tasks in docs/workshop-student-guide.html#lab-10-tasks.
-# You need two services on the default Compose network:
-#   web: builds ./app, publishes 8082:8000, receives the POSTGRES_* values
-#        and DB_HOST=db, waits for the database healthcheck, restarts unless-stopped
-#   db:  postgres:16-alpine, gets the POSTGRES_* values, stores data in the
-#        named volume taskflow-db-data, has a pg_isready healthcheck, and does
-#        not publish a host port
+# Every <CHANGES NEEDED> value is yours to supply; the rest is the tested structure.
+# Instructions: docs/workshop-student-guide.html#lab-10-tasks
+# Starter folder: workshop-practicals/lab-10-docker-compose-ec2/
+
+services:
+  web:
+    build:
+      context: ./app
+    image: <CHANGES NEEDED>          # T2: local image name from the requirements
+    ports:
+      - "<CHANGES NEEDED>"           # T2: host port : container port
+    environment:
+      APP_ENV: compose-lab
+      DB_HOST: <CHANGES NEEDED>      # T2: the database service name
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: <CHANGES NEEDED>  # T2: wait until the database is healthy
+    restart: <CHANGES NEEDED>        # T2: restart policy
+    healthcheck:
+      test: ["CMD", "python", "-c", "<CHANGES NEEDED>"]   # T2: request /healthz on port 8000
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  db:
+    image: <CHANGES NEEDED>          # T3: the PostgreSQL image and tag from the requirements
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - <CHANGES NEEDED>             # T3: named volume mounted at the data directory
+    healthcheck:
+      test: ["CMD-SHELL", "<CHANGES NEEDED>"]   # T3: pg_isready check with both variables
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  taskflow-db-data:

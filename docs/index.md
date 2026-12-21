@@ -17,7 +17,7 @@
 |---|---|
 | **[Step-by-step guide](student-step-by-step.html)** | One command per slide, the output to expect, then click Next. The fastest way through the build in the live session |
 | **[Student lab manual](student-lab-manual.html)** | Accounts and software setup, the 8-hour schedule, all ten practicals with commands and expected output, checkpoints, practice tasks, troubleshooting, submission checklist |
-| **[AWS workshop — student guide](workshop-student-guide.html)** | Ten separate, task-based workshop practicals (Practical 01–10, Basic → Advanced): VPC, EC2 web server, S3 security, CloudFront, Object Lock, Ansible, Docker, Docker Hub, Compose and a container on EC2. Each has requirements, step-by-step tasks with hints, expected output, verification commands, checkpoints and cleanup — and deliberately **no solutions**, so you write the configuration yourself |
+| **[AWS workshop — student guide](workshop-student-guide.html)** | Ten separate, task-based workshop practicals (Practical 01–10, Basic → Advanced): VPC, EC2 web server, S3 security, CloudFront, Object Lock, Ansible, Docker, Docker Hub, Compose and a container on EC2. Each has requirements, step-by-step tasks with hints, expected output, verification commands, checkpoints and cleanup — and deliberately **no solutions**: the starter files carry the full tested structure with each decision marked `<CHANGES NEEDED>` |
 
 <div class="callout tip">
 <span class="label">Before the session</span>
@@ -33,11 +33,11 @@ Alongside the capstone are **ten independent, task-based AWS workshop practicals
 - **08 (Intermediate, Ansible + EC2):** configure nginx with a playbook, template and handler, then prove idempotency with `changed=0` on the second run.
 - **09–10 (Intermediate → Advanced, Docker):** write a non-root, health-checked Dockerfile, push and pull through Docker Hub, run a web + PostgreSQL Compose stack with a persistent volume, then deploy a container to EC2 with a CLI user-data script.
 
-Each practical has a starter folder in [`workshop-practicals/`](https://github.com/madhavkacha/taskflow-devops/tree/main/workshop-practicals) (see also its [`README.md`](https://github.com/madhavkacha/taskflow-devops/blob/main/workshop-practicals/README.md)) and uses random-suffixed resource names, so a whole class can work in one shared AWS account without collisions.
+Each practical has a starter folder in [`workshop-practicals/`](https://github.com/madhavkacha/taskflow-devops/tree/main/workshop-practicals) (see also its [`README.md`](https://github.com/madhavkacha/taskflow-devops/blob/main/workshop-practicals/README.md)). Every starter file is the complete tested structure with only the values you must work out replaced by `<CHANGES NEEDED>` plus a task-numbered hint, and every Terraform practical uses random-suffixed resource names, so a whole class can work in one shared AWS account without collisions.
 
 **[Open the AWS workshop student guide](workshop-student-guide.html)**
 
-The public guide deliberately contains **no complete solutions**: it gives you the scenario, requirements, task-by-task hints, expected output, verification commands and cleanup, and you write the implementation yourself. Work through its "Before you start" section first: it covers the tools, AWS and Docker permissions, cost and safety rules, and the conventions shared by all ten practicals. The older S3-only link `s3-student-guide.html` now redirects to this guide.
+The public guide deliberately contains **no complete solutions**: it gives you the scenario, requirements, task-by-task hints, expected output, verification commands and cleanup, and the starter files give you the tested structure. Replace every `<CHANGES NEEDED>` marker with the value the requirements define — `terraform fmt`, `terraform validate`, `docker build` and `ansible-playbook` fail until you do, which is your progress signal. Work through its "Before you start" section first: it covers the tools, AWS and Docker permissions, cost and safety rules, and the conventions shared by all ten practicals. The older S3-only link `s3-student-guide.html` now redirects to this guide.
 
 ## What you will build
 
