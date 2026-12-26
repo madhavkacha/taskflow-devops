@@ -1416,27 +1416,61 @@ Take a screenshot of the TaskFlow page with at least one task, plus `docker comp
 <ol>
 <li>Open <a href="https://github.com/login">https://github.com/login</a> and sign in with your own GitHub account (or create a free account first). On a shared lab computer, sign out when you finish.</li>
 <li>Open <a href="https://github.com/new">https://github.com/new</a>. The <strong>Owner</strong> shown must be your own username — never <code>madhavkacha</code>.</li>
-<li>Name: <code>taskflow-devops</code>. Visibility: Public or Private.</li>
+<li>Repository name: <code>taskflow-devops</code> (spelling and hyphen exactly as shown). Visibility: Public or Private.</li>
 <li>Do <strong>not</strong> initialise with a README, <code>.gitignore</code> or licence (the project already has them).</li>
-<li>Click <strong>Create repository</strong>.</li>
+<li>Click <strong>Create repository</strong>. The page now shows the empty repository; its browser address is <code>https://github.com/&lt;your-username&gt;/taskflow-devops</code>. Keep that tab open — you need the username from the address in the next step.</li>
 </ol>
 <h3 id="2-log-in-with-git-and-push-your-local-repo">2. Log in with Git and push your local repo</h3>
-<p>The project is already a Git repository with one commit. You cloned it, so <code>origin</code> still points at the lecturer's public repository (<code>madhavkacha/taskflow-devops</code>), which is read-only for you. Point <code>origin</code> at <strong>your</strong> new repository with <code>set-url</code> (not <code>add</code>), and set your Git identity once on this machine so <code>git commit</code> knows who you are:</p>
+<p>The project is already a Git repository with one commit. You cloned it, so <code>origin</code> still points at the lecturer's public repository (<code>madhavkacha/taskflow-devops</code>), which is read-only for you. Point <code>origin</code> at <strong>your</strong> new repository with <code>set-url</code> (not <code>add</code>), and set your Git identity once on this machine so <code>git commit</code> knows who you are.</p>
+<p><strong>Before running the commands, replace <code>YOUR_GITHUB_USER</code> with your real GitHub username</strong> — the name in the address bar of your new repository (<code>https://github.com/&lt;your-username&gt;/taskflow-devops</code>), not your display name or email. For example, if the address is <code>https://github.com/priya-dev/taskflow-devops</code>, the URL is <code>https://github.com/priya-dev/taskflow-devops.git</code>. <code>YOUR_GITHUB_USER</code> is not a real GitHub account: leaving it in the command makes <code>git push</code> fail with <code>remote: Repository not found</code>.</p>
 <pre><code class="language-bash">cd ~/taskflow-devops
-git config --global user.name &quot;Your Name&quot;       # your own name, not the lecturer's
+
+# 1. Your Git identity — your own name and email, not the lecturer's
+git config --global user.name &quot;Your Name&quot;
 git config --global user.email &quot;you@example.com&quot;
+
+# 2. Point origin at YOUR repository. Replace YOUR_GITHUB_USER with your real username!
 git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
 git remote -v
-# Expected output (both lines must show YOUR_GITHUB_USER):
-# origin  https://github.com/YOUR_GITHUB_USER/taskflow-devops.git (fetch)
-# origin  https://github.com/YOUR_GITHUB_USER/taskflow-devops.git (push)
+
+# 3. Guard: prints &quot;remote looks ready&quot; only when the placeholder and madhavkacha are gone
+git remote get-url origin | grep -qE 'YOUR_GITHUB_USER|madhavkacha' \
+  &amp;&amp; echo 'STOP: replace YOUR_GITHUB_USER with your GitHub username' \
+  || echo 'remote looks ready — confirm the username is yours'
+
+# 4. Push
 git branch -M main
 git push -u origin main
 </code></pre>
-<p>Replace <code>Your Name</code> and <code>you@example.com</code> with your own GitHub name and the email on your GitHub account, and <code>YOUR_GITHUB_USER</code> with your GitHub username. <code>git remote -v</code> must show <strong>your</strong> repository for both <code>fetch</code> and <code>push</code>; if either line still contains <code>madhavkacha</code>, stop and re-run <code>set-url</code> with your own repository URL before pushing. Without the two <code>git config</code> lines, the <code>git commit</code> commands in steps 4 and 5 stop with <code>Author identity unknown</code>; if they show the lecturer's name, your global identity is still the lecturer's and must be replaced with your own.</p>
+<p>Expected output (<code>&lt;your-username&gt;</code> stands for your real GitHub username — if the output shows <code>YOUR_GITHUB_USER</code>, stop and fix the URL):</p>
+<pre><code class="language-text">origin  https://github.com/&lt;your-username&gt;/taskflow-devops.git (fetch)
+origin  https://github.com/&lt;your-username&gt;/taskflow-devops.git (push)
+remote looks ready — confirm the username is yours
+Enumerating objects: 96, done.
+Counting objects: 100% (96/96), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (78/78), done.
+Writing objects: 100% (96/96), 82.41 KiB | 4.12 MiB/s, done.
+To https://github.com/&lt;your-username&gt;/taskflow-devops.git
+ * [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.
+</code></pre>
+<p>Replace <code>Your Name</code> and <code>you@example.com</code> with your own GitHub name and the email on your GitHub account, and <code>YOUR_GITHUB_USER</code> with your GitHub username. <code>git remote -v</code> must show <strong>your</strong> repository for both <code>fetch</code> and <code>push</code>; if either line still contains the literal <code>YOUR_GITHUB_USER</code> or <code>madhavkacha</code>, stop and re-run <code>set-url</code> with your own repository URL before pushing. Without the two <code>git config</code> lines, the <code>git commit</code> commands in steps 4 and 5 stop with <code>Author identity unknown</code>; if they show the lecturer's name, your global identity is still the lecturer's and must be replaced with your own.</p>
+<div class="callout danger">
+<span class="label">git push says remote: Repository not found</span>
+<code>remote: Repository not found.</code> followed by <code>fatal: repository 'https://github.com/.../taskflow-devops.git/' not found</code> means GitHub cannot see a repository at the URL in <code>origin</code> for the account Git signed in as. Check in this order:
+<ol>
+<li><strong>The placeholder was copied literally.</strong> Run <code>git remote -v</code>. If it shows <code>YOUR_GITHUB_USER</code>, replace it with your real username and re-run <code>git remote set-url origin https://github.com/&lt;your-username&gt;/taskflow-devops.git</code> (no angle brackets). This is the most common cause.</li>
+<li><strong>The repository was not created, is under another account, or has a different name.</strong> Open <code>https://github.com/&lt;your-username&gt;/taskflow-devops</code> in the browser while signed in as yourself. The empty repository page must load. If you get a 404, go to <code>github.com/new</code> and create it with <strong>Owner</strong> = your username and <strong>Repository name</strong> <code>taskflow-devops</code> exactly, with no README, <code>.gitignore</code> or licence. If you created a differently named repository, either rename it in Settings or change the URL in <code>origin</code> to match.</li>
+<li><strong>Git is signed in as someone else.</strong> For a <strong>Private</strong> repository, GitHub returns <em>Repository not found</em> when the credential belongs to another account (the lecturer or another student on a shared machine). Run <code>printf 'protocol=https\nhost=github.com\n\n' | git credential fill</code> and read <code>username=</code>. If it is not you, clear the saved credential with <code>printf 'protocol=https\nhost=github.com\n\n' | git credential reject</code>, also delete <code>git:https://github.com</code> in Windows Credential Manager or macOS Keychain, then push again and sign in as yourself.</li>
+<li><strong>The token has no access.</strong> A classic Personal Access Token needs the <code>repo</code> scope; a fine-grained token must be created under your own account and granted access to this repository. Generate a new classic token with <code>repo</code> if unsure.</li>
+<li><strong>Username typo.</strong> Compare with your profile at <code>https://github.com/settings/profile</code>. GitHub usernames are case-insensitive, but the spelling must match exactly.</li>
+</ol>
+</div>
+
 <div class="callout warn">
 <span class="label">Never push to madhavkacha/taskflow-devops</span>
-<code>madhavkacha/taskflow-devops</code> is the lecturer's public upstream repository. A push there fails — or, on a machine with a stored lecturer credential, runs under the wrong account. Push only after the repository exists under <strong>your</strong> GitHub account and <code>git remote -v</code> shows <code>YOUR_GITHUB_USER</code> for both <code>fetch</code> and <code>push</code>.
+<code>madhavkacha/taskflow-devops</code> is the lecturer's public upstream repository. A push there fails — or, on a machine with a stored lecturer credential, runs under the wrong account. Push only after the repository exists under <strong>your</strong> GitHub account, loads in the browser at <code>https://github.com/&lt;your-username&gt;/taskflow-devops</code>, and <code>git remote -v</code> shows your real username — never the literal <code>YOUR_GITHUB_USER</code> and never <code>madhavkacha</code> — for both <code>fetch</code> and <code>push</code>.
 </div>
 
 <div class="callout warn">
@@ -2143,14 +2177,34 @@ Work through these in order:
 <td><code>git config --global user.name "Your Name"</code>, <code>git config --global user.email "you@example.com"</code>, then commit again</td>
 </tr>
 <tr>
+<td><code>git push</code> prints <code>remote: Repository not found.</code> and <code>fatal: repository 'https://github.com/.../taskflow-devops.git/' not found</code></td>
+<td><code>origin</code> URL does not match a repository GitHub can see for the signed-in account: literal <code>YOUR_GITHUB_USER</code> not replaced, repository not created under your account or named differently, private repository plus someone else's saved credential, or a token without access</td>
+<td>1) <code>git remote -v</code> — if it shows <code>YOUR_GITHUB_USER</code>, replace it with your real username: <code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code>. 2) Open <code>https://github.com/&lt;your-username&gt;/taskflow-devops</code> in the browser; if 404, create the empty repository at github.com/new (Owner = you, name <code>taskflow-devops</code> exactly, no README/.gitignore/licence). 3) Clear the saved GitHub credential and sign in as yourself. 4) Use a classic token with <code>repo</code> scope. Full checklist: Practical 18 step 2</td>
+</tr>
+<tr>
+<td><code>git push</code> prints <code>remote: Permission to madhavkacha/taskflow-devops.git denied to &lt;your-username&gt;</code></td>
+<td><code>origin</code> still points at the lecturer's repository</td>
+<td>Run <code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code> with your own username and check <code>git remote -v</code> before pushing (Practical 18)</td>
+</tr>
+<tr>
+<td><code>git push</code> prints <code>fatal: Authentication failed for 'https://github.com/...'</code></td>
+<td>Wrong or expired token, or Git signed in with another account's saved credential</td>
+<td>Generate a fresh classic token with <code>repo</code> scope under your own account; clear the saved <code>git:https://github.com</code> credential (Windows Credential Manager, macOS Keychain, or feed <code>protocol=https</code> and <code>host=github.com</code> to <code>git credential reject</code>) and push again</td>
+</tr>
+<tr>
 <td><code>git remote add origin</code> fails with <code>remote origin already exists</code></td>
 <td>The clone already has <code>origin</code> pointing at the lecturer's repo</td>
-<td>Use <code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code> (Practical 18)</td>
+<td>Use <code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code> with your own username (Practical 18)</td>
+</tr>
+<tr>
+<td><code>git remote -v</code> shows literally <code>YOUR_GITHUB_USER</code></td>
+<td>The placeholder was copied without being replaced</td>
+<td>Run <code>git remote set-url origin https://github.com/&lt;your-username&gt;/taskflow-devops.git</code> with your real username (no angle brackets) and check <code>git remote -v</code> again (Practical 18)</td>
 </tr>
 <tr>
 <td><code>git remote -v</code> shows <code>madhavkacha/taskflow-devops</code>, or <code>git push</code> prints <code>To https://github.com/madhavkacha/taskflow-devops.git</code></td>
 <td><code>origin</code> is still the read-only upstream clone, not your repository</td>
-<td>Create an empty <code>taskflow-devops</code> repository under your own GitHub account, then run <code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code>; <code>git remote -v</code> must show your username on both lines before pushing (Practical 18)</td>
+<td>Create an empty <code>taskflow-devops</code> repository under your own GitHub account, then run <code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code> with your username; <code>git remote -v</code> must show your username on both lines before pushing (Practical 18)</td>
 </tr>
 <tr>
 <td>Git push signs in as the lecturer or offers someone else's saved account</td>

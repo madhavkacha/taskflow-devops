@@ -59,14 +59,18 @@ docker compose up -d --build
 ./scripts/smoke-test.sh http://localhost:8000
 ```
 
-> **Do not push to `madhavkacha/taskflow-devops`.** That clone URL points at the public upstream repository and is **read-only** for you: `git remote -v` shows `madhavkacha` because cloning set `origin` there. Before your first `git push`, create an empty `taskflow-devops` repository under **your own** GitHub account (no README, `.gitignore` or licence) and repoint `origin`:
+> **Do not push to `madhavkacha/taskflow-devops`.** That clone URL points at the public upstream repository and is **read-only** for you: `git remote -v` shows `madhavkacha` because cloning set `origin` there. Before your first `git push`:
+>
+> 1. Sign in at [github.com](https://github.com/login) with **your own** GitHub account.
+> 2. Open [github.com/new](https://github.com/new). Set **Owner** to your own username, **Repository name** to `taskflow-devops`, choose Public or Private, **do not** tick *Add a README*, *.gitignore* or *licence*, then click **Create repository**. The page must show the new empty repository at `https://github.com/<your-username>/taskflow-devops`.
+> 3. Repoint `origin` at **your** repository, replacing `YOUR_GITHUB_USER` with your **real** username (copy it from your GitHub profile — do not run the placeholder literally):
 >
 > ```bash
 > git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
-> git remote -v   # both lines must show YOUR_GITHUB_USER, never madhavkacha
+> git remote -v   # both lines must show YOUR real username — never YOUR_GITHUB_USER or madhavkacha
 > ```
 >
-> Practical 18 of the lab manual walks through creating the repository and signing in with your own GitHub account. Replace `YOUR_GITHUB_USER` with your GitHub username; pushing while `git remote -v` still shows `madhavkacha` targets the lecturer's repository and is wrong.
+> **If `git push` prints `remote: Repository not found` / `fatal: repository 'https://github.com/.../taskflow-devops.git/' not found`, GitHub cannot see a repository at that exact URL for the account it signed in as.** Check, in order: (1) `git remote -v` still contains the literal `YOUR_GITHUB_USER` — replace it and re-run `set-url`; (2) the repository was not created under your account, or has a different name — open `https://github.com/<your-username>/taskflow-devops` in the browser and create it if it is 404; (3) Git is signed in as someone else — private repositories answer "not found" to the wrong account, so clear the saved `git:https://github.com` credential and push again as yourself; (4) your token lacks access — a classic token needs the `repo` scope. Practical 18 of the lab manual walks through each fix and the login prompt.
 
 `scripts/setup.sh` is idempotent: it reports what is already installed and only fills the gaps. Run it with `--check` to see the state without changing anything, or `--help` for the other flags. On Ubuntu and WSL2 it installs Docker Engine and starts it. On macOS it uses Homebrew and Colima, or Docker Desktop if you already have it. If you use Docker Desktop on Windows, switch on *Settings → Resources → WSL Integration* once.
 

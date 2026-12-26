@@ -1682,8 +1682,11 @@ slide(
         "the free account). Then in the browser: <strong>github.com/new</strong> &rarr; make sure "
         "<strong>Owner</strong> is <strong>your own username</strong> (never <code>madhavkacha</code>) "
         "&rarr; name <code>taskflow-devops</code> &rarr; Public or Private &rarr; <strong>do not</strong> add a "
-        "README, <code>.gitignore</code> or licence &rarr; <strong>Create repository</strong>. On a "
-        "shared computer, sign out when you finish."
+        "README, <code>.gitignore</code> or licence &rarr; <strong>Create repository</strong>. The page "
+        "then shows your new empty repository at "
+        "<code>https://github.com/&lt;your-username&gt;/taskflow-devops</code> &mdash; keep it open and "
+        "copy your username from that address for the next step. On a shared computer, sign out when "
+        "you finish."
     )
     + table(
         ["Setting", "Value", "Why"],
@@ -1702,34 +1705,47 @@ slide(
     "Connect and push your local repository",
     cmd(
         "cd ~/taskflow-devops\n"
-        'git config --global user.name "Your Name"       # your own name, once per machine\n'
+        "\n"
+        "# 1. Your Git identity — your own name and email, not the lecturer's\n"
+        'git config --global user.name "Your Name"\n'
         'git config --global user.email "you@example.com"\n'
+        "\n"
+        "# 2. Point origin at YOUR repository. Replace YOUR_GITHUB_USER with your real GitHub username!\n"
         "git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git\n"
         "git remote -v\n"
+        "\n"
+        "# 3. Guard: prints \"remote looks ready\" only when the placeholder and madhavkacha are gone\n"
+        "git remote get-url origin | grep -qE 'YOUR_GITHUB_USER|madhavkacha' \\\n"
+        "  && echo 'STOP: replace YOUR_GITHUB_USER with your GitHub username' \\\n"
+        "  || echo 'remote looks ready — confirm the username is yours'\n"
+        "\n"
+        "# 4. Push\n"
         "git branch -M main\n"
         "git push -u origin main"
     )
     + out(
-        "origin  https://github.com/YOUR_GITHUB_USER/taskflow-devops.git (fetch)\n"
-        "origin  https://github.com/YOUR_GITHUB_USER/taskflow-devops.git (push)\n"
+        "origin  https://github.com/<your-username>/taskflow-devops.git (fetch)\n"
+        "origin  https://github.com/<your-username>/taskflow-devops.git (push)\n"
+        "remote looks ready — confirm the username is yours\n"
         "\n"
         "Enumerating objects: 96, done.\n"
         "Counting objects: 100% (96/96), done.\n"
         "Delta compression using up to 8 threads\n"
         "Compressing objects: 100% (78/78), done.\n"
         "Writing objects: 100% (96/96), 82.41 KiB | 4.12 MiB/s, done.\n"
-        "To https://github.com/YOUR_GITHUB_USER/taskflow-devops.git\n"
+        "To https://github.com/<your-username>/taskflow-devops.git\n"
         " * [new branch]      main -> main\n"
         "branch 'main' set up to track 'origin/main'."
     )
     + callout(
         "warn",
-        "If git remote -v shows madhavkacha, stop.",
-        "Either line still pointing at <code>madhavkacha/taskflow-devops</code> means <code>origin</code> is the "
-        "lecturer's read-only repository. Create your own empty repository (Owner = your username, no README, "
-        "<code>.gitignore</code> or licence), then re-run <code>git remote set-url origin "
-        "https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code> with your own username. Do not push while "
-        "<code>git remote -v</code> shows <code>madhavkacha</code>.",
+        "If git remote -v shows YOUR_GITHUB_USER or madhavkacha, stop.",
+        "Either the literal placeholder or <code>madhavkacha/taskflow-devops</code> in the URL means the push "
+        "will fail or target the wrong repository. Create your own empty repository (Owner = your username, "
+        "name <code>taskflow-devops</code>, no README, <code>.gitignore</code> or licence), then re-run "
+        "<code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code> with "
+        "<code>YOUR_GITHUB_USER</code> replaced by your real username. <code>git remote -v</code> must show "
+        "your real username on both lines — never the placeholder and never <code>madhavkacha</code>.",
     )
     + callout(
         "warn",
@@ -1756,6 +1772,61 @@ slide(
         "window lists <code>x-access-token</code> or the lecturer's account, do not choose it: that is a "
         "credential saved by someone else, not your login. Pick your own account or <strong>Add a new account</strong>; "
         "if Git signs in silently as someone else, remove the saved <code>git:https://github.com</code> credential first.",
+    ),
+)
+
+slide(
+    "step",
+    "pipeline",
+    "If push says Repository not found",
+    note(
+        "<code>remote: Repository not found.</code> / <code>fatal: repository "
+        "&#39;https://github.com/.../taskflow-devops.git/&#39; not found</code> means GitHub cannot see a "
+        "repository at the URL in <code>origin</code> for the account Git signed in as. Check in order:"
+    )
+    + table(
+        ["Check", "Fix"],
+        [
+            [
+                "Placeholder still in the URL",
+                "<code>git remote -v</code> shows <code>YOUR_GITHUB_USER</code> literally. Re-run <code>git remote "
+                "set-url origin https://github.com/&lt;your-username&gt;/taskflow-devops.git</code> with your real "
+                "username (no angle brackets). Most common cause.",
+            ],
+            [
+                "Repository missing or different name",
+                "Open <code>https://github.com/&lt;your-username&gt;/taskflow-devops</code> in the browser. A 404 "
+                "means create it at <code>github.com/new</code> (Owner = you, name <code>taskflow-devops</code> "
+                "exactly, no README, <code>.gitignore</code> or licence). If it exists under another name, rename "
+                "it or change the URL to match.",
+            ],
+            [
+                "Signed in as someone else",
+                "Private repositories answer &ldquo;not found&rdquo; to the wrong account. Check which username is "
+                "saved: feed <code>protocol=https</code>, <code>host=github.com</code> and a blank line to "
+                "<code>git credential fill</code> and read <code>username=</code>. If it is not you, reject the "
+                "saved credential and sign in as yourself.",
+            ],
+            [
+                "Token lacks access",
+                "A classic token needs <code>repo</code> scope; a fine-grained token must be created under your "
+                "own account and granted access to this repository.",
+            ],
+            [
+                "Username typo",
+                "Copy the exact username from <code>github.com/settings/profile</code> and re-run "
+                "<code>set-url</code>.",
+            ],
+        ],
+    )
+    + callout(
+        "warn",
+        "The saved account can betray you",
+        "On a shared lab machine Git may still be signed in as the lecturer or a classmate. Remove the saved "
+        "<code>git:https://github.com</code> credential (Windows Credential Manager, macOS Keychain, or feed "
+        "<code>protocol=https</code> and <code>host=github.com</code> to <code>git credential reject</code>) and "
+        "push again as yourself. Never choose <code>x-access-token</code> or someone else&#39;s account in a "
+        "Select an account window.",
     ),
 )
 
