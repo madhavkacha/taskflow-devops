@@ -314,6 +314,8 @@ chmod +x scripts/*.sh
 ./scripts/preflight.sh
 ```
 
+This clone's `origin` points at the public upstream repository under `madhavkacha` and is **read-only for you**. Do not run `git push` until Practical 18, where you create your own empty `taskflow-devops` repository under your GitHub account and repoint `origin` with `git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git`. Run `git remote -v` before any push: both lines must show **your** username, never `madhavkacha`.
+
 Expected ending:
 
 ```text
@@ -1037,30 +1039,43 @@ Take a screenshot of the TaskFlow page with at least one task, plus `docker comp
 ### 1. Sign in and create the GitHub repository
 
 1. Open <https://github.com/login> and sign in with your own GitHub account (or create a free account first). On a shared lab computer, sign out when you finish.
-2. Open <https://github.com/new>.
+2. Open <https://github.com/new>. The **Owner** shown must be your own username — never `madhavkacha`.
 3. Name: `taskflow-devops`. Visibility: Public or Private.
 4. Do **not** initialise with a README, `.gitignore` or licence (the project already has them).
 5. Click **Create repository**.
 
 ### 2. Log in with Git and push your local repo
 
-The project is already a Git repository with one commit. You cloned it, so `origin` already points at the lecturer's public repository. Point `origin` at **your** new repository with `set-url` (not `add`), and set your Git identity once on this machine so `git commit` knows who you are:
+The project is already a Git repository with one commit. You cloned it, so `origin` still points at the lecturer's public repository (`madhavkacha/taskflow-devops`), which is read-only for you. Point `origin` at **your** new repository with `set-url` (not `add`), and set your Git identity once on this machine so `git commit` knows who you are:
 
 ```bash
 cd ~/taskflow-devops
-git config --global user.name "Your Name"
+git config --global user.name "Your Name"       # your own name, not the lecturer's
 git config --global user.email "you@example.com"
 git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
 git remote -v
+# Expected output (both lines must show YOUR_GITHUB_USER):
+# origin  https://github.com/YOUR_GITHUB_USER/taskflow-devops.git (fetch)
+# origin  https://github.com/YOUR_GITHUB_USER/taskflow-devops.git (push)
 git branch -M main
 git push -u origin main
 ```
 
-Replace `Your Name` and `you@example.com` with your GitHub name and the email on your GitHub account, and `YOUR_GITHUB_USER` with your GitHub username. `git remote -v` must show your repository for both `fetch` and `push`. Without the two `git config` lines, the `git commit` commands in steps 4 and 5 stop with `Author identity unknown`.
+Replace `Your Name` and `you@example.com` with your own GitHub name and the email on your GitHub account, and `YOUR_GITHUB_USER` with your GitHub username. `git remote -v` must show **your** repository for both `fetch` and `push`; if either line still contains `madhavkacha`, stop and re-run `set-url` with your own repository URL before pushing. Without the two `git config` lines, the `git commit` commands in steps 4 and 5 stop with `Author identity unknown`; if they show the lecturer's name, your global identity is still the lecturer's and must be replaced with your own.
+
+<div class="callout warn">
+<span class="label">Never push to madhavkacha/taskflow-devops</span>
+<code>madhavkacha/taskflow-devops</code> is the lecturer's public upstream repository. A push there fails — or, on a machine with a stored lecturer credential, runs under the wrong account. Push only after the repository exists under <strong>your</strong> GitHub account and <code>git remote -v</code> shows <code>YOUR_GITHUB_USER</code> for both <code>fetch</code> and <code>push</code>.
+</div>
+
+<div class="callout warn">
+<span class="label">Commits must be yours too</span>
+The two <code>git config --global</code> lines set the author name and email stamped on every commit. On a shared lab machine they may still hold the lecturer's or another student's values: replace both with your own before committing. Check the author of the last commit with <code>git log -1 --format='%an &lt;%ae&gt;'</code>.
+</div>
 
 **GitHub login during `git push`:** GitHub no longer accepts your account password. One of these two login paths appears:
 
-- **Browser window (Git Credential Manager, usual on Windows and macOS):** the first push opens a window titled *Select an account* or a browser sign-in page. Pick **your own** account and click Continue. If your username is not listed, choose **Add a new account**. No token is needed on this path.
+- **Browser window (Git Credential Manager, usual on Windows and macOS):** the first push opens a window titled *Select an account* or a browser sign-in page. Pick **your own** account and click Continue. If your username is not listed, choose **Add a new account**. No token is needed on this path. If the window lists the lecturer's account (or another student's), do not select it: on a shared computer the credential may have been saved by an earlier user. Add your own account instead; if Git signs in as someone else without asking, remove the saved `git:https://github.com` credential first (Windows Credential Manager, macOS Keychain, or `printf 'protocol=https\nhost=github.com\n\n' | git credential reject`) and push again.
 - **Terminal prompts `Username for 'https://github.com':` and `Password for 'https://YOUR_GITHUB_USER@github.com':`** (common on minimal Ubuntu): type your GitHub username, then paste a **Personal Access Token** as the password:
   1. GitHub → avatar → **Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token**.
   2. Note: `taskflow-lab`, expiry 7 days, scope: **repo**.
@@ -1069,7 +1084,7 @@ Replace `Your Name` and `you@example.com` with your GitHub name and the email on
 
 <div class="callout warn">
 <span class="label">Never choose x-access-token</span>
-If a GitHub window titled <em>Select an account</em> opens, pick <strong>your own</strong> account or <strong>Add a new account</strong>. Never choose an entry called `x-access-token`: that is a Personal Access Token someone stored on the machine, not an account. On a shared computer, tell your lecturer so the stored token can be removed.
+If a GitHub window titled <em>Select an account</em> opens, pick <strong>your own</strong> account or <strong>Add a new account</strong>. Never choose an entry called `x-access-token` or the lecturer's account: that is a credential someone else stored on the machine, not your login. On a shared computer, tell your lecturer so the stored token can be removed, and remove any saved <code>git:https://github.com</code> credential before pushing again.
 </div>
 
 ### 3. Watch the pipeline
@@ -1709,9 +1724,12 @@ Work through these in order:
 | `kubectl apply -f k8s/` complains about Kustomization | The folder uses Kustomize | Use `kubectl apply -k k8s/` |
 | `docker login` fails with `unauthorized: incorrect username or password` | Typed your email or Docker Hub account password instead of username + token | Use your Docker Hub **username** and a **Personal Access Token** with **Read & Write** access (Practical 16 shows how) |
 | `docker push` fails with `denied: requested access to the resource is denied` | Image tag username/repository does not match your account, or the `taskflow` repository was not created | Create the public `taskflow` repository in Docker Hub, tag `YOUR_DOCKERHUB_USER/taskflow:1.0.0`, and log in with the same username |
-| `git push` asks for a password and rejects it | GitHub removed account-password auth | Enter your GitHub username, and paste a Personal Access Token (scope `repo`) as the password |
+| `git push` asks for a password and rejects it | GitHub removed account-password auth | Enter **your own** GitHub username, and paste a Personal Access Token (scope `repo`) as the password |
 | `git commit` fails with `Author identity unknown` or `Please tell me who you are` | Git name/email not configured on this machine | `git config --global user.name "Your Name"`, `git config --global user.email "you@example.com"`, then commit again |
 | `git remote add origin` fails with `remote origin already exists` | The clone already has `origin` pointing at the lecturer's repo | Use `git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git` (Practical 18) |
+| `git remote -v` shows `madhavkacha/taskflow-devops`, or `git push` prints `To https://github.com/madhavkacha/taskflow-devops.git` | `origin` is still the read-only upstream clone, not your repository | Create an empty `taskflow-devops` repository under your own GitHub account, then run `git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git`; `git remote -v` must show your username on both lines before pushing (Practical 18) |
+| Git push signs in as the lecturer or offers someone else's saved account | A stored GitHub credential from a previous user on a shared machine | Choose **Add a new account** / sign in with your own account; remove the saved `git:https://github.com` credential (Windows Credential Manager, macOS Keychain, or feed `protocol=https` and `host=github.com` to `git credential reject` on standard input); never choose `x-access-token` |
+| Your commits show the lecturer's name or email | Global Git identity was left set to the lecturer's values | `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`; to re-author the last commit before pushing: `git commit --amend --reset-author --no-edit` |
 | A window titled `Select an account` opens, with `x-access-token` in the list | Git Credential Manager found a stored credential | Pick your own account or **Add a new account**; never pick `x-access-token`; on a shared machine ask the lecturer to clear it |
 | GitHub Actions fails on `pip install` | Requirements changed or network hiccup | Re-run the job; check the log line number |
 | Trivy DB download timeout | Slow network | Re-run; the DB is cached in `trivy-cache` volume |

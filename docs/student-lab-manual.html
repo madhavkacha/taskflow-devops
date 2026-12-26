@@ -814,6 +814,7 @@ chmod +x scripts/*.sh
 ./scripts/setup.sh        # skip this line if you did steps 4-6 by hand
 ./scripts/preflight.sh
 </code></pre>
+<p>This clone's <code>origin</code> points at the public upstream repository under <code>madhavkacha</code> and is <strong>read-only for you</strong>. Do not run <code>git push</code> until Practical 18, where you create your own empty <code>taskflow-devops</code> repository under your GitHub account and repoint <code>origin</code> with <code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code>. Run <code>git remote -v</code> before any push: both lines must show <strong>your</strong> username, never <code>madhavkacha</code>.</p>
 <p>Expected ending:</p>
 <pre><code class="language-text">All required tools are installed. You are ready.
 </code></pre>
@@ -1414,25 +1415,38 @@ Take a screenshot of the TaskFlow page with at least one task, plus `docker comp
 <h3 id="1-sign-in-and-create-the-github-repository">1. Sign in and create the GitHub repository</h3>
 <ol>
 <li>Open <a href="https://github.com/login">https://github.com/login</a> and sign in with your own GitHub account (or create a free account first). On a shared lab computer, sign out when you finish.</li>
-<li>Open <a href="https://github.com/new">https://github.com/new</a>.</li>
+<li>Open <a href="https://github.com/new">https://github.com/new</a>. The <strong>Owner</strong> shown must be your own username — never <code>madhavkacha</code>.</li>
 <li>Name: <code>taskflow-devops</code>. Visibility: Public or Private.</li>
 <li>Do <strong>not</strong> initialise with a README, <code>.gitignore</code> or licence (the project already has them).</li>
 <li>Click <strong>Create repository</strong>.</li>
 </ol>
 <h3 id="2-log-in-with-git-and-push-your-local-repo">2. Log in with Git and push your local repo</h3>
-<p>The project is already a Git repository with one commit. You cloned it, so <code>origin</code> already points at the lecturer's public repository. Point <code>origin</code> at <strong>your</strong> new repository with <code>set-url</code> (not <code>add</code>), and set your Git identity once on this machine so <code>git commit</code> knows who you are:</p>
+<p>The project is already a Git repository with one commit. You cloned it, so <code>origin</code> still points at the lecturer's public repository (<code>madhavkacha/taskflow-devops</code>), which is read-only for you. Point <code>origin</code> at <strong>your</strong> new repository with <code>set-url</code> (not <code>add</code>), and set your Git identity once on this machine so <code>git commit</code> knows who you are:</p>
 <pre><code class="language-bash">cd ~/taskflow-devops
-git config --global user.name &quot;Your Name&quot;
+git config --global user.name &quot;Your Name&quot;       # your own name, not the lecturer's
 git config --global user.email &quot;you@example.com&quot;
 git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
 git remote -v
+# Expected output (both lines must show YOUR_GITHUB_USER):
+# origin  https://github.com/YOUR_GITHUB_USER/taskflow-devops.git (fetch)
+# origin  https://github.com/YOUR_GITHUB_USER/taskflow-devops.git (push)
 git branch -M main
 git push -u origin main
 </code></pre>
-<p>Replace <code>Your Name</code> and <code>you@example.com</code> with your GitHub name and the email on your GitHub account, and <code>YOUR_GITHUB_USER</code> with your GitHub username. <code>git remote -v</code> must show your repository for both <code>fetch</code> and <code>push</code>. Without the two <code>git config</code> lines, the <code>git commit</code> commands in steps 4 and 5 stop with <code>Author identity unknown</code>.</p>
+<p>Replace <code>Your Name</code> and <code>you@example.com</code> with your own GitHub name and the email on your GitHub account, and <code>YOUR_GITHUB_USER</code> with your GitHub username. <code>git remote -v</code> must show <strong>your</strong> repository for both <code>fetch</code> and <code>push</code>; if either line still contains <code>madhavkacha</code>, stop and re-run <code>set-url</code> with your own repository URL before pushing. Without the two <code>git config</code> lines, the <code>git commit</code> commands in steps 4 and 5 stop with <code>Author identity unknown</code>; if they show the lecturer's name, your global identity is still the lecturer's and must be replaced with your own.</p>
+<div class="callout warn">
+<span class="label">Never push to madhavkacha/taskflow-devops</span>
+<code>madhavkacha/taskflow-devops</code> is the lecturer's public upstream repository. A push there fails — or, on a machine with a stored lecturer credential, runs under the wrong account. Push only after the repository exists under <strong>your</strong> GitHub account and <code>git remote -v</code> shows <code>YOUR_GITHUB_USER</code> for both <code>fetch</code> and <code>push</code>.
+</div>
+
+<div class="callout warn">
+<span class="label">Commits must be yours too</span>
+The two <code>git config --global</code> lines set the author name and email stamped on every commit. On a shared lab machine they may still hold the lecturer's or another student's values: replace both with your own before committing. Check the author of the last commit with <code>git log -1 --format='%an &lt;%ae&gt;'</code>.
+</div>
+
 <p><strong>GitHub login during <code>git push</code>:</strong> GitHub no longer accepts your account password. One of these two login paths appears:</p>
 <ul>
-<li><strong>Browser window (Git Credential Manager, usual on Windows and macOS):</strong> the first push opens a window titled <em>Select an account</em> or a browser sign-in page. Pick <strong>your own</strong> account and click Continue. If your username is not listed, choose <strong>Add a new account</strong>. No token is needed on this path.</li>
+<li><strong>Browser window (Git Credential Manager, usual on Windows and macOS):</strong> the first push opens a window titled <em>Select an account</em> or a browser sign-in page. Pick <strong>your own</strong> account and click Continue. If your username is not listed, choose <strong>Add a new account</strong>. No token is needed on this path. If the window lists the lecturer's account (or another student's), do not select it: on a shared computer the credential may have been saved by an earlier user. Add your own account instead; if Git signs in as someone else without asking, remove the saved <code>git:https://github.com</code> credential first (Windows Credential Manager, macOS Keychain, or <code>printf 'protocol=https\nhost=github.com\n\n' | git credential reject</code>) and push again.</li>
 <li><strong>Terminal prompts <code>Username for 'https://github.com':</code> and <code>Password for 'https://YOUR_GITHUB_USER@github.com':</code></strong> (common on minimal Ubuntu): type your GitHub username, then paste a <strong>Personal Access Token</strong> as the password:
   1. GitHub → avatar → <strong>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</strong>.
   2. Note: <code>taskflow-lab</code>, expiry 7 days, scope: <strong>repo</strong>.
@@ -1441,7 +1455,7 @@ git push -u origin main
 </ul>
 <div class="callout warn">
 <span class="label">Never choose x-access-token</span>
-If a GitHub window titled <em>Select an account</em> opens, pick <strong>your own</strong> account or <strong>Add a new account</strong>. Never choose an entry called `x-access-token`: that is a Personal Access Token someone stored on the machine, not an account. On a shared computer, tell your lecturer so the stored token can be removed.
+If a GitHub window titled <em>Select an account</em> opens, pick <strong>your own</strong> account or <strong>Add a new account</strong>. Never choose an entry called `x-access-token` or the lecturer's account: that is a credential someone else stored on the machine, not your login. On a shared computer, tell your lecturer so the stored token can be removed, and remove any saved <code>git:https://github.com</code> credential before pushing again.
 </div>
 
 <h3 id="3-watch-the-pipeline">3. Watch the pipeline</h3>
@@ -2121,7 +2135,7 @@ Work through these in order:
 <tr>
 <td><code>git push</code> asks for a password and rejects it</td>
 <td>GitHub removed account-password auth</td>
-<td>Enter your GitHub username, and paste a Personal Access Token (scope <code>repo</code>) as the password</td>
+<td>Enter <strong>your own</strong> GitHub username, and paste a Personal Access Token (scope <code>repo</code>) as the password</td>
 </tr>
 <tr>
 <td><code>git commit</code> fails with <code>Author identity unknown</code> or <code>Please tell me who you are</code></td>
@@ -2132,6 +2146,21 @@ Work through these in order:
 <td><code>git remote add origin</code> fails with <code>remote origin already exists</code></td>
 <td>The clone already has <code>origin</code> pointing at the lecturer's repo</td>
 <td>Use <code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code> (Practical 18)</td>
+</tr>
+<tr>
+<td><code>git remote -v</code> shows <code>madhavkacha/taskflow-devops</code>, or <code>git push</code> prints <code>To https://github.com/madhavkacha/taskflow-devops.git</code></td>
+<td><code>origin</code> is still the read-only upstream clone, not your repository</td>
+<td>Create an empty <code>taskflow-devops</code> repository under your own GitHub account, then run <code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code>; <code>git remote -v</code> must show your username on both lines before pushing (Practical 18)</td>
+</tr>
+<tr>
+<td>Git push signs in as the lecturer or offers someone else's saved account</td>
+<td>A stored GitHub credential from a previous user on a shared machine</td>
+<td>Choose <strong>Add a new account</strong> / sign in with your own account; remove the saved <code>git:https://github.com</code> credential (Windows Credential Manager, macOS Keychain, or feed <code>protocol=https</code> and <code>host=github.com</code> to <code>git credential reject</code> on standard input); never choose <code>x-access-token</code></td>
+</tr>
+<tr>
+<td>Your commits show the lecturer's name or email</td>
+<td>Global Git identity was left set to the lecturer's values</td>
+<td><code>git config --global user.name "Your Name"</code> and <code>git config --global user.email "you@example.com"</code>; to re-author the last commit before pushing: <code>git commit --amend --reset-author --no-edit</code></td>
 </tr>
 <tr>
 <td>A window titled <code>Select an account</code> opens, with <code>x-access-token</code> in the list</td>

@@ -295,7 +295,18 @@ slide(
     "Get the project onto your machine",
     note(
         "The project is public at <code>github.com/madhavkacha/taskflow-devops</code>. Clone it once, then work inside that folder "
-        "for the rest of the build."
+        "for the rest of the build. The clone is <strong>read-only for you</strong>: cloning sets <code>origin</code> to the "
+        "lecturer's repository, so never run <code>git push</code> until you create your own repository and repoint "
+        "<code>origin</code> in the Pipeline section."
+    )
+    + callout(
+        "warn",
+        "Do not push to madhavkacha/taskflow-devops.",
+        "That repository belongs to the lecturer. Before your first push you will create an empty "
+        "<code>taskflow-devops</code> repository under <strong>your own</strong> GitHub account, then run "
+        "<code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code>. "
+        "<code>git remote -v</code> must show <strong>your</strong> username for fetch and push, never "
+        "<code>madhavkacha</code>.",
     )
     + cmd(
         "cd ~\n"
@@ -1378,7 +1389,7 @@ slide(
         "Login Succeeded\n"
         "\n"
         "IMAGE                           ID             DISK USAGE   CONTENT SIZE   EXTRA\n"
-        "madhavkacha/taskflow:1.0.0      8178baf370ad        301MB         78.3MB\n"
+        "YOUR_DOCKERHUB_USER/taskflow:1.0.0   8178baf370ad        301MB         78.3MB\n"
         "taskflow:1.0.0                  8178baf370ad        301MB         78.3MB"
     )
     + callout(
@@ -1668,8 +1679,9 @@ slide(
     "Create the GitHub repository",
     note(
         "First sign in at <strong>github.com/login</strong> with your own GitHub account (or create "
-        "the free account). Then in the browser: <strong>github.com/new</strong> &rarr; name "
-        "<code>taskflow-devops</code> &rarr; Public or Private &rarr; <strong>do not</strong> add a "
+        "the free account). Then in the browser: <strong>github.com/new</strong> &rarr; make sure "
+        "<strong>Owner</strong> is <strong>your own username</strong> (never <code>madhavkacha</code>) "
+        "&rarr; name <code>taskflow-devops</code> &rarr; Public or Private &rarr; <strong>do not</strong> add a "
         "README, <code>.gitignore</code> or licence &rarr; <strong>Create repository</strong>. On a "
         "shared computer, sign out when you finish."
     )
@@ -1690,7 +1702,7 @@ slide(
     "Connect and push your local repository",
     cmd(
         "cd ~/taskflow-devops\n"
-        'git config --global user.name "Your Name"       # once per machine\n'
+        'git config --global user.name "Your Name"       # your own name, once per machine\n'
         'git config --global user.email "you@example.com"\n'
         "git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git\n"
         "git remote -v\n"
@@ -1698,6 +1710,9 @@ slide(
         "git push -u origin main"
     )
     + out(
+        "origin  https://github.com/YOUR_GITHUB_USER/taskflow-devops.git (fetch)\n"
+        "origin  https://github.com/YOUR_GITHUB_USER/taskflow-devops.git (push)\n"
+        "\n"
         "Enumerating objects: 96, done.\n"
         "Counting objects: 100% (96/96), done.\n"
         "Delta compression using up to 8 threads\n"
@@ -1709,6 +1724,15 @@ slide(
     )
     + callout(
         "warn",
+        "If git remote -v shows madhavkacha, stop.",
+        "Either line still pointing at <code>madhavkacha/taskflow-devops</code> means <code>origin</code> is the "
+        "lecturer's read-only repository. Create your own empty repository (Owner = your username, no README, "
+        "<code>.gitignore</code> or licence), then re-run <code>git remote set-url origin "
+        "https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code> with your own username. Do not push while "
+        "<code>git remote -v</code> shows <code>madhavkacha</code>.",
+    )
+    + callout(
+        "warn",
         "GitHub login during the first push.",
         "GitHub never accepts your account password in the terminal. If a browser window titled "
         "<strong>Select an account</strong> opens, pick your own account and click Continue. If the "
@@ -1716,16 +1740,22 @@ slide(
         "at <code>Password:</code> paste a <strong>Personal Access Token</strong> (GitHub &rarr; "
         "Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Tokens (classic) "
         "&rarr; Generate new token; scope <code>repo</code>, expiry 7 days). Never put the token in "
-        "a file or the repo. The <code>git config</code> lines set your author identity for the "
-        "commits in the next steps; <code>set-url</code> replaces the lecturer's <code>origin</code> "
-        "with yours &mdash; <code>git remote -v</code> must show your repository for fetch and push.",
+        "a file or the repo. On a shared computer, if the window offers the lecturer's account or a "
+        "stored credential, add and sign in with <strong>your own</strong> account; if a saved "
+        "<code>git:https://github.com</code> credential keeps signing in as someone else, remove it "
+        "(Windows Credential Manager, macOS Keychain, or "
+        "<code>printf 'protocol=https\\nhost=github.com\\n\\n' | git credential reject</code>) and push again. "
+        "The <code>git config</code> lines set your author identity for the commits in the next steps, so "
+        "use your own name and email, not the lecturer's; <code>set-url</code> replaces the lecturer's "
+        "<code>origin</code> with yours &mdash; <code>git remote -v</code> must show your repository for fetch and push.",
     )
     + callout(
         "tip",
         "Never pick x-access-token.",
         "Git Credential Manager stores credentials on the machine. If a <em>Select an account</em> "
-        "window lists <code>x-access-token</code>, do not choose it: that is a token saved by "
-        "someone else, not an account. Pick your own account or <strong>Add a new account</strong>.",
+        "window lists <code>x-access-token</code> or the lecturer's account, do not choose it: that is a "
+        "credential saved by someone else, not your login. Pick your own account or <strong>Add a new account</strong>; "
+        "if Git signs in silently as someone else, remove the saved <code>git:https://github.com</code> credential first.",
     ),
 )
 

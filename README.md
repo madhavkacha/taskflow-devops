@@ -59,6 +59,15 @@ docker compose up -d --build
 ./scripts/smoke-test.sh http://localhost:8000
 ```
 
+> **Do not push to `madhavkacha/taskflow-devops`.** That clone URL points at the public upstream repository and is **read-only** for you: `git remote -v` shows `madhavkacha` because cloning set `origin` there. Before your first `git push`, create an empty `taskflow-devops` repository under **your own** GitHub account (no README, `.gitignore` or licence) and repoint `origin`:
+>
+> ```bash
+> git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git
+> git remote -v   # both lines must show YOUR_GITHUB_USER, never madhavkacha
+> ```
+>
+> Practical 18 of the lab manual walks through creating the repository and signing in with your own GitHub account. Replace `YOUR_GITHUB_USER` with your GitHub username; pushing while `git remote -v` still shows `madhavkacha` targets the lecturer's repository and is wrong.
+
 `scripts/setup.sh` is idempotent: it reports what is already installed and only fills the gaps. Run it with `--check` to see the state without changing anything, or `--help` for the other flags. On Ubuntu and WSL2 it installs Docker Engine and starts it. On macOS it uses Homebrew and Colima, or Docker Desktop if you already have it. If you use Docker Desktop on Windows, switch on *Settings → Resources → WSL Integration* once.
 
 Open <http://localhost:8000>. To stop and keep data: `docker compose down`. To wipe the database: `docker compose down -v`.
