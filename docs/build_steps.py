@@ -1833,6 +1833,53 @@ slide(
 slide(
     "step",
     "pipeline",
+    "If push is rejected (fetch first)",
+    note(
+        "<code>! [rejected] main -&gt; main (fetch first)</code> / <code>Updates were rejected because the "
+        "remote contains work that you do not have locally</code> means the target repository already has "
+        "commits your local branch lacks. Git stops the push so those commits are not overwritten."
+    )
+    + callout(
+        "danger",
+        "First check which repository you are pushing to.",
+        "If the rejected line says <code>To https://github.com/madhavkacha/taskflow-devops.git</code> or the "
+        "login prompt showed <code>madhavkacha</code>, you are pushing to the lecturer&#39;s repository with the "
+        "wrong account &mdash; stop. Create your own empty <code>taskflow-devops</code> repository, run "
+        "<code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code> with "
+        "your own username, confirm with <code>git remote -v</code>, and push as yourself.",
+    )
+    + table(
+        ["Situation on your own repository", "What to run"],
+        [
+            [
+                "No local commits or edits to keep",
+                "<code>git pull --ff-only origin main</code><br>then <code>git push -u origin main</code>",
+            ],
+            [
+                "You have local commits to keep",
+                "<code>git pull --rebase origin main</code><br>resolve any conflict (<code>git status</code>, edit, "
+                "<code>git add &lt;file&gt;</code>, <code>git rebase --continue</code>), then "
+                "<code>git push -u origin main</code>",
+            ],
+            [
+                "You are unsure what is local",
+                "<code>git fetch origin</code><br><code>git log --oneline --decorate -5 HEAD origin/main</code>",
+            ],
+        ],
+    )
+    + callout(
+        "warn",
+        "Never force-push to silence it.",
+        "<code>git push --force</code> would erase the commits you do not have locally. The lecturer&#39;s "
+        "<code>madhavkacha/taskflow-devops</code> repository receives updates from the lecturer; a stale clone must "
+        "pull, never overwrite. On your own repository, <code>--force-with-lease</code> is only safe after you "
+        "have fetched and know exactly which commit you are replacing.",
+    ),
+)
+
+slide(
+    "step",
+    "pipeline",
     "Watch the pipeline run",
     note(
         "In the browser: your repository &rarr; <strong>Actions</strong> tab &rarr; the latest "

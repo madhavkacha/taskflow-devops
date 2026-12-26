@@ -1469,6 +1469,11 @@ branch 'main' set up to track 'origin/main'.
 </div>
 
 <div class="callout warn">
+<span class="label">git push rejected with (fetch first)</span>
+<code>! [rejected] main -&gt; main (fetch first)</code> / <code>Updates were rejected because the remote contains work that you do not have locally</code> means the target repository already has commits your local branch lacks. If the rejected line says <code>To https://github.com/madhavkacha/taskflow-devops.git</code> or the login prompt showed <code>madhavkacha</code>, stop: you are pushing to the lecturer's repository with the wrong account — repoint <code>origin</code> at your own repository first. On <strong>your own</strong> repository, never force-push: with no local commits or edits to keep, run <code>git pull --ff-only origin main</code>, then <code>git push -u origin main</code>; with local commits to keep, run <code>git pull --rebase origin main</code>, resolve any conflict (<code>git status</code>, edit, <code>git add FILE</code>, <code>git rebase --continue</code>), then push again.
+</div>
+
+<div class="callout warn">
 <span class="label">Never push to madhavkacha/taskflow-devops</span>
 <code>madhavkacha/taskflow-devops</code> is the lecturer's public upstream repository. A push there fails — or, on a machine with a stored lecturer credential, runs under the wrong account. Push only after the repository exists under <strong>your</strong> GitHub account, loads in the browser at <code>https://github.com/&lt;your-username&gt;/taskflow-devops</code>, and <code>git remote -v</code> shows your real username — never the literal <code>YOUR_GITHUB_USER</code> and never <code>madhavkacha</code> — for both <code>fetch</code> and <code>push</code>.
 </div>
@@ -2180,6 +2185,11 @@ Work through these in order:
 <td><code>git push</code> prints <code>remote: Repository not found.</code> and <code>fatal: repository 'https://github.com/.../taskflow-devops.git/' not found</code></td>
 <td><code>origin</code> URL does not match a repository GitHub can see for the signed-in account: literal <code>YOUR_GITHUB_USER</code> not replaced, repository not created under your account or named differently, private repository plus someone else's saved credential, or a token without access</td>
 <td>1) <code>git remote -v</code> — if it shows <code>YOUR_GITHUB_USER</code>, replace it with your real username: <code>git remote set-url origin https://github.com/YOUR_GITHUB_USER/taskflow-devops.git</code>. 2) Open <code>https://github.com/&lt;your-username&gt;/taskflow-devops</code> in the browser; if 404, create the empty repository at github.com/new (Owner = you, name <code>taskflow-devops</code> exactly, no README/.gitignore/licence). 3) Clear the saved GitHub credential and sign in as yourself. 4) Use a classic token with <code>repo</code> scope. Full checklist: Practical 18 step 2</td>
+</tr>
+<tr>
+<td><code>git push</code> prints <code>! [rejected] main -&gt; main (fetch first)</code> / <code>Updates were rejected because the remote contains work that you do not have locally</code></td>
+<td>The target repository already has commits your local branch lacks (your clone is older than the remote, or you already pushed from another machine). If the rejected URL is <code>https://github.com/madhavkacha/taskflow-devops.git</code>, you are also pushing to the lecturer's repository with the wrong account</td>
+<td>Never force-push. If the URL contains <code>madhavkacha</code>, stop and repoint <code>origin</code> at your own repository (Practical 18). On your own repository: no local commits or edits to keep → <code>git pull --ff-only origin main</code>, then <code>git push -u origin main</code>; local commits to keep → <code>git pull --rebase origin main</code>, resolve conflicts (<code>git add FILE</code>, <code>git rebase --continue</code>), then push</td>
 </tr>
 <tr>
 <td><code>git push</code> prints <code>remote: Permission to madhavkacha/taskflow-devops.git denied to &lt;your-username&gt;</code></td>
